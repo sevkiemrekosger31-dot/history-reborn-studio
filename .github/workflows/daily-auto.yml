@@ -1,0 +1,33 @@
+
+name: History Reborn - Daily Automation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"
+    - cron: "0 18 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: history-reborn-daily
+  cancel-in-progress: false
+
+jobs:
+  start-history-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Start history workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run history.yml --ref main
+
+      - name: Confirm dispatch
+        run: |
+          echo "History generation workflow requested."
