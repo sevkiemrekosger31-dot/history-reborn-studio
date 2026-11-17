@@ -10,7 +10,14 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from googleapiclient.errors import HttpError
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+
+# HISTORY REBORN STUDIO
+# Private YouTube Upload System
+
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+]
 
 
 def get_youtube():
@@ -20,7 +27,10 @@ def get_youtube():
         "YOUTUBE_REFRESH_TOKEN",
     ]
 
-    missing = [name for name in required if not os.getenv(name)]
+    missing = [
+        name for name in required
+        if not os.getenv(name)
+    ]
 
     if missing:
         raise RuntimeError(
@@ -38,21 +48,26 @@ def get_youtube():
 
     credentials.refresh(Request())
 
-    return build(
+    youtube = build(
         "youtube",
         "v3",
         credentials=credentials,
         cache_discovery=False,
     )
 
+    return youtube
+
 
 def load_metadata():
     metadata_path = Path(
-        os.getenv("VIDEO_METADATA", "output/metadata.json")
+        os.getenv(
+            "VIDEO_METADATA",
+            "output/metadata.json"
+        )
     )
 
     if not metadata_path.is_file():
-        print("Metadata file not found. Using defaults.")
+        print("Metadata not found. Using defaults.")
         return {}
 
     data = json.loads(
@@ -60,67 +75,64 @@ def load_metadata():
     )
 
     if not isinstance(data, dict):
-        raise ValueError("Metadata must be a JSON object")
+        raise ValueError(
+            "Metadata must be a JSON object."
+        )
 
     return data
 
 
-def main():
-    video_path = Path(
-        os.getenv("VIDEO_FILE", "output/history_short.mp4")
-    )
+def verify_channel(youtube):
+    expected_id = os.getenv(
+        "YOUTUBE_CHANNEL_ID", ""
+    ).strip()
 
-    if not video_path.is_file():
-        raise FileNotFoundError(
-            f"Video not found: {video_path}"
+    if not expected_id:
+        raise RuntimeError(
+            "YOUTUBE_CHANNEL_ID variable is missing."
         )
 
-    metadata = load_metadata()
-
-    youtube = get_youtube()
-
-    channel_response = youtube.channels().list(
+    response = youtube.channels().list(
         part="snippet",
         mine=True
     ).execute()
 
-    channels = channel_response.get("items", [])
+    channels = response.get("items", [])
 
     if not channels:
         raise RuntimeError(
-            "No YouTube channel found for this authorization"
+            "No authorized YouTube channel found."
         )
 
     channel = channels[0]
-    channel_id = channel["id"]
-    channel_name = channel["snippet"]["title"]
 
-    print("Authorized YouTube channel:", channel_name)
-    print("Channel ID:", channel_id)
+    actual_id = channel["id"]
+    actual_name = channel["snippet"]["title"]
 
-    expected_channel = os.getenv(
-        "YOUTUBE_CHANNEL_ID", ""
-    ).strip()
+    print("Authorized channel:", actual_name)
+    print("Channel ID:", actual_id)
 
-    if not expected_channel:
-        raise RuntimeError(
-            "YOUTUBE_CHANNEL_ID is required. "
-            "Set it to the History Reborn Studio channel ID."
-        )
-
-    if channel_id != expected_channel:
+    if actual_id != expected_id:
         raise RuntimeError(
             "Wrong YouTube channel! Upload cancelled."
         )
 
+    print("Channel verification successful.")
+
+
+def upload_video(youtube, video_path, metadata):
     title = str(
-        metadata.get("title", "History Reborn Studio #Shorts")
+        metadata.get(
+            "title",
+            "History Reborn Studio #Shorts"
+        )
     )[:100]
 
     description = str(
         metadata.get(
             "description",
-            "Historical reconstruction with AI-generated visuals.\n"
+            "Explore history through cinematic "
+            "AI reconstructions.\n\n"
             "#History #HistoryReborn #Shorts"
         )
     )[:5000]
@@ -133,9 +145,6 @@ def main():
     if not isinstance(tags, list):
         tags = ["History", "HistoryReborn", "Shorts"]
 
-    # Keep uploads private until the channel is verified.
-    privacy = "private"
-
     body = {
         "snippet": {
             "title": title,
@@ -145,7 +154,7 @@ def main():
             "defaultLanguage": "en",
         },
         "status": {
-            "privacyStatus": privacy,
+            "privacyStatus": "private",
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": True,
         },
@@ -173,23 +182,54 @@ def main():
 
         if progress:
             print(
-                f"Upload progress: {int(progress.progress() * 100)}%"
+                "Upload progress:",
+                f"{int(progress.progress() * 100)}%"
             )
 
     video_id = response["id"]
 
     print("UPLOAD SUCCESSFUL")
-    print("Video ID:", video_id)
-    print("URL:", f"https://youtu.be/{video_id}")
-    print("Privacy:", privacy)
+    print("Video URL:", f"https://youtu.be/{video_id}")
+    print("Privacy: PRIVATE")
+
+
+def main():
+    video_path = Path(
+        os.getenv(
+            "VIDEO_FILE",
+            "output/history_short.mp4"
+        )
+    )
+
+    if not video_path.is_file():
+        raise FileNotFoundError(
+            f"Video not found: {video_path}"
+        )
+
+    print("History Reborn Studio")
+    print("Starting YouTube upload test...")
+
+    metadata = load_metadata()
+
+    youtube = get_youtube()
+
+    verify_channel(youtube)
+
+    upload_video(
+        youtube,
+        video_path,
+        metadata
+    )
 
 
 if __name__ == "__main__":
     try:
         main()
+
     except HttpError as error:
         print("YouTube API error:", error)
         sys.exit(1)
+
     except Exception as error:
         print("Upload failed:", error)
         sys.exit(1)
