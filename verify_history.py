@@ -69,7 +69,6 @@ HISTORICAL CLAIMS:
     response = client.messages.create(
         model=MODEL,
         max_tokens=1500,
-        temperature=0,
         messages=[
             {"role": "user", "content": prompt}
         ],
