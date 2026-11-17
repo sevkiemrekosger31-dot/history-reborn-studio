@@ -1,215 +1,300 @@
 
 import os
-import json
 import re
+import json
+import hashlib
 from pathlib import Path
+from datetime import datetime, timezone
 
 import anthropic
 
 # HISTORY REBORN STUDIO
-# Historical documentary script generator
+# US Historical Documentary Shorts
+# Two original scripts per day
 
-OUTPUT_DIR = Path("output")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT = Path("output")
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+HISTORY_FILE = Path("topic_history.json")
 
 TOPICS = [
-    {
-        "title": "A Day in Ancient Rome",
-        "year": "AD 100",
-        "place": "Rome, Roman Empire",
-        "focus": "An ordinary working-class person's daily life",
-    },
-    {
-        "title": "Pompeii's Final Hours",
-        "year": "AD 79",
-        "place": "Pompeii, Roman Empire",
-        "focus": "Daily life before the eruption of Mount Vesuvius",
-    },
-    {
-        "title": "Life in Victorian London",
-        "year": "1850",
-        "place": "London, England",
-        "focus": "The everyday experiences of working-class residents",
-    },
+    ("Ancient Rome", "AD 100", "A working-class person's daily life"),
+    ("Pompeii", "AD 79", "Daily life before the eruption"),
+    ("Ancient Egypt", "c. 1250 BCE", "A farmer's daily routine"),
+    ("Ancient Egypt", "c. 2500 BCE", "Life near the pyramid construction sites"),
+    ("Ancient Athens", "430 BCE", "Life during the Peloponnesian War"),
+    ("Ancient Sparta", "400 BCE", "The upbringing of Spartan boys"),
+    ("Ancient China", "Han dynasty", "Life on a farming estate"),
+    ("Ancient Mesopotamia", "c. 1800 BCE", "Life in a busy city"),
+    ("Ancient Carthage", "3rd century BCE", "Life around the harbor"),
+    ("Maya Civilization", "Classic period", "Life in a Maya city"),
+    ("Viking Age Norway", "900 CE", "Life in a coastal settlement"),
+    ("Viking Age England", "9th century", "Life during Viking raids"),
+    ("Medieval England", "1348", "Life during the Black Death"),
+    ("Medieval France", "13th century", "Life in a village"),
+    ("Medieval Europe", "12th century", "Life inside a castle"),
+    ("Medieval London", "1300", "Life in a crowded city"),
+    ("Medieval Japan", "13th century", "A samurai household"),
+    ("Feudal Japan", "1600", "Life in a castle town"),
+    ("Ottoman Istanbul", "1550", "Life in the imperial capital"),
+    ("Ottoman Empire", "16th century", "Life in a busy marketplace"),
+    ("Renaissance Florence", "1500", "An artisan's working day"),
+    ("Venice", "1600", "Life along the canals"),
+    ("Aztec Tenochtitlan", "1518", "Life in the great market"),
+    ("Inca Empire", "15th century", "Life in an Andean community"),
+    ("London", "1666", "The Great Fire of London"),
+    ("Colonial Boston", "1770", "Life in a colonial port"),
+    ("American Revolution", "1777", "A Continental soldier's daily life"),
+    ("Paris", "1789", "Life during the French Revolution"),
+    ("Napoleonic Europe", "1812", "Life of an infantry soldier"),
+    ("Industrial Manchester", "1840", "Life in a textile mill"),
+    ("Victorian London", "1850", "A working-class family's life"),
+    ("California Gold Rush", "1849", "Life in a mining settlement"),
+    ("American Frontier", "1870", "Life on a homestead"),
+    ("American Civil War", "1863", "Life in a military camp"),
+    ("New York City", "1890", "Life in a tenement building"),
+    ("Chicago", "1893", "The World's Columbian Exposition"),
+    ("Paris", "1889", "The Eiffel Tower's opening year"),
+    ("Titanic", "1912", "Life aboard the ship before the sinking"),
+    ("World War I", "1916", "Life in the trenches"),
+    ("New York City", "1920", "Life during the Jazz Age"),
+    ("United States", "1933", "Life during the Great Depression"),
+    ("Dust Bowl", "1935", "Life of a farming family"),
+    ("London", "1940", "Civilian life during the Blitz"),
+    ("World War II", "1944", "Life of an Allied infantryman"),
+    ("Berlin", "1945", "Civilian life at the end of the war"),
+    ("Postwar America", "1955", "Everyday suburban life"),
+    ("Cold War Berlin", "1961", "Life during the Berlin Wall construction"),
+    ("Apollo 11", "1969", "Mission control during the moon landing"),
+    ("New York City", "1900", "Life of a newly arrived immigrant"),
+    ("Ellis Island", "1907", "The immigrant arrival process"),
+    ("San Francisco", "1906", "The earthquake and its aftermath"),
+    ("Constantinople", "1453", "Civilian life during the siege"),
+    ("Baghdad", "9th century", "Scholarly life in the Abbasid era"),
+    ("Mongol Empire", "13th century", "Life along a trade route"),
+    ("Silk Road", "8th century", "A merchant caravan's journey"),
+    ("Ancient Alexandria", "1st century BCE", "Life in a Mediterranean port"),
+    ("Ancient Rome", "AD 64", "The Great Fire of Rome"),
+    ("Herculaneum", "AD 79", "Life before Vesuvius erupted"),
+    ("Medieval Cairo", "14th century", "Daily life in the city"),
+    ("Hanseatic Lübeck", "1400", "Life in a trading port"),
 ]
 
 SYSTEM_PROMPT = """
-You are a historical researcher and cinematic documentary writer
-for History Reborn Studio, a US-focused YouTube channel.
+You write original immersive historical documentary scripts
+for History Reborn Studio, targeting American viewers.
 
-Create original, emotionally compelling historical documentary
-narration in natural American English.
+STYLE:
+- Natural American English.
+- Realistic historical reconstruction.
+- Blend second-person POV with cinematic documentary narration.
+- Make viewers emotionally connect with ordinary people.
+- Describe historically grounded daily experiences.
+- Strong opening hook and memorable ending.
+- No fantasy, supernatural events or invented historical facts.
+- No fictional quotes presented as authentic.
+- Do not claim to have researched sources.
+- Avoid modern concepts in historical scenes.
+- Avoid copying documentaries, books, or other scripts.
 
-HISTORICAL ACCURACY RULES:
+LENGTH:
+- Target 135 to 170 spoken words.
+- Intended video duration: 45 to 90 seconds.
+- Actual duration must be measured after TTS generation.
 
-1. Historical accuracy is more important than dramatic effect.
-2. Never invent historical events, dates, quotations, or named people.
-3. Never present imagined dialogue as a historical quotation.
-4. Distinguish documented facts from plausible dramatization.
-5. Avoid anachronisms and sweeping historical generalizations.
-6. Never copy existing documentary scripts or articles.
-7. Write original narration rather than paraphrasing one source.
-8. Make viewers feel what ordinary life may have been like.
-9. Combine immersive second-person narration with documentary facts.
-10. Avoid supernatural, fantastical, or impossible events.
+VISUALS:
+- Exactly 8 different prompts.
+- Photorealistic historical reconstruction.
+- Vertical 9:16.
+- Realistic architecture, clothing, tools and environment.
+- No modern objects, text, logos or watermarks.
+- No painting, cartoon or illustration styles.
+- Do not invent identifiable historical figures.
 
-STORYTELLING RULES:
+ACCURACY:
+- Separate historical claims from imagined details.
+- Include uncertainty where historical evidence is limited.
+- Do not fabricate sources or URLs.
+- Every claim requires independent verification.
+- Fictional composite characters must be clearly disclosed.
 
-1. Start with a powerful opening hook.
-2. Immerse the viewer in the historical environment.
-3. Describe historically plausible daily life.
-4. Explain real historical context.
-5. Create an emotional connection with ordinary people.
-6. End with a meaningful historical reflection.
-7. Avoid exaggerated clickbait.
-8. Do not include subscribe requests.
-
-VIDEO RULES:
-
-1. Target 65-80 seconds of narration.
-2. Write approximately 140-175 spoken English words.
-3. The final audio must be between 45 and 90 seconds.
-4. Use natural American English.
-5. Create exactly eight distinct cinematic visual prompts.
-6. Each visual prompt must specify vertical 9:16 composition.
-7. Clothing, architecture and objects must match the period.
-8. Do not include modern objects in historical scenes.
-
-FACT CHECKING:
-
-1. List historical claims requiring independent verification.
-2. List plausible but dramatized details separately.
-3. Do not invent citations or source URLs.
-4. Do not claim external research was performed.
-
-OUTPUT:
-
-Return ONLY a valid JSON object with these keys:
-
-"title": English YouTube title
-"narration": Complete English voiceover
-"historical_claims": Array of historical claims
-"dramatized_details": Array of reconstructed details
-"visual_prompts": Array of exactly eight image prompts
-"disclaimer": Short historical reconstruction disclosure
-
-Do not wrap the JSON in Markdown.
+Return ONLY valid JSON with:
+title
+narration
+historical_claims
+dramatized_details
+visual_prompts
+disclaimer
 """
 
+def load_history():
+    if not HISTORY_FILE.exists():
+        return {"used_topics": []}
 
-def generate(topic):
-    api_key = os.getenv("ANTHROPIC_API_KEY")
+    data = json.loads(
+        HISTORY_FILE.read_text(encoding="utf-8")
+    )
+    return data
 
-    if not api_key:
+
+def topic_id(topic):
+    return hashlib.sha256(
+        json.dumps(topic).encode("utf-8")
+    ).hexdigest()[:16]
+
+
+def select_topics(history, count=2):
+    used = set(history.get("used_topics", []))
+
+    available = [
+        t for t in TOPICS
+        if topic_id(t) not in used
+    ]
+
+    if len(available) < count:
         raise RuntimeError(
-            "ANTHROPIC_API_KEY is missing from GitHub Secrets."
+            "Topic pool exhausted. Add new verified topics "
+            "before continuing."
         )
 
-    client = anthropic.Anthropic(api_key=api_key)
+    # Deterministic ordering for repeatable runs.
+    return available[:count]
 
-    prompt = (
-        f"Topic: {topic['title']}\n"
-        f"Date: {topic['year']}\n"
-        f"Location: {topic['place']}\n"
-        f"Focus: {topic['focus']}\n\n"
-        "Create one original, historically grounded, "
-        "immersive documentary script and eight visual prompts. "
-        "Do not claim to have verified external sources."
-    )
+
+def generate_script(client, topic):
+    location, period, focus = topic
+
+    prompt = f"""
+Create an immersive historical documentary.
+
+Location or event: {location}
+Historical period: {period}
+Perspective: {focus}
+
+Write an original 135-170 word narration.
+Provide eight historically plausible visual prompts.
+
+Make the viewer feel present in that period.
+Avoid unsupported precise details.
+The narration must be suitable for a US audience.
+"""
 
     response = client.messages.create(
         model=os.getenv(
             "ANTHROPIC_MODEL",
-            "claude-sonnet-4-5"
+            "claude-sonnet-4-6"
         ),
-        max_tokens=3500,
+        max_tokens=4500,
         system=SYSTEM_PROMPT,
         messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
+            {"role": "user", "content": prompt}
         ],
     )
 
     raw = "\n".join(
-        block.text
-        for block in response.content
+        block.text for block in response.content
         if block.type == "text"
     ).strip()
 
-    # Remove optional Markdown code fences
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
 
     data = json.loads(raw)
 
     required = [
-        "title",
-        "narration",
-        "historical_claims",
-        "dramatized_details",
-        "visual_prompts",
-        "disclaimer",
+        "title", "narration", "historical_claims",
+        "dramatized_details", "visual_prompts",
+        "disclaimer"
     ]
 
-    for key in required:
-        if key not in data:
-            raise ValueError(f"Missing JSON field: {key}")
+    for field in required:
+        if field not in data:
+            raise ValueError(f"Missing field: {field}")
 
     if not isinstance(data["narration"], str):
-        raise ValueError("Narration must be text.")
-
-    if not isinstance(data["historical_claims"], list):
-        raise ValueError("Historical claims must be a list.")
-
-    if not isinstance(data["dramatized_details"], list):
-        raise ValueError("Dramatized details must be a list.")
-
-    if not isinstance(data["visual_prompts"], list):
-        raise ValueError("Visual prompts must be a list.")
-
-    if len(data["visual_prompts"]) != 8:
-        raise ValueError(
-            "Exactly eight visual prompts are required."
-        )
+        raise ValueError("Narration must be text")
 
     words = len(data["narration"].split())
 
     if not 120 <= words <= 190:
         raise ValueError(
-            f"Narration word count outside limits: {words}"
+            f"Invalid narration length: {words}"
         )
+
+    if (
+        not isinstance(data["visual_prompts"], list)
+        or len(data["visual_prompts"]) != 8
+    ):
+        raise ValueError("Exactly 8 visuals required")
+
+    for field in ["historical_claims", "dramatized_details"]:
+        if not isinstance(data[field], list):
+            raise ValueError(f"{field} must be a list")
+
+    data["historical_period"] = period
+    data["historical_location"] = location
+    data["topic_focus"] = focus
+
+    # Never automatically approve historical facts.
+    data["human_fact_checked"] = False
+    data["verified_sources"] = []
+    data["status"] = "PENDING_FACT_CHECK"
 
     return data
 
 
-if __name__ == "__main__":
+def main():
+    api_key = os.getenv("ANTHROPIC_API_KEY")
 
-    topic_index = int(os.getenv("TOPIC_INDEX", "0"))
-    topic = TOPICS[topic_index % len(TOPICS)]
+    if not api_key:
+        raise RuntimeError("Missing ANTHROPIC_API_KEY")
 
-    print("HISTORY REBORN STUDIO")
-    print("Selected topic:", topic["title"])
+    client = anthropic.Anthropic(api_key=api_key)
+    history = load_history()
 
-    result = generate(topic)
+    selected = select_topics(history, count=2)
 
-    output_path = OUTPUT_DIR / "history_script.json"
+    today = datetime.now(
+        timezone.utc
+    ).strftime("%Y-%m-%d")
 
-    output_path.write_text(
-        json.dumps(
-            result,
-            indent=2,
-            ensure_ascii=False
-        ),
+    day_dir = OUTPUT / today
+    day_dir.mkdir(parents=True, exist_ok=True)
+
+    generated = []
+
+    for index, topic in enumerate(selected, start=1):
+        print(f"Generating script {index}/2: {topic}")
+
+        script = generate_script(client, topic)
+
+        filename = day_dir / f"history_{index}.json"
+
+        filename.write_text(
+            json.dumps(
+                script,
+                indent=2,
+                ensure_ascii=False
+            ),
+            encoding="utf-8"
+        )
+
+        generated.append(topic_id(topic))
+
+        print("Saved:", filename)
+        print("Title:", script["title"])
+
+    history.setdefault("used_topics", []).extend(generated)
+
+    HISTORY_FILE.write_text(
+        json.dumps(history, indent=2),
         encoding="utf-8"
     )
 
-    print("Script generated successfully.")
-    print("Title:", result["title"])
-    print(
-        "Word count:",
-        len(result["narration"].split())
-    )
-    print("Saved to:", output_path)
-    print("STATUS: PENDING HISTORICAL FACT CHECK")
+    print("SUCCESS: Two historical scripts generated.")
+    print("STATUS: PENDING HISTORICAL REVIEW")
+    print("No videos have been published.")
+
+
+if __name__ == "__main__":
+    main()
