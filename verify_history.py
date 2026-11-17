@@ -6,7 +6,7 @@ from pathlib import Path
 
 import anthropic
 
-MODEL = os.getenv("CLAUDE_VERIFY_MODEL", "claude-sonnet-4-5")
+MODEL = os.getenv("CLAUDE_VERIFY_MODEL", "claude-sonnet-5-5")
 
 
 def verify_history(file_path):
