@@ -3,11 +3,20 @@ name: History Reborn - YouTube Upload Test
 
 on:
   workflow_dispatch:
+    inputs:
+      video_run_id:
+        description: "Successful Video Test run ID"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -16,22 +25,62 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
+          pip install google-api-python-client google-auth google-auth-httplib2
 
-      - name: Verify video exists
+      - name: Download successful video artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.video_run_id }}
         run: |
-          if [ ! -f output/history_short.mp4 ]; then
-            echo "Video not found: output/history_short.mp4"
-            echo "Upload cancelled."
-            exit 1
-          fi
+          mkdir -p downloaded output
+          gh run download "$RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --dir downloaded
 
-      - name: Upload private test video
+      - name: Prepare video and metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          files = list(Path("downloaded").rglob("*"))
+
+          videos = [
+              p for p in files
+              if p.is_file() and p.name == "history_short.mp4"
+          ]
+
+          if len(videos) != 1:
+              raise RuntimeError(
+                  f"Expected one history_short.mp4, found {len(videos)}"
+              )
+
+          shutil.copy2(videos[0], "output/history_short.mp4")
+
+          metadata = [
+              p for p in files
+              if p.is_file() and p.name == "youtube_metadata.json"
+          ]
+
+          if len(metadata) != 1:
+              raise RuntimeError(
+                  "Expected one youtube_metadata.json"
+              )
+
+          shutil.copy2(
+              metadata[0],
+              "output/metadata.json"
+          )
+
+          print("Video and metadata ready")
+          PY
+
+      - name: Upload private video to YouTube
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
