@@ -29,7 +29,7 @@ jobs:
       - name: Generate historical script
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: claude-sonnet-4-5
+          ANTHROPIC_MODEL: claude-sonnet-4-6
           TOPIC_INDEX: "0"
         run: python generate_history.py
 
