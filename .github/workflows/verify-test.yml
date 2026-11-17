@@ -21,15 +21,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install Claude
         run: |
           python -m pip install --upgrade pip
-          pip install openai requests beautifulsoup4 pypdf
-      - name: Check Python syntax
-        run: python -m py_compile verify_history.py
+          pip install anthropic
 
-      - name: Verify historical script
+      - name: Check Python syntax
+        run: |
+          python -m py_compile verify_history.py
+
+      - name: Verify history with Claude
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           python verify_history.py approved/history_script.json
