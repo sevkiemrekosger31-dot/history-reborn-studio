@@ -1,20 +1,15 @@
 {
   "title": "One Ordinary Morning in Pompeii",
-  "narration": "The sun rises over the bay, and Pompeii is already awake. You smell bread baking in the thermopolium around the corner — a street-side food counter where working people grab their morning meal. Vendors are setting up along the stone-paved road, cart wheels grinding against the ruts worn deep by generations. A fuller's workshop releases the sharp scent of urine and damp wool — that's how they cleaned cloth here. Children dart past election notices painted red and black on plastered walls. In the forum, merchants argue prices. A woman carries water from a public fountain, one of the dozens fed by the aqueduct. The mountain looms to the north, as it always has. To the people living below, the mountain is a familiar part of the landscape. Few could imagine what was coming. This is a reconstructed morning in AD 79, before the eruption. For many in Pompeii, ordinary life is about to change forever.",
+  "narration": "Imagine waking up in Pompeii, in the year AD 79. You step onto a stone-paved street. At a food counter, clay jars are set into the masonry, ready to serve customers. Nearby, a workshop cleans and treats cloth. On plastered walls, painted messages urge citizens to support candidates for local office. These aren't scenes invented from nothing. Archaeologists have uncovered shops, laundries, and election notices across Pompeii. You walk toward the Forum, where public life unfolds beneath the shadow of Mount Vesuvius. The sounds and faces in this story are imagined, but the city was real. And so was the disaster that followed. In AD 79, Vesuvius erupted, burying Pompeii beneath volcanic material. The precise date remains debated. Today, its preserved streets reveal traces of ordinary lives interrupted. Think about the people who walked here, worked here, and expected another tomorrow. They couldn't know their city would become a window into the ancient world.",
   "historical_claims": [
-    "Thermopolia were common in Pompeii — over 80 have been identified archaeologically.",
-    "Pompeii's streets show deep wheel ruts in volcanic stone pavement.",
-    "Fullers used fermented urine as an ammonia source in textile cleaning — documented in Roman sources.",
-    "Political campaign notices (programmata) painted on exterior walls have been found throughout Pompeii.",
-    "Pompeii had a sophisticated aqueduct system supplying public fountains throughout the city.",
-    "The eruption of Vesuvius is traditionally dated to late summer AD 79, though some scholars argue for an autumn date based on evidence including food remains and clothing found at the site.",
-    "The forum served as a commercial and civic center in Roman towns."
+    "Pompeii had food-serving shops with counters and inset storage vessels.",
+    "Pompeii had fullonicae for cleaning and treating cloth.",
+    "Election notices were painted on walls in Pompeii.",
+    "The Forum was a focal point of Pompeii's civic life.",
+    "Vesuvius erupted in AD 79, burying Pompeii; the exact calendar date is debated."
   ],
   "dramatized_details": [
-    "The specific sensory experience of bread smell and street noise is a plausible reconstruction, not a documented account.",
-    "The woman carrying water and children running past are composite fictional characters used for narrative illustration.",
-    "The description of residents being unaware of the coming eruption is a narrative generalization; individuals' beliefs cannot be documented.",
-    "The inner thoughts and emotional states of any character are entirely imagined for dramatic effect."
+    "The viewer's walk, sounds, imagined individuals, and thoughts are a composite reconstruction, not a documented eyewitness account."
   ],
   "visual_prompts": [
     "Photorealistic vertical 9:16 image of a Roman street in ancient Pompeii at sunrise, stone-paved road with deep wheel ruts, plastered walls with red and black painted text, warm golden morning light, Mount Vesuvius visible in the background, no people, no modern objects",
@@ -23,7 +18,7 @@
     "Photorealistic vertical 9:16 image of a narrow Pompeii street in the morning, two Roman market vendors arranging ceramic jugs and dried herbs on wooden stalls, stone stepping stones crossing the road, plastered building facades, natural daylight, no modern objects",
     "Photorealistic vertical 9:16 image of a Roman woman in a draped linen tunic carrying a ceramic water jug on her shoulder at a public stone fountain in Pompeii, water flowing from a carved stone spout, cobblestone street, morning light, no modern objects",
     "Photorealistic vertical 9:16 image of the Pompeii forum in morning light, wide open stone plaza, Roman colonnaded buildings surrounding the space, two male figures in togas in conversation, Mount Vesuvius in the distant background under a clear blue sky, no modern objects",
-    "Photorealistic vertical 9:16 image of two Roman children in simple tunics running along a stone-paved Pompeii street, wooden shuttered windows overhead, painted plaster walls, morning shadows, natural sunlight, no modern objects or logos",
+    "Photorealistic vertical 9:16 image of two Roman residents in simple tunics walking along a stone-paved Pompeii street, wooden shuttered windows overhead, painted plaster walls, morning shadows, natural sunlight, no modern objects or logos",
     "Photorealistic vertical 9:16 image of a wide aerial-style view of ancient Pompeii rooftops and streets from a low elevation, terracotta roof tiles, a central forum plaza, Mount Vesuvius rising large and snow-free under a hazy blue summer sky, no modern objects"
   ],
   "disclaimer": "This documentary presents a historically informed reconstruction of daily life in Pompeii before the eruption of Vesuvius in AD 79. All characters depicted are fictional composites created for illustrative purposes and do not represent specific historical individuals. Sensory details and personal experiences are dramatized reconstructions. Historical claims are based on established archaeological findings but should be independently verified. The exact date of the eruption remains a subject of ongoing scholarly discussion.",
@@ -31,6 +26,27 @@
   "historical_location": "Pompeii",
   "topic_focus": "Daily life before the eruption",
   "human_fact_checked": false,
-  "verified_sources": [],
-  "status": "PENDING_FACT_CHECK"
+  "verified_sources": [
+    {
+      "title": "Pompeii Archaeological Park — Shops (VII, 14)",
+      "url": "https://pompeiisites.org/en/excavations-plan-en/shops/"
+    },
+    {
+      "title": "Pompeii Archaeological Park — Regio V discoveries",
+      "url": "https://pompeiisites.org/en/press-kit-en/discoveries-continue-at-the-regio-v-site/"
+    },
+    {
+      "title": "Pompeii Archaeological Park — Excavation Guide (Fullonica)",
+      "url": "https://pompeiisites.org/wp-content/uploads/Guida-agli-scavi-di-Pompeii1.pdf"
+    },
+    {
+      "title": "Pompeii Archaeological Park — Civil Forum",
+      "url": "https://pompeiisites.org/en/excavations-plan-en/civil-forum/"
+    },
+    {
+      "title": "Pompeii Archaeological Park — Antiquarium Press Kit",
+      "url": "https://pompeiisites.org/wp-content/uploads/ANTIQUARIUM_PRESS_kit_ENGLISH.pdf"
+    }
+  ],
+  "status": "PENDING_USER_APPROVAL"
 }
