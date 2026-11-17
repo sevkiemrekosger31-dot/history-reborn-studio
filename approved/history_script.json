@@ -1,45 +1,36 @@
 {
-  "title": "One Day in Ancient Rome: Life on the Streets of the Empire's Greatest City",
-  "narration": "Before the first light touches the Tiber, Rome is already awake. You are a taberna worker — a shopkeeper selling hot food from a stone counter built into the sidewalk. By dawn you are ladling lentil stew into clay bowls for laborers who have no kitchen at home. Many working families live in crowded apartment buildings called insulae. Fires are a constant fear, especially in densely packed neighborhoods. So the streets feed the city. The Forum fills with noise — merchants, lawyers, beggars, senators. You hear Latin in a dozen accents. The smell of bread, animal dung, and fresh-cut stone mixes in the morning air. At midday, the city slows. At the public baths, people from different walks of life share the same bustling spaces. Yet the city’s divisions of wealth and status remain. By nightfall you lock your counter and carry your coins home through dark, narrow streets. Tomorrow, the city will ask everything of you again. And you will give it.",
+  "title": "One Ordinary Morning in Pompeii",
+  "narration": "The sun rises over the bay, and Pompeii is already awake. You smell bread baking in the thermopolium around the corner — a street-side food counter where working people grab their morning meal. Vendors are setting up along the stone-paved road, cart wheels grinding against the ruts worn deep by generations. A fuller's workshop releases the sharp scent of urine and damp wool — that's how they cleaned cloth here. Children dart past election notices painted red and black on plastered walls. In the forum, merchants argue prices. A woman carries water from a public fountain, one of the dozens fed by the aqueduct. The mountain looms to the north, as it always has. To the people living below, the mountain is a familiar part of the landscape. Few could imagine what was coming. This is a reconstructed morning in AD 79, before the eruption. For many in Pompeii, ordinary life is about to change forever.",
   "historical_claims": [
-    "Many residents of imperial Rome lived in multi-story insulae, often with shops at street level.",
-    "Roman urban housing could be crowded and vulnerable to fire.",
-    "Shops and food-serving establishments were common in Roman cities; archaeological examples survive in Pompeii.",
-    "Public baths played an important role in Roman social life, while wealth and status differences persisted.",
-    "The Roman Forum served civic, legal and commercial purposes."
+    "Thermopolia were common in Pompeii — over 80 have been identified archaeologically.",
+    "Pompeii's streets show deep wheel ruts in volcanic stone pavement.",
+    "Fullers used fermented urine as an ammonia source in textile cleaning — documented in Roman sources.",
+    "Political campaign notices (programmata) painted on exterior walls have been found throughout Pompeii.",
+    "Pompeii had a sophisticated aqueduct system supplying public fountains throughout the city.",
+    "The eruption of Vesuvius is traditionally dated to late summer AD 79, though some scholars argue for an autumn date based on evidence including food remains and clothing found at the site.",
+    "The forum served as a commercial and civic center in Roman towns."
   ],
   "dramatized_details": [
-    "The unnamed shop worker, their routine, the particular stew and customers are invented composite details.",
-    "Sensory impressions and the final walk home are imaginative reconstructions, not documented events."
+    "The specific sensory experience of bread smell and street noise is a plausible reconstruction, not a documented account.",
+    "The woman carrying water and children running past are composite fictional characters used for narrative illustration.",
+    "The description of residents being unaware of the coming eruption is a narrative generalization; individuals' beliefs cannot be documented.",
+    "The inner thoughts and emotional states of any character are entirely imagined for dramatic effect."
   ],
   "visual_prompts": [
-    "Vertical 9:16 cinematic frame. Pre-dawn Roman street scene in AD 100. A narrow stone-paved alley in ancient Rome glowing faintly with oil lamp light from doorways. A figure in a rough woolen tunic walks toward a stone shop counter. Insulae apartment buildings with wooden shutters rise on both sides. Dark sky overhead with early stars. Photorealistic historical reconstruction, warm amber tones.",
-    "Vertical 9:16 cinematic frame. Close-up of a Roman thermopolium counter at dawn. A stone counter with circular terracotta dolia vessels set into the surface, filled with steaming lentil stew and grain porridge. A clay bowl and iron ladle rest on the edge. Rough hands reach into frame. Period-accurate detail, warm firelight from below, photorealistic documentary aesthetic.",
-    "Vertical 9:16 cinematic frame. A working-class Roman man in a plain woolen tunic stands behind his food stall in early morning light. His face is weathered and calm. Behind him, shelves hold ceramic jars and dried herbs. A customer in a leather work apron waits across the counter. Ancient Roman street setting, photorealistic, golden morning light.",
-    "Vertical 9:16 cinematic frame. Wide view looking up at a Roman insula apartment building in AD 100 daylight. Five stories of plastered brick walls with small wooden-shuttered windows. Laundry hangs from upper ledges. Street-level shops open at the base. Pedestrians in tunics and sandals move past. Photorealistic, slightly overcast Mediterranean sky, documentary tone.",
-    "Vertical 9:16 cinematic frame. Busy Roman Forum scene at midday in AD 100. Marble columns and temple steps visible in background. Crowds of people in period-accurate tunics and togas mill about. A vendor carries a wooden tray. A man in a toga gestures in animated conversation. Bright Mediterranean sunlight, dust in the air, cinematic wide-angle composition.",
-    "Vertical 9:16 cinematic frame. Interior of a Roman public bathhouse in AD 100. Stone vaulted ceiling with light filtering through circular roof openings. Men of various ages and apparent social stations bathe in a rectangular stone pool. Simple oil lamps on stone ledges. Steam rising from warm water. Mosaic floor partially visible. Photorealistic, warm and humid atmosphere.",
-    "Vertical 9:16 cinematic frame. A Roman street food worker counts small bronze and copper coins on a wooden surface at the end of the working day. Late afternoon amber light slants through a narrow doorway. A clay cup and folded cloth sit nearby. Rough stone walls behind. Period-accurate coins with no modern elements. Close and intimate framing, photorealistic.",
-    "Vertical 9:16 cinematic frame. A lone figure in a rough tunic walks through a dark narrow Roman street at night in AD 100. High insula walls on both sides block the sky. A single oil lamp flickers in a wall niche ahead. Cobblestones underfoot, shadows deep and heavy. The mood is quiet and solitary. Cinematic, low-key lighting, photorealistic historical reconstruction."
+    "Photorealistic vertical 9:16 image of a Roman street in ancient Pompeii at sunrise, stone-paved road with deep wheel ruts, plastered walls with red and black painted text, warm golden morning light, Mount Vesuvius visible in the background, no people, no modern objects",
+    "Photorealistic vertical 9:16 image of a Roman thermopolium counter at dawn, large terracotta storage jars embedded in a stone counter, flatbread on a wooden board, a clay oil lamp burning low, dim warm interior light, no modern objects or text",
+    "Photorealistic vertical 9:16 image of a Roman fuller's workshop in Pompeii, large stone treading vats filled with water and cloth, a worker in a simple short tunic stomping wool, damp stone walls, natural daylight through an open doorway, no modern objects",
+    "Photorealistic vertical 9:16 image of a narrow Pompeii street in the morning, two Roman market vendors arranging ceramic jugs and dried herbs on wooden stalls, stone stepping stones crossing the road, plastered building facades, natural daylight, no modern objects",
+    "Photorealistic vertical 9:16 image of a Roman woman in a draped linen tunic carrying a ceramic water jug on her shoulder at a public stone fountain in Pompeii, water flowing from a carved stone spout, cobblestone street, morning light, no modern objects",
+    "Photorealistic vertical 9:16 image of the Pompeii forum in morning light, wide open stone plaza, Roman colonnaded buildings surrounding the space, two male figures in togas in conversation, Mount Vesuvius in the distant background under a clear blue sky, no modern objects",
+    "Photorealistic vertical 9:16 image of two Roman children in simple tunics running along a stone-paved Pompeii street, wooden shuttered windows overhead, painted plaster walls, morning shadows, natural sunlight, no modern objects or logos",
+    "Photorealistic vertical 9:16 image of a wide aerial-style view of ancient Pompeii rooftops and streets from a low elevation, terracotta roof tiles, a central forum plaza, Mount Vesuvius rising large and snow-free under a hazy blue summer sky, no modern objects"
   ],
-  "disclaimer": "This documentary is a historical reconstruction. While it is grounded in documented features of Roman urban life in approximately AD 100, the specific individual portrayed and their daily experiences are imaginative dramatizations intended to represent the broader working-class experience of ancient Rome. No personal historical records of this individual exist.",
+  "disclaimer": "This documentary presents a historically informed reconstruction of daily life in Pompeii before the eruption of Vesuvius in AD 79. All characters depicted are fictional composites created for illustrative purposes and do not represent specific historical individuals. Sensory details and personal experiences are dramatized reconstructions. Historical claims are based on established archaeological findings but should be independently verified. The exact date of the eruption remains a subject of ongoing scholarly discussion.",
+  "historical_period": "AD 79",
+  "historical_location": "Pompeii",
+  "topic_focus": "Daily life before the eruption",
   "human_fact_checked": false,
-  "verified_sources": [
-    {
-      "title": "Roman Housing — Metropolitan Museum of Art",
-      "url": "https://www.metmuseum.org/pt/essays/roman-housing"
-    },
-    {
-      "title": "Daily Life — Grand Palais Pompeii exhibition guide",
-      "url": "https://www.grandpalais.fr/sites/default/files/guidevisite_exposition_pompei_eng_grandpalais_2020.pdf"
-    },
-    {
-      "title": "The Roman Empire: Home Life — PBS",
-      "url": "https://www.pbs.org/empires/romans/empire/home.html"
-    },
-    {
-      "title": "Daily Life of a Roman Family — OpenStax",
-      "url": "https://openstax.org/books/world-history-volume-1/pages/7-1-the-daily-life-of-a-roman-family"
-    }
-  ]
+  "verified_sources": [],
+  "status": "PENDING_FACT_CHECK"
 }
