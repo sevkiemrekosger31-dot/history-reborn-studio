@@ -3,9 +3,6 @@ name: History Reborn - Daily Scripts
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 12 * * *'
-
 permissions:
   contents: write
 
