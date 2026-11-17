@@ -1,0 +1,42 @@
+
+name: History Reborn - YouTube Upload Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
+
+      - name: Verify video exists
+        run: |
+          if [ ! -f output/history_short.mp4 ]; then
+            echo "Video not found: output/history_short.mp4"
+            echo "Upload cancelled."
+            exit 1
+          fi
+
+      - name: Upload private test video
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          VIDEO_FILE: output/history_short.mp4
+          VIDEO_METADATA: output/metadata.json
+        run: python upload_youtube.py
