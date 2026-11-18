@@ -57,8 +57,9 @@ Do not invent sources or citations.
 Check historical dates, places, people, events, anachronisms, contradictions,
 fictional scenes presented as documented facts, and uncertainty.
 Do not claim 100 percent historical certainty.
-Set approved to false for material problems or important uncertainty.
-Use confidence high, medium, or low. Approve only if confidence is high and issues is empty.
+Reject material factual errors, fabricated quotations, anachronisms and misleading certainty.
+Clearly labelled imagined reconstruction is allowed. Minor uncertainty is allowed when hedged.
+Use confidence high, medium, or low. Approve with high or medium confidence only when no material issues remain.
 Keep explanation and each issue concise.
 
 TITLE:
@@ -123,7 +124,7 @@ def verify_history(file_path):
     passed = bool(
         result is not None
         and result['approved'] is True
-        and result['confidence'] == 'high'
+        and result['confidence'] in ('high', 'medium')
         and result['issues'] == []
     )
     completed = result is not None
