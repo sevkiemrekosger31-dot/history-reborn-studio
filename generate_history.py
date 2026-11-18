@@ -3,6 +3,7 @@ import os
 import re
 import json
 import hashlib
+import time
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -179,27 +180,36 @@ Avoid unsupported precise details.
 The narration must be suitable for a US audience.
 """
 
-    response = client.messages.create(
-        model=os.getenv(
-            "ANTHROPIC_MODEL",
-            "claude-sonnet-4-6"
-        ),
-        max_tokens=4500,
-        system=SYSTEM_PROMPT,
-        messages=[
-            {"role": "user", "content": prompt}
-        ],
-    )
-
-    raw = "\n".join(
-        block.text for block in response.content
-        if block.type == "text"
-    ).strip()
-
-    raw = re.sub(r"^```(?:json)?\s*", "", raw)
-    raw = re.sub(r"\s*```$", "", raw)
-
-    data = json.loads(raw)
+    # Retry truncated or malformed model JSON without losing the first script.
+    data = None
+    last_error = None
+    for attempt in range(1, 5):
+        response = client.messages.create(
+            model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
+            max_tokens=8000,
+            system=SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": prompt +
+                       "\nReturn compact, complete, strictly valid JSON. "
+                       "No markdown fences. Keep the 8 visual prompts concise."}],
+        )
+        raw = "\n".join(
+            block.text for block in response.content if block.type == "text"
+        ).strip()
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+        try:
+            data = json.loads(raw)
+            if not isinstance(data, dict):
+                raise ValueError("Model response must be a JSON object")
+            break
+        except (json.JSONDecodeError, ValueError) as exc:
+            last_error = exc
+            print(f"Invalid JSON on attempt {attempt}/4; "
+                  f"stop_reason={response.stop_reason}; error={exc}", flush=True)
+            if attempt < 4:
+                time.sleep(attempt * 2)
+    if data is None:
+        raise RuntimeError("Claude did not return valid JSON after 4 attempts") from last_error
 
     required = [
         "title", "narration", "historical_claims",
