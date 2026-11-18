@@ -44,7 +44,7 @@ jobs:
           pip install -r requirements.txt
           pip install openai
       - name: Syntax check
-        run: python -m py_compile generate_history.py verify_history.py source_review.py make_history_video.py upload_youtube.py
+        run: python -m py_compile generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py upload_youtube.py
       - name: Generate two candidates
         run: python generate_history.py
       - name: Evaluate and select
@@ -58,10 +58,19 @@ jobs:
           SELECTED=""
           for SCRIPT in "$FIRST" "$SECOND"; do
             echo "Checking $SCRIPT"
-            if python verify_history.py "$SCRIPT" && python source_review.py "$SCRIPT"; then
-              SELECTED="$SCRIPT"
-              break
-            fi
+            for ATTEMPT in 1 2 3; do
+              if python verify_history.py "$SCRIPT" && python source_review.py "$SCRIPT"; then
+                if python -c 'import json,sys; d=json.load(open(sys.argv[1])); a=d.get("automated_validation",{}); b=d.get("auto_verification",{}); sys.exit(0 if a.get("status")=="AUTO_VERIFIED" and a.get("confidence")=="high" and not a.get("issues") and b.get("status")=="AUTO_SOURCE_SUPPORTED" and d.get("verified_sources") else 1)' "$SCRIPT"; then
+                  SELECTED="$SCRIPT"
+                  break
+                fi
+              fi
+              if [ "$ATTEMPT" -lt 3 ]; then
+                echo "Candidate rejected; attempting revision $ATTEMPT"
+                if ! python revise_history.py "$SCRIPT"; then break; fi
+              fi
+            done
+            if [ -n "$SELECTED" ]; then break; fi
           done
           if [ -z "$SELECTED" ]; then
             echo "No script passed both review stages. No upload."
