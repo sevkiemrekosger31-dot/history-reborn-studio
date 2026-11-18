@@ -10,7 +10,7 @@ from openai import OpenAI
 
 OUT = Path('output')
 OUT.mkdir(exist_ok=True)
-SOURCE = Path('approved/history_script.json')
+SOURCE = Path(os.getenv('HISTORY_SCRIPT_FILE', 'approved/history_script.json'))
 FPS = 25
 client = OpenAI(api_key=os.environ['OPENAI_API_KEY'])
 FONT = os.getenv('CAPTION_FONT', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
@@ -23,10 +23,15 @@ def duration(path):
 
 def load_approved():
     data = json.loads(SOURCE.read_text(encoding='utf-8'))
-    if data.get('human_fact_checked') is not True:
-        raise ValueError('Human fact-check approval missing: human_fact_checked must be true.')
-    if not isinstance(data.get('verified_sources'), list) or not data['verified_sources']:
-        raise ValueError('verified_sources list is required after independent research.')
+    if os.getenv('AUTO_REVIEW_MODE') == '1':
+        review = data.get('automated_validation', {})
+        if data.get('status') != 'AUTO_VERIFIED' or review.get('status') != 'AUTO_VERIFIED' or review.get('confidence') != 'high' or review.get('issues') != []:
+            raise ValueError('Automated review did not approve this script.')
+    else:
+        if data.get('human_fact_checked') is not True:
+            raise ValueError('Human fact-check approval missing.')
+        if not isinstance(data.get('verified_sources'), list) or not data['verified_sources']:
+            raise ValueError('Verified sources required for human-approved scripts.')
     if not isinstance(data.get('narration'), str) or not data['narration'].strip():
         raise ValueError('Missing narration')
     if not isinstance(data.get('visual_prompts'), list) or len(data['visual_prompts']) != 8 or not all(isinstance(x,str) and x.strip() for x in data['visual_prompts']):
@@ -146,9 +151,12 @@ def render(length):
 
 def main():
     data = load_approved()
+    sources = data.get('verified_sources') or []
+    source_lines = [str(item) if isinstance(item, str) else json.dumps(item, ensure_ascii=False) for item in sources]
+    source_section = ('\n\nSources (human-reviewed):\n' + '\n'.join(source_lines)) if data.get('human_fact_checked') is True and source_lines else ''
+    description = ('AI-generated historical reconstruction. Details may be dramatized; automated historical review is not independent fact-checking.' + source_section + '\n\n#History #HistoryReborn #Shorts')
     (OUT/'youtube_metadata.json').write_text(json.dumps({
-        'title':data['title'][:95],
-        'description': 'Historical reconstruction with dramatized everyday-life details. AI-generated visuals.\n\nSources:\n'+'\n'.join(data['verified_sources'])+'\n\n#History #HistoryReborn #Shorts'
+        'title':str(data['title'])[:95], 'description': description
     },indent=2,ensure_ascii=False),encoding='utf-8')
     length = make_voice(data['narration'])
     make_captions()

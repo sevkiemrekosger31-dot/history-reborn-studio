@@ -262,7 +262,7 @@ def main():
     client = anthropic.Anthropic(api_key=api_key)
     history = load_history()
 
-    selected = select_topics(history, count=2)
+    selected = select_topics(history, count=int(os.getenv("SCRIPTS_PER_RUN", "2")))
 
     today = datetime.now(
         timezone.utc
@@ -274,7 +274,7 @@ def main():
     generated = []
 
     for index, topic in enumerate(selected, start=1):
-        print(f"Generating script {index}/2: {topic}")
+        print(f"Generating script {index}/{len(selected)}: {topic}")
 
         script = generate_script(client, topic)
 
@@ -301,7 +301,7 @@ def main():
         encoding="utf-8"
     )
 
-    print("SUCCESS: Two historical scripts generated.")
+    print(f"SUCCESS: {len(selected)} historical scripts generated.")
     print("STATUS: PENDING HISTORICAL REVIEW")
     print("No videos have been published.")
 

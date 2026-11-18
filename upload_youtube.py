@@ -154,7 +154,7 @@ def upload_video(youtube, video_path, metadata):
             "defaultLanguage": "en",
         },
         "status": {
-            "privacyStatus": "private",
+            "privacyStatus": os.getenv("YOUTUBE_PRIVACY", "private"),
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": True,
         },
@@ -167,7 +167,7 @@ def upload_video(youtube, video_path, metadata):
         chunksize=8 * 1024 * 1024,
     )
 
-    print("Starting private YouTube upload...")
+    print("Starting YouTube upload...")
 
     request = youtube.videos().insert(
         part="snippet,status",
@@ -190,7 +190,7 @@ def upload_video(youtube, video_path, metadata):
 
     print("UPLOAD SUCCESSFUL")
     print("Video URL:", f"https://youtu.be/{video_id}")
-    print("Privacy: PRIVATE")
+    print("Privacy:", os.getenv("YOUTUBE_PRIVACY", "private"))
 
 
 def main():
