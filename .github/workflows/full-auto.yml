@@ -60,7 +60,7 @@ jobs:
             echo "Checking $SCRIPT"
             for ATTEMPT in 1 2 3; do
               if python verify_history.py "$SCRIPT"; then
-                if python -c 'import json,sys; d=json.load(open(sys.argv[1])); a=d.get("automated_validation",{}); sys.exit(0 if a.get("status")=="AUTO_VERIFIED" and a.get("confidence") in ("high","medium") and not a.get("issues") else 1)' "$SCRIPT"; then
+                if python -c 'import json,sys; d=json.load(open(sys.argv[1])); a=d.get("automated_validation",{}); sys.exit(0 if d.get("status")=="AUTO_VERIFIED" and a.get("status")=="AUTO_VERIFIED" and a.get("confidence") in ("high","medium") and a.get("issues")==[] else 1)' "$SCRIPT"; then
                   SELECTED="$SCRIPT"
                   break
                 fi
