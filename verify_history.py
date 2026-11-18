@@ -126,7 +126,8 @@ def verify_history(file_path):
         and result['confidence'] == 'high'
         and result['issues'] == []
     )
-    if result is None:
+    completed = result is not None
+    if not completed:
         result = {
             'confidence': 'low',
             'issues': ['Automated verification could not be completed.'],
@@ -146,7 +147,9 @@ def verify_history(file_path):
     data.setdefault('human_fact_checked', False)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(data['automated_validation'], ensure_ascii=False, indent=2), flush=True)
-    if not passed:
+    # Exit 1 only when the review itself could not run (API error, refusal, bad output).
+    # NEEDS_REVIEW is a normal outcome: it is recorded in the JSON, not as a failed step.
+    if not completed:
         raise SystemExit(1)
 
 
