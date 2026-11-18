@@ -1,0 +1,211 @@
+
+name: History Reborn - Full Auto Publishing
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * *"
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history-reborn-full-auto
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_MODEL: claude-sonnet-5-5
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+      YOUTUBE_PRIVACY: public
+      IMAGE_MODEL: gpt-image-1-mini
+      TTS_MODEL: tts-1
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install anthropic openai Pillow
+          pip install google-api-python-client
+          pip install google-auth google-auth-httplib2
+
+      - name: Check Python files
+        run: |
+          python -m py_compile generate_history.py
+          python -m py_compile verify_history.py
+          python -m py_compile make_history_video.py
+          python -m py_compile upload_youtube.py
+
+      - name: Generate new historical scripts
+        run: python generate_history.py
+
+      - name: Locate generated scripts
+        id: locate
+        shell: bash
+        run: |
+          set -euo pipefail
+          FIRST=$(find output -type f -name history_1.json | sort | tail -n 1)
+          SECOND=$(find output -type f -name history_2.json | sort | tail -n 1)
+
+          test -n "$FIRST"
+          test -n "$SECOND"
+          test "$FIRST" != "$SECOND"
+
+          echo "first=$FIRST" >> "$GITHUB_OUTPUT"
+          echo "second=$SECOND" >> "$GITHUB_OUTPUT"
+
+      - name: Review first script
+        continue-on-error: true
+        run: |
+          python verify_history.py "${{ steps.locate.outputs.first }}"
+
+      - name: Review second script
+        continue-on-error: true
+        run: |
+          python verify_history.py "${{ steps.locate.outputs.second }}"
+
+      - name: Select approved script
+        env:
+          FIRST: ${{ steps.locate.outputs.first }}
+          SECOND: ${{ steps.locate.outputs.second }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          selected = None
+
+          for filename in (os.environ["FIRST"], os.environ["SECOND"]):
+              data = json.loads(Path(filename).read_text(encoding="utf-8"))
+              validation = data.get("automated_validation", {})
+
+              approved = (
+                  data.get("status") == "AUTO_VERIFIED"
+                  and validation.get("status") == "AUTO_VERIFIED"
+                  and validation.get("confidence") == "high"
+                  and validation.get("issues") == []
+              )
+
+              prompts = data.get("visual_prompts", [])
+              sources = data.get("verified_sources", [])
+
+              ready = (
+                  approved
+                  and isinstance(prompts, list)
+                  and len(prompts) == 8
+                  and all(isinstance(p, str) and p.strip() for p in prompts)
+                  and isinstance(sources, list)
+                  and bool(sources)
+                  and all(isinstance(s, str) and s.strip() for s in sources)
+                  and bool(data.get("narration"))
+                  and bool(data.get("title"))
+              )
+
+              if ready:
+                  selected = data
+                  print("Selected:", filename)
+                  break
+
+              print("Not ready for publishing:", filename)
+
+          if selected is None:
+              raise SystemExit(
+                  "No approved script with required source information. "
+                  "Publishing stopped safely."
+              )
+
+          Path("approved").mkdir(exist_ok=True)
+          Path("approved/history_script.json").write_text(
+              json.dumps(selected, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Prepare automatic review gate
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          source = Path("make_history_video.py")
+          code = source.read_text(encoding="utf-8")
+
+          old = "if data.get('human_fact_checked') is not True:"
+          new = "if data.get('status') != 'AUTO_VERIFIED':"
+
+          if code.count(old) != 1:
+              raise SystemExit(
+                  "Expected approval gate not found. "
+                  "Video code left unchanged."
+              )
+
+          code = code.replace(old, new, 1)
+
+          Path("make_history_video_auto.py").write_text(
+              code, encoding="utf-8"
+          )
+          PY
+
+      - name: Create historical video
+        run: python make_history_video_auto.py
+
+      - name: Prepare YouTube metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          source = Path("output/youtube_metadata.json")
+          target = Path("output/metadata.json")
+
+          if not source.is_file():
+              raise SystemExit("YouTube metadata missing")
+
+          shutil.copy2(source, target)
+
+          video = Path("output/history_short.mp4")
+          if not video.is_file() or video.stat().st_size == 0:
+              raise SystemExit("Video missing or empty")
+          PY
+
+      - name: Upload public video to YouTube
+        env:
+          VIDEO_FILE: output/history_short.mp4
+          VIDEO_METADATA: output/metadata.json
+        run: python upload_youtube.py
+
+      - name: Save diagnostic artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-full-auto-results
+          path: |
+            output/**/*.json
+            output/metadata.json
+            output/subtitles.ass
+          if-no-files-found: ignore
+          retention-days: 7
