@@ -22,7 +22,7 @@ def wiki_search(query):
 def wiki_extract(titles):
     r = requests.get(API, params={'action':'query','prop':'extracts|info',
         'explaintext':1,'exchars':7500,'inprop':'url','redirects':1,
-        'titles':'|'.join(titles[:5]),'format':'json'}, headers=HEADERS, timeout=25)
+        'titles':'|'.join(titles[:8]),'format':'json'}, headers=HEADERS, timeout=25)
     r.raise_for_status()
     pages = r.json()['query']['pages'].values()
     return [{'title':p.get('title',''), 'url':p.get('fullurl',''),
@@ -63,8 +63,13 @@ SCRIPT:
 def review(path):
     file=Path(path)
     data=json.loads(file.read_text(encoding='utf-8'))
-    query=f"{data.get('historical_location','')} {data.get('historical_period','')} {data.get('topic_focus','')}"
-    titles=wiki_search(query)
+    queries = [f"{data.get('historical_location','')} {data.get('topic_focus','')}", str(data.get('title',''))]
+    queries += [str(c)[:150] for c in data.get('historical_claims', [])[:3]]
+    titles=[]
+    for query in queries:
+        for title in wiki_search(query)[:3]:
+            if title not in titles: titles.append(title)
+        if len(titles)>=8: break
     if not titles:
         raise RuntimeError('No source search results')
     pages=wiki_extract(titles)
