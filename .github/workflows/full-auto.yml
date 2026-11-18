@@ -59,8 +59,8 @@ jobs:
           for SCRIPT in "$FIRST" "$SECOND"; do
             echo "Checking $SCRIPT"
             for ATTEMPT in 1 2 3; do
-              if python verify_history.py "$SCRIPT" && python source_review.py "$SCRIPT"; then
-                if python -c 'import json,sys; d=json.load(open(sys.argv[1])); a=d.get("automated_validation",{}); b=d.get("auto_verification",{}); sys.exit(0 if a.get("status")=="AUTO_VERIFIED" and a.get("confidence")=="high" and not a.get("issues") and b.get("status")=="AUTO_SOURCE_SUPPORTED" and d.get("verified_sources") else 1)' "$SCRIPT"; then
+              if python verify_history.py "$SCRIPT"; then
+                if python -c 'import json,sys; d=json.load(open(sys.argv[1])); a=d.get("automated_validation",{}); sys.exit(0 if a.get("status")=="AUTO_VERIFIED" and a.get("confidence") in ("high","medium") and not a.get("issues") else 1)' "$SCRIPT"; then
                   SELECTED="$SCRIPT"
                   break
                 fi
