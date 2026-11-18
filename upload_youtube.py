@@ -12,7 +12,7 @@ from googleapiclient.errors import HttpError
 
 
 # HISTORY REBORN STUDIO
-# Private YouTube Upload System
+# Public YouTube Upload System
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -145,6 +145,15 @@ def upload_video(youtube, video_path, metadata):
     if not isinstance(tags, list):
         tags = ["History", "HistoryReborn", "Shorts"]
 
+    privacy = os.getenv(
+        "YOUTUBE_PRIVACY", "public"
+    ).strip().lower()
+
+    if privacy not in ("public", "private", "unlisted"):
+        raise ValueError(
+            "Invalid YOUTUBE_PRIVACY value."
+        )
+
     body = {
         "snippet": {
             "title": title,
@@ -154,7 +163,7 @@ def upload_video(youtube, video_path, metadata):
             "defaultLanguage": "en",
         },
         "status": {
-            "privacyStatus": os.getenv("YOUTUBE_PRIVACY", "private"),
+            "privacyStatus": privacy,
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": True,
         },
@@ -168,6 +177,7 @@ def upload_video(youtube, video_path, metadata):
     )
 
     print("Starting YouTube upload...")
+    print("Requested privacy:", privacy)
 
     request = youtube.videos().insert(
         part="snippet,status",
@@ -190,7 +200,12 @@ def upload_video(youtube, video_path, metadata):
 
     print("UPLOAD SUCCESSFUL")
     print("Video URL:", f"https://youtu.be/{video_id}")
-    print("Privacy:", os.getenv("YOUTUBE_PRIVACY", "private"))
+    print(
+        "YouTube returned privacy:",
+        response.get("status", {}).get(
+            "privacyStatus", "not returned"
+        )
+    )
 
 
 def main():
@@ -207,7 +222,7 @@ def main():
         )
 
     print("History Reborn Studio")
-    print("Starting YouTube upload test...")
+    print("Starting YouTube upload...")
 
     metadata = load_metadata()
 
