@@ -25,7 +25,7 @@ def load_approved():
     data = json.loads(SOURCE.read_text(encoding='utf-8'))
     if os.getenv('AUTO_REVIEW_MODE') == '1':
         review = data.get('automated_validation', {})
-        if data.get('status') != 'AUTO_VERIFIED' or review.get('status') != 'AUTO_VERIFIED' or review.get('confidence') != 'high' or review.get('issues') != []:
+        if data.get('status') != 'AUTO_VERIFIED' or review.get('status') != 'AUTO_VERIFIED' or review.get('confidence') != 'high' or review.get('issues') != [] or data.get('auto_verification', {}).get('status') != 'AUTO_SOURCE_SUPPORTED' or not data.get('verified_sources'):
             raise ValueError('Automated review did not approve this script.')
     else:
         if data.get('human_fact_checked') is not True:
@@ -153,7 +153,7 @@ def main():
     data = load_approved()
     sources = data.get('verified_sources') or []
     source_lines = [str(item) if isinstance(item, str) else json.dumps(item, ensure_ascii=False) for item in sources]
-    source_section = ('\n\nSources (human-reviewed):\n' + '\n'.join(source_lines)) if data.get('human_fact_checked') is True and source_lines else ''
+    source_section = ('\n\nSources (automatically checked, not human fact-checked):\n' + '\n'.join(source_lines)) if source_lines else ''
     description = ('AI-generated historical reconstruction. Details may be dramatized; automated historical review is not independent fact-checking.' + source_section + '\n\n#History #HistoryReborn #Shorts')
     (OUT/'youtube_metadata.json').write_text(json.dumps({
         'title':str(data['title'])[:95], 'description': description

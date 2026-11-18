@@ -1,0 +1,13 @@
+HISTORY REBORN - Otomatik yayın deneme paketi
+
+- Orijinal upload_youtube.py DEĞİŞTİRİLMEDİ.
+- Daily Automation zamanlayıcısı kapatıldı; manuel tetikleme korunuyor.
+- Full Auto: 2 senaryo üretir, Claude bilgi kontrolü + Wikipedia metinleri üzerinden kaynak destek kontrolü yapar.
+- Yalnızca iki kontrolden geçen senaryo için video üretir ve herkese açık yükler.
+- Kaynak kontrolü yapay zekâ ile yürütülür; insan tarafından doğrulanmış değildir.
+- Wikipedia metni tek başına kesin tarihsel doğruluk garantisi vermez.
+- Kontroller başarısızsa o çalışmada video yayınlanmaz.
+- Aynı video tekrar yüklenmesini engelleyen kalıcı video hash kaydı yoktur; otomatik çalıştırmadan önce test edilmelidir.
+- GitHub Actions gerçek API testi BU ORTAMDA YAPILMADI.
+- Test: Actions > History Reborn - Full Auto Publishing > Run workflow.
+- ZIP içeriğini repo köküne doğru yollarıyla yerleştirin, üst klasörü ayrıca içeri aktarmayın.
