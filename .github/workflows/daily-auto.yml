@@ -4,6 +4,13 @@ name: History Reborn - Daily Automation
 on:
   workflow_dispatch:
 
+  schedule:
+    # Turkey 20:00 - USA Eastern 12:00 (winter)
+    - cron: "0 17 * * *"
+
+    # Turkey 03:00 - USA Eastern 19:00 (winter)
+    - cron: "0 0 * * *"
+
 permissions:
   actions: write
   contents: read
@@ -14,17 +21,21 @@ concurrency:
 
 jobs:
   start-history-generation:
+    name: Start History Reborn
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
-      - name: Start history workflow
+      - name: Trigger history workflow
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh workflow run history.yml --ref main
 
-      - name: Confirm dispatch
+      - name: Confirm workflow request
         run: |
-          echo "History generation workflow requested."
+          echo "History Reborn workflow requested."
+          echo "Scheduled publishing times:"
+          echo "Turkey: 20:00 and 03:00"
+          echo "USA Eastern (winter): 12:00 and 19:00"
