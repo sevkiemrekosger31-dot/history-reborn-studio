@@ -1,18 +1,24 @@
+
 name: History Reborn - Full Auto Publishing
+
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 12 * * *"
-    - cron: "0 18 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 0 * * *"
+
 permissions:
   contents: write
+
 concurrency:
   group: history-reborn-full-auto
   cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ANTHROPIC_MODEL: claude-sonnet-5-5
@@ -26,38 +32,57 @@ jobs:
       AUTO_REVIEW_MODE: '1'
       IMAGE_MODEL: gpt-image-1-mini
       TTS_MODEL: tts-1
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+
       - name: Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: FFmpeg and fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
+
       - name: Dependencies
         run: |
           pip install -r requirements.txt
           pip install openai
+
       - name: Syntax check
-        run: python -m py_compile generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py upload_youtube.py
+        run: |
+          python -m py_compile \
+            generate_history.py \
+            verify_history.py \
+            source_review.py \
+            revise_history.py \
+            make_history_video.py \
+            upload_youtube.py
+
       - name: Generate two candidates
         run: python generate_history.py
+
       - name: Evaluate and select
         id: select
         shell: bash
         run: |
           set -euo pipefail
+
           FIRST=$(find output -type f -name history_1.json | sort | tail -n 1)
           SECOND=$(find output -type f -name history_2.json | sort | tail -n 1)
+
           test -n "$FIRST" && test -n "$SECOND"
+
           SELECTED=""
+
           for SCRIPT in "$FIRST" "$SECOND"; do
             echo "Checking $SCRIPT"
+
             for ATTEMPT in 1 2 3; do
               if python verify_history.py "$SCRIPT"; then
                 if python -c 'import json,sys; d=json.load(open(sys.argv[1])); a=d.get("automated_validation",{}); sys.exit(0 if d.get("status")=="AUTO_VERIFIED" and a.get("status")=="AUTO_VERIFIED" and a.get("confidence") in ("high","medium") and a.get("issues")==[] else 1)' "$SCRIPT"; then
@@ -65,13 +90,20 @@ jobs:
                   break
                 fi
               fi
+
               if [ "$ATTEMPT" -lt 3 ]; then
                 echo "Candidate rejected; attempting revision $ATTEMPT"
-                if ! python revise_history.py "$SCRIPT"; then break; fi
+                if ! python revise_history.py "$SCRIPT"; then
+                  break
+                fi
               fi
             done
-            if [ -n "$SELECTED" ]; then break; fi
+
+            if [ -n "$SELECTED" ]; then
+              break
+            fi
           done
+
           if [ -z "$SELECTED" ]; then
             echo "No script passed both review stages. No upload."
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -79,31 +111,39 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "script=$SELECTED" >> "$GITHUB_OUTPUT"
           fi
+
       - name: Render video
         if: steps.select.outputs.ready == 'true'
         env:
           HISTORY_SCRIPT_FILE: ${{ steps.select.outputs.script }}
         run: python make_history_video.py
+
       - name: Prepare metadata
         if: steps.select.outputs.ready == 'true'
-        run: cp output/youtube_metadata.json output/metadata.json
+        run: |
+          cp output/youtube_metadata.json output/metadata.json
+
       - name: Upload public video
         if: steps.select.outputs.ready == 'true'
         env:
           VIDEO_FILE: output/history_short.mp4
           VIDEO_METADATA: output/metadata.json
         run: python upload_youtube.py
+
       - name: Commit used topics after successful upload
         if: steps.select.outputs.ready == 'true' && success()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
           git add topic_history.json
+
           if ! git diff --cached --quiet; then
             git commit -m 'Advance history topic rotation after publishing'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+
       - name: Save review logs
         if: always()
         uses: actions/upload-artifact@v4
