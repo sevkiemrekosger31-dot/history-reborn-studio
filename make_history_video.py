@@ -98,29 +98,55 @@ def load_approved():
 
 
 def make_voice(text):
+    import requests
+
     path = OUT / 'voice.mp3'
+    api_key = os.environ['FISH_AUDIO_API_KEY'].strip()
+    voice_id = os.environ['FISH_AUDIO_VOICE_ID'].strip()
+    if not api_key or not voice_id:
+        raise ValueError('Fish Audio API key or voice ID missing.')
 
-    for speed in (1.0, 1.12, 0.92):
+    print('Generating narration with Fish Audio...', flush=True)
+    response = requests.post(
+        'https://api.fish.audio/v1/tts',
+        headers={
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+        },
+        json={
+            'text': text,
+            'reference_id': voice_id,
+            'format': 'mp3',
+            'mp3_bitrate': 128,
+        },
+        timeout=180,
+    )
+    response.raise_for_status()
+    if not response.content:
+        raise ValueError('Fish Audio returned empty audio.')
+    path.write_bytes(response.content)
+    length = duration(path)
+    if length <= 0:
+        raise ValueError('Invalid audio duration.')
 
-        with client.audio.speech.with_streaming_response.create(
-            model=os.getenv('TTS_MODEL', 'tts-1'),
-            voice='onyx',
-            input=text,
-            speed=speed
-        ) as response:
-            response.stream_to_file(path)
-
+    if not 45 <= length <= 90:
+        target = max(46, min(89, length))
+        ratio = length / target
+        if not 0.5 <= ratio <= 2.0:
+            raise ValueError('Fish Audio narration duration too far outside target.')
+        adjusted = OUT / 'voice_adjusted.mp3'
+        run([
+            'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
+            '-i', str(path), '-af', f'atempo={ratio:.8f}',
+            '-b:a', '128k', str(adjusted),
+        ])
+        adjusted.replace(path)
         length = duration(path)
 
-        print(
-            f'Voice at speed {speed}: {length:.1f}s',
-            flush=True
-        )
-
-        if 45 <= length <= 90:
-            return length
-
-    raise ValueError('Voiceover outside 45-90 seconds.')
+    if not 45 <= length <= 90:
+        raise ValueError('Voiceover outside 45-90 seconds.')
+    print(f'Fish Audio voice duration: {length:.1f}s', flush=True)
+    return length
 
 
 def stamp(t):
