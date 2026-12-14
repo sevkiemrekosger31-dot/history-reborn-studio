@@ -17,4 +17,7 @@ def revise(filename):
     for k in ('automated_validation','auto_verification'): data.pop(k,None)
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2))
     print('Revision ready for re-verification')
-if __name__=='__main__': revise(sys.argv[1])
+if __name__=='__main__':
+    if len(sys.argv) != 2:
+        raise SystemExit('Usage: python revise_history.py script.json')
+    revise(sys.argv[1])
