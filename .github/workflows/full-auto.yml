@@ -1,18 +1,24 @@
+
 name: History Reborn - Full Auto Publishing
+
 "on":
   workflow_dispatch:
   schedule:
     - cron: '0 17 * * *'
     - cron: '0 0 * * *'
+
 permissions:
   contents: write
+
 concurrency:
   group: history-reborn-full-auto
   cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ANTHROPIC_MODEL: claude-sonnet-5-5
@@ -27,66 +33,119 @@ jobs:
       IMAGE_MODEL: gpt-image-1-mini
       FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
       FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
+      FISH_AUDIO_MODEL: s3-pro-free
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: true
           ref: main
+
       - name: Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: FFmpeg and fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
       - name: Dependencies
         run: pip install -r requirements.txt && pip install openai requests
+
+      - name: Validate Fish Audio configuration
+        shell: bash
+        run: |
+          if [ -z "$FISH_AUDIO_API_KEY" ]; then
+            echo "::error::FISH_AUDIO_API_KEY is missing"
+            exit 1
+          fi
+
+          if [ -z "$FISH_AUDIO_VOICE_ID" ]; then
+            echo "::error::FISH_AUDIO_VOICE_ID is missing"
+            exit 1
+          fi
+
+          if [ "$FISH_AUDIO_MODEL" != "s3-pro-free" ]; then
+            echo "::error::Only the free Fish Audio model is enabled"
+            exit 1
+          fi
+
+          echo "Fish Audio configuration ready"
+          echo "Fish Audio model: $FISH_AUDIO_MODEL"
+
       - name: Restore source cache
         uses: actions/cache@v4
         with:
           path: .history_source_cache
           key: history-sources-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: history-sources-
+
       - name: Syntax check
         run: python -m py_compile generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py upload_youtube.py
+
       - name: Generate two candidates
         run: python generate_history.py
+
       - name: Save generated topic rotation
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
           git add topic_history.json
+
           if ! git diff --cached --quiet; then
             git commit -m 'Save generated topic pool and candidate rotation'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+
       - name: Evaluate and select
         id: select
         shell: bash
         run: |
           set -euo pipefail
+
           DAY=$(date -u +%F)
           SELECTED=''
+
           for SCRIPT in "output/$DAY/history_1.json" "output/$DAY/history_2.json"; do
             test -f "$SCRIPT"
+
             for ATTEMPT in 1 2 3; do
-              if ! python verify_history.py "$SCRIPT"; then break; fi
+
+              if ! python verify_history.py "$SCRIPT"; then
+                break
+              fi
+
               if python -c 'import json,sys; a=json.load(open(sys.argv[1]))["automated_validation"]; sys.exit(0 if a["status"]=="AUTO_VERIFIED" else 1)' "$SCRIPT"; then
+
                 if python source_review.py "$SCRIPT"; then
                   SELECTED="$SCRIPT"
                   break
                 else
                   RC=$?
-                  if [ "$RC" -ne 2 ]; then break; fi
+                  if [ "$RC" -ne 2 ]; then
+                    break
+                  fi
+                fi
+
+              fi
+
+              if [ "$ATTEMPT" -lt 3 ]; then
+                if ! python revise_history.py "$SCRIPT"; then
+                  break
                 fi
               fi
-              if [ "$ATTEMPT" -lt 3 ]; then
-                if ! python revise_history.py "$SCRIPT"; then break; fi
-              fi
+
             done
-            if [ -n "$SELECTED" ]; then break; fi
+
+            if [ -n "$SELECTED" ]; then
+              break
+            fi
+
           done
+
           if [ -z "$SELECTED" ]; then
             echo 'No script passed both review stages. No upload.'
             echo 'ready=false' >> "$GITHUB_OUTPUT"
@@ -94,23 +153,28 @@ jobs:
             echo 'ready=true' >> "$GITHUB_OUTPUT"
             echo "script=$SELECTED" >> "$GITHUB_OUTPUT"
           fi
+
       - name: Render video
         if: steps.select.outputs.ready == 'true'
         env:
           HISTORY_SCRIPT_FILE: ${{ steps.select.outputs.script }}
         run: python make_history_video.py
+
       - name: Prepare metadata
         if: steps.select.outputs.ready == 'true'
         run: cp output/youtube_metadata.json output/metadata.json
+
       - name: Upload public video
         if: steps.select.outputs.ready == 'true'
         env:
           VIDEO_FILE: output/history_short.mp4
           VIDEO_METADATA: output/metadata.json
         run: python upload_youtube.py
+
       - name: Confirm publishing result
         if: steps.select.outputs.ready != 'true'
         run: echo "No approved script; no video published."
+
       - name: Save review logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -119,5 +183,6 @@ jobs:
           path: |
             output/**/*.json
             output/subtitles.ass
+            output/voice.mp3
           if-no-files-found: ignore
           retention-days: 7
