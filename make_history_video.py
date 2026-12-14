@@ -106,12 +106,17 @@ def make_voice(text):
     if not api_key or not voice_id:
         raise ValueError('Fish Audio API key or voice ID missing.')
 
+    model = os.getenv('FISH_AUDIO_MODEL', 's3-pro-free').strip()
+    if model != 's3-pro-free':
+        raise ValueError('Only the free Fish Audio model is enabled for this test.')
+    print(f'Fish Audio model: {model}', flush=True)
     print('Generating narration with Fish Audio...', flush=True)
     response = requests.post(
         'https://api.fish.audio/v1/tts',
         headers={
             'Authorization': f'Bearer {api_key}',
             'Content-Type': 'application/json',
+            'model': model,
         },
         json={
             'text': text,
@@ -121,6 +126,8 @@ def make_voice(text):
         },
         timeout=180,
     )
+    if not response.ok:
+        raise RuntimeError(f'Fish Audio HTTP {response.status_code}: {response.text[:500]}')
     response.raise_for_status()
     if not response.content:
         raise ValueError('Fish Audio returned empty audio.')
