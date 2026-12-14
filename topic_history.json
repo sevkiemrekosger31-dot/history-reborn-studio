@@ -59,6 +59,510 @@
     "8e5b49179d401a6a",
     "8c5aeaa3b1d3c917",
     "4b8f1e0e7ec69510",
-    "2a17bf20c46762af"
+    "2a17bf20c46762af",
+    "d8804a53d98e3b0d",
+    "ebf67a51488779ca"
+  ],
+  "generated_topics": [
+    [
+      "Ancient Greece, Olympia",
+      "476 BCE",
+      "The Olympic Games: athletes, officials and spectators"
+    ],
+    [
+      "Ancient Rome",
+      "AD 80",
+      "The opening of the Colosseum and the games"
+    ],
+    [
+      "Roman Britain",
+      "AD 122",
+      "Building and garrisoning Hadrian's Wall"
+    ],
+    [
+      "Ancient Egypt",
+      "c. 1274 BCE",
+      "The Battle of Kadesh and Ramesses II's army"
+    ],
+    [
+      "Ancient Egypt",
+      "c. 1000 BCE",
+      "Embalmers' workshops and the mummification process"
+    ],
+    [
+      "Achaemenid Persian Empire",
+      "5th century BCE",
+      "The Royal Road and the imperial courier system"
+    ],
+    [
+      "Mauryan India",
+      "3rd century BCE",
+      "Ashoka's rock and pillar edicts and imperial administration"
+    ],
+    [
+      "Ancient Athens",
+      "5th century BCE",
+      "The Assembly and citizen juries in Athenian democracy"
+    ],
+    [
+      "Ancient Athens",
+      "5th century BCE",
+      "The Dionysia theater festival"
+    ],
+    [
+      "Kingdom of Kush",
+      "c. 700 BCE",
+      "The Nubian 25th Dynasty rulers of Egypt"
+    ],
+    [
+      "Qin China",
+      "210 BCE",
+      "Building the First Emperor's tomb and terracotta army"
+    ],
+    [
+      "Song Dynasty Kaifeng",
+      "c. 1100",
+      "Urban commerce and street life in the capital"
+    ],
+    [
+      "Tang Dynasty Chang'an",
+      "c. 750",
+      "A cosmopolitan capital of merchants, monks and officials"
+    ],
+    [
+      "Ming China",
+      "1405",
+      "The Zheng He treasure fleet voyages"
+    ],
+    [
+      "Khmer Empire, Angkor",
+      "12th century",
+      "Building Angkor Wat and the city around it"
+    ],
+    [
+      "Mali Empire",
+      "1324",
+      "Mansa Musa's pilgrimage to Mecca"
+    ],
+    [
+      "Timbuktu",
+      "15th century",
+      "Manuscript scholarship and the trans-Saharan trade"
+    ],
+    [
+      "Great Zimbabwe",
+      "14th century",
+      "A stone-walled trading capital in southern Africa"
+    ],
+    [
+      "Lalibela, Ethiopia",
+      "13th century",
+      "Carving the rock-hewn churches"
+    ],
+    [
+      "Kilwa, Swahili Coast",
+      "14th century",
+      "Indian Ocean trade and a coastal city-state"
+    ],
+    [
+      "Hawaiian Islands",
+      "1778",
+      "Hawaiian society at the time of Captain Cook's arrival"
+    ],
+    [
+      "Cahokia, Mississippi Valley",
+      "c. 1100",
+      "The Mississippian city and its great mounds"
+    ],
+    [
+      "Chaco Canyon, New Mexico",
+      "c. 1050",
+      "Ancestral Puebloan great houses and trade networks"
+    ],
+    [
+      "Haudenosaunee Confederacy",
+      "18th century",
+      "Longhouse life and confederacy governance"
+    ],
+    [
+      "Great Plains",
+      "1840s",
+      "Lakota buffalo hunting and seasonal camp life"
+    ],
+    [
+      "Pacific Northwest Coast",
+      "1850s",
+      "Village life, cedar craftsmanship and potlatch ceremonies"
+    ],
+    [
+      "Jamestown, Virginia",
+      "1610",
+      "The Starving Time and the colony's near-collapse"
+    ],
+    [
+      "Plymouth Colony",
+      "1621",
+      "Settlers' survival and the 1621 harvest gathering"
+    ],
+    [
+      "Salem, Massachusetts",
+      "1692",
+      "The witch trials and community panic"
+    ],
+    [
+      "Philadelphia",
+      "1787",
+      "The Constitutional Convention"
+    ],
+    [
+      "Colonial Williamsburg",
+      "1760",
+      "Tradespeople and enslaved workers in a colonial capital"
+    ],
+    [
+      "South Carolina Lowcountry",
+      "1740",
+      "Rice plantations and enslaved labor"
+    ],
+    [
+      "Maryland to Pennsylvania",
+      "1850s",
+      "Escape networks of the Underground Railroad"
+    ],
+    [
+      "Louisiana Purchase Territory",
+      "1804",
+      "The Lewis and Clark expedition"
+    ],
+    [
+      "Erie Canal, New York",
+      "1825",
+      "Construction and opening of the canal"
+    ],
+    [
+      "Lowell, Massachusetts",
+      "1840",
+      "The mill girls and the factory boardinghouse system"
+    ],
+    [
+      "Cherokee Nation",
+      "1838",
+      "The forced removal known as the Trail of Tears"
+    ],
+    [
+      "Oregon Trail",
+      "1845",
+      "A wagon-train journey west"
+    ],
+    [
+      "Promontory Summit, Utah",
+      "1869",
+      "Completing the transcontinental railroad and its Chinese workers"
+    ],
+    [
+      "Gettysburg, Pennsylvania",
+      "1863",
+      "Civilians in town during the battle"
+    ],
+    [
+      "Southern United States",
+      "1868",
+      "Freedpeople building schools and churches during Reconstruction"
+    ],
+    [
+      "Missouri to California",
+      "1860",
+      "The Pony Express riders and stations"
+    ],
+    [
+      "Texas to Kansas",
+      "1870s",
+      "Cowboys on the cattle drives"
+    ],
+    [
+      "Johnstown, Pennsylvania",
+      "1889",
+      "The dam failure and flood"
+    ],
+    [
+      "New York City",
+      "1911",
+      "The Triangle Shirtwaist Factory fire and garment workers"
+    ],
+    [
+      "Chicago",
+      "1900",
+      "Meatpacking work in the stockyards"
+    ],
+    [
+      "Chicago",
+      "1925",
+      "Prohibition, speakeasies and law enforcement"
+    ],
+    [
+      "Rural United States",
+      "1935",
+      "Civilian Conservation Corps camp life"
+    ],
+    [
+      "Montgomery, Alabama",
+      "1955",
+      "The bus boycott and its organizers"
+    ],
+    [
+      "Selma, Alabama",
+      "1965",
+      "The voting rights marches"
+    ],
+    [
+      "Saigon",
+      "1968",
+      "Civilian life during the Tet Offensive"
+    ],
+    [
+      "Washington, D.C.",
+      "1962",
+      "Decision-making during the Cuban Missile Crisis"
+    ],
+    [
+      "West Berlin",
+      "1948",
+      "The Berlin Airlift"
+    ],
+    [
+      "Los Alamos, New Mexico",
+      "1944",
+      "Scientists and families in the secret Manhattan Project town"
+    ],
+    [
+      "Normandy, France",
+      "1944",
+      "Civilians caught in the D-Day invasion and battle"
+    ],
+    [
+      "Leningrad",
+      "1941",
+      "Civilian survival during the siege"
+    ],
+    [
+      "Warsaw",
+      "1942",
+      "Life in the ghetto and the Oyneg Shabes archive"
+    ],
+    [
+      "Occupied Japan",
+      "1947",
+      "Daily life under Allied occupation"
+    ],
+    [
+      "Willow Run, Michigan",
+      "1943",
+      "Wartime bomber production and its workers"
+    ],
+    [
+      "Magnitogorsk, Soviet Union",
+      "1935",
+      "Building a Soviet industrial city"
+    ],
+    [
+      "Petrograd",
+      "1917",
+      "Daily life during the Russian Revolution"
+    ],
+    [
+      "Philadelphia",
+      "1918",
+      "The influenza pandemic and the city's response"
+    ],
+    [
+      "India and Pakistan",
+      "1947",
+      "Partition and mass migration"
+    ],
+    [
+      "Gujarat, India",
+      "1930",
+      "The Salt March"
+    ],
+    [
+      "Shanghai",
+      "1935",
+      "A cosmopolitan treaty-port city"
+    ],
+    [
+      "Meiji Japan",
+      "1872",
+      "Opening the first railway between Tokyo and Yokohama"
+    ],
+    [
+      "Edo, Japan",
+      "1800",
+      "Townspeople, merchants and entertainment in a major city"
+    ],
+    [
+      "Joseon Korea",
+      "1446",
+      "King Sejong and the creation of Hangul"
+    ],
+    [
+      "Mughal India",
+      "1650",
+      "Building the Taj Mahal"
+    ],
+    [
+      "Mughal India, Fatehpur Sikri",
+      "1580s",
+      "Emperor Akbar's court and religious debates"
+    ],
+    [
+      "Safavid Isfahan",
+      "c. 1620",
+      "Naqsh-e Jahan Square and the royal capital"
+    ],
+    [
+      "Islamic world and beyond",
+      "1325",
+      "Ibn Battuta's travels"
+    ],
+    [
+      "Umayyad C\u00f3rdoba, Spain",
+      "10th century",
+      "A caliphate capital of libraries and learning"
+    ],
+    [
+      "Jerusalem",
+      "1099",
+      "The Crusader siege and its aftermath"
+    ],
+    [
+      "Medieval Paris",
+      "12th century",
+      "Building Notre-Dame Cathedral"
+    ],
+    [
+      "Cluny, France",
+      "11th century",
+      "Benedictine monastic daily life"
+    ],
+    [
+      "England, Runnymede",
+      "1215",
+      "The sealing of Magna Carta"
+    ],
+    [
+      "Mainz, Germany",
+      "1450s",
+      "Gutenberg and the invention of the printing press"
+    ],
+    [
+      "Wittenberg, Germany",
+      "1517",
+      "Luther and the start of the Reformation"
+    ],
+    [
+      "English Channel",
+      "1588",
+      "The Spanish Armada campaign"
+    ],
+    [
+      "Nassau, Bahamas",
+      "1715",
+      "The Golden Age of Piracy"
+    ],
+    [
+      "Amsterdam",
+      "1640",
+      "Merchants and the Dutch East India Company"
+    ],
+    [
+      "Versailles, France",
+      "1700",
+      "The court of Louis XIV"
+    ],
+    [
+      "St. Petersburg",
+      "1703",
+      "Peter the Great founding a new capital"
+    ],
+    [
+      "Paris",
+      "1750",
+      "Enlightenment salons and the Encyclop\u00e9die"
+    ],
+    [
+      "London",
+      "1780",
+      "Crime and justice at the Old Bailey"
+    ],
+    [
+      "Coalbrookdale, England",
+      "1780s",
+      "Ironworks and early industrialization"
+    ],
+    [
+      "Ireland",
+      "1847",
+      "The Great Famine"
+    ],
+    [
+      "Scutari, Ottoman Empire",
+      "1854",
+      "Florence Nightingale and the Crimean War hospitals"
+    ],
+    [
+      "Soho, London",
+      "1854",
+      "John Snow and the cholera outbreak"
+    ],
+    [
+      "Paris",
+      "1860s",
+      "Haussmann's rebuilding of the city"
+    ],
+    [
+      "Egypt, Suez Canal",
+      "1869",
+      "Constructing and opening the canal"
+    ],
+    [
+      "Panama Canal Zone",
+      "1910",
+      "Construction labor and disease control"
+    ],
+    [
+      "Antarctica",
+      "1911",
+      "The Amundsen and Scott polar expeditions"
+    ],
+    [
+      "Kitty Hawk, North Carolina",
+      "1903",
+      "The Wright brothers' first flights"
+    ],
+    [
+      "Sydney Cove, Australia",
+      "1788",
+      "The First Fleet and the founding of the colony"
+    ],
+    [
+      "New Zealand",
+      "1840",
+      "The Treaty of Waitangi"
+    ],
+    [
+      "Saint-Domingue (Haiti)",
+      "1791",
+      "The start of the Haitian Revolution"
+    ],
+    [
+      "Potos\u00ed, Viceroyalty of Peru",
+      "1600",
+      "Silver mining and the boomtown"
+    ],
+    [
+      "Valley of the Kings, Egypt",
+      "1922",
+      "Howard Carter's discovery of Tutankhamun's tomb"
+    ]
   ]
 }
