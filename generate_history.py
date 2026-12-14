@@ -114,21 +114,74 @@ def topic_id(topic):
     ).hexdigest()[:16]
 
 
-def select_topics(history, count=2):
+def topic_key(topic):
+    return tuple(re.sub(r"[^a-z0-9]+", " ", part.lower()).strip()
+                 for part in topic)
+
+
+def refill_topics(client, history, minimum):
+    pool = history.setdefault("generated_topics", [])
     used = set(history.get("used_topics", []))
-
-    available = [
-        t for t in TOPICS
-        if topic_id(t) not in used
-    ]
-
-    if len(available) < count:
-        raise RuntimeError(
-            "Topic pool exhausted. Add new verified topics "
-            "before continuing."
+    known = {topic_key(t) for t in [*TOPICS, *pool]}
+    for attempt in range(3):
+        available = [t for t in [*TOPICS, *pool] if topic_id(t) not in used]
+        if len(available) >= minimum:
+            return
+        prompt = (
+            "Propose 100 distinct historical documentary topics for a US audience. "
+            "Use well-documented historical practices or events, varied regions and eras. "
+            "Avoid speculative claims and near-duplicates of the existing topics. "
+            "These are candidates, not verified facts. Do not invent sources. "
+            "Return only a JSON array of arrays, each containing exactly three "
+            "nonempty English strings: location, period, focus. Existing topics: "
+            + json.dumps([*TOPICS, *pool], ensure_ascii=False)
         )
+        response = client.messages.create(
+            model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
+            max_tokens=12000,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        raw = "\n".join(block.text for block in response.content
+                        if block.type == "text").strip()
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+        try:
+            candidates = json.loads(raw)
+            if not isinstance(candidates, list):
+                raise ValueError("Expected topic array")
+        except (ValueError, TypeError) as exc:
+            print(f"Topic refill attempt {attempt + 1}: {exc}", flush=True)
+            continue
+        added = 0
+        for t in candidates:
+            if not isinstance(t, list) or len(t) != 3 or not all(
+                isinstance(x, str) and x.strip() for x in t
+            ):
+                continue
+            t = [x.strip() for x in t]
+            key = topic_key(t)
+            if key in known or topic_id(t) in used:
+                continue
+            pool.append(t)
+            known.add(key)
+            added += 1
+        print(f"Added {added} unverified topic candidates", flush=True)
+    if len([t for t in [*TOPICS, *pool] if topic_id(t) not in used]) < minimum:
+        print("Warning: topic reserve remains below target", flush=True)
 
-    # Deterministic ordering for repeatable runs.
+
+def select_topics(history, count=2, client=None):
+    if count < 1:
+        raise ValueError("SCRIPTS_PER_RUN must be positive")
+    used = set(history.get("used_topics", []))
+    available = [t for t in [*TOPICS, *history.get("generated_topics", [])]
+                 if topic_id(t) not in used]
+    if len(available) < max(20, count) and client is not None:
+        refill_topics(client, history, max(20, count))
+        available = [t for t in [*TOPICS, *history.get("generated_topics", [])]
+                     if topic_id(t) not in used]
+    if len(available) < count:
+        raise RuntimeError("Not enough unused topic candidates after refill")
     return available[:count]
 
 
@@ -232,7 +285,7 @@ def main():
     client = anthropic.Anthropic(api_key=api_key)
     history = load_history()
 
-    selected = select_topics(history, count=int(os.getenv("SCRIPTS_PER_RUN", "2")))
+    selected = select_topics(history, count=int(os.getenv("SCRIPTS_PER_RUN", "2")), client=client)
 
     today = datetime.now(
         timezone.utc
