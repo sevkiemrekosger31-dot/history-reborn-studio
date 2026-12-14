@@ -25,7 +25,8 @@ jobs:
       YOUTUBE_PRIVACY: public
       AUTO_REVIEW_MODE: '1'
       IMAGE_MODEL: gpt-image-1-mini
-      TTS_MODEL: tts-1
+      FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
+      FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
