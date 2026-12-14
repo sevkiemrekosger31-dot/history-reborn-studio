@@ -77,4 +77,7 @@ def review(filename):
     print(json.dumps(data['auto_verification'],ensure_ascii=False,indent=2))
     return passed
 
-if __name__=='__main__': sys.exit(0 if review(sys.argv[1]) else 2)
+if __name__=='__main__':
+    if len(sys.argv) != 2:
+        raise SystemExit('Usage: python source_review.py script.json')
+    sys.exit(0 if review(sys.argv[1]) else 2)
