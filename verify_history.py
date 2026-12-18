@@ -1,3 +1,4 @@
+from usage_history import record
 import json, os, sys, time
 from pathlib import Path
 import anthropic
@@ -40,6 +41,7 @@ def ask_claude(client, prompt):
         output_config={'effort': EFFORT, 'format': {'type': 'json_schema', 'schema': SCHEMA}},
         messages=[{'role': 'user', 'content': prompt}],
     )
+    record('Anthropic',MODEL,response.usage)
     if response.stop_reason == 'refusal':
         raise RefusalError('Claude declined review')
     if response.stop_reason != 'end_turn':
@@ -97,3 +99,4 @@ if __name__ == '__main__':
     if len(sys.argv) != 2:
         raise SystemExit('Usage: python verify_history.py script.json')
     verify_history(sys.argv[1])
+

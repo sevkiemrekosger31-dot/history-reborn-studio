@@ -1,6 +1,7 @@
 
-"""History Reborn Studio: approved script -> 8 AI stills, narration, captions, MP4."""
+"""History Reborn Studio: approved script -> 4 cinematic plates, narration, captions, MP4."""
 
+from usage_history import record
 import base64
 import json
 import os
@@ -22,7 +23,7 @@ FPS = 25
 client = OpenAI(
     api_key=os.environ['OPENAI_API_KEY'],
     timeout=180,
-    max_retries=2
+    max_retries=1
 )
 
 IMAGE_MODEL = 'gpt-image-2.6-flare'
@@ -59,6 +60,8 @@ def load_approved():
             and review.get('status') == 'AUTO_VERIFIED'
             and review.get('confidence') in ('high', 'medium')
             and review.get('issues') == []
+            and data.get('auto_verification',{}).get('status') == 'AUTO_SOURCE_SUPPORTED'
+            and bool(data.get('verified_sources'))
         )
 
         print(f'Approval check: {approved}', flush=True)
@@ -119,7 +122,7 @@ def make_voice(text):
             'model': model,
         },
         json={
-            'text': text,
+            'text': direct(text),
             'reference_id': voice_id,
             'format': 'mp3',
             'mp3_bitrate': 128,
@@ -131,6 +134,7 @@ def make_voice(text):
     response.raise_for_status()
     if not response.content:
         raise ValueError('Fish Audio returned empty audio.')
+    record('Fish Audio',model)
     path.write_bytes(response.content)
     length = duration(path)
     if length <= 0:
@@ -174,51 +178,56 @@ def escape_ass(s):
     )
 
 
-def chunks_for_caption(words, font):
-    chunks = []
-    current = []
-    max_width = 740
+def preflight():
+    # Read only, do not spend on script generation for an expired credential.
+    import requests
+    if not os.environ.get('OPENAI_API_KEY','').strip():
+        raise RuntimeError('Missing OPENAI_API_KEY')
+    response = requests.get('https://api.openai.com/v1/models',
+        headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY'].strip()},timeout=25)
+    if response.status_code == 401:
+        raise RuntimeError('OpenAI rejected OPENAI_API_KEY. Update the repository secret before retrying.')
+    if response.status_code == 403:
+        # A restricted key may generate images without models.list permission.
+        print('::warning::Model listing restricted. Unable to verify generation permissions.')
+        return
+    response.raise_for_status()
+    print('OpenAI authentication check passed. Billing and generation quotas are separate.')
 
-    for word in words:
-        trial = ' '.join(current + [word])
+def paragraphs(text):
+    import re
+    parts=[s.strip() for s in text.splitlines() if s.strip()]
+    if len(parts)==4 and min(len(s.split()) for s in parts)>=15:
+        return parts
+    sentences=re.split(r'(?<=[.!?])\s+(?=[A-Z0-9])',text.strip())
+    if len(sentences)<4:
+        return [text.strip()]
+    ends=[0]
+    for i in range(1,4):
+        target=len(text)*i/4
+        ends.append(min(range(ends[-1]+1,len(sentences)-3+i),
+                        key=lambda j:abs(len(' '.join(sentences[:j]))-target)))
+    ends.append(len(sentences))
+    return [' '.join(sentences[a:b]) for a,b in zip(ends,ends[1:])]
 
-        if font.getlength(trial) <= max_width and len(current) < 5:
-            current.append(word)
-
+def direct(text):
+    import re
+    parts=paragraphs(text)
+    cues=['intimate, curious, clear','measured, observant','building quiet tension','soft, reflective']
+    out=[]
+    for i,part in enumerate(parts):
+        if re.search(r'\b(famine|died|deaths|starvation|loss|grief|victims)\b',part,re.I):
+            cue='somber and restrained'
+        elif re.search(r'\b(whispered|whisper|hushed)\b',part,re.I):
+            cue='hushed, almost whispering'
         else:
-            if current:
-                chunks.append(current)
+            cue=cues[i]
+        out.append(f'[{cue}] {part}')
+    return '\n'.join(out)
 
-            if font.getlength(word) > max_width:
-                raise ValueError(f'Caption word too wide: {word}')
-
-            current = [word]
-
-    if current:
-        chunks.append(current)
-
-    return chunks
-
-
-def make_captions():
-    print('Generating subtitles...', flush=True)
-
-    with (OUT / 'voice.mp3').open('rb') as f:
-        result = client.audio.transcriptions.create(
-            model='whisper-1',
-            file=f,
-            response_format='verbose_json',
-            timestamp_granularities=['segment']
-        )
-
-    segments = getattr(result, 'segments', None) or []
-
-    if not segments:
-        raise ValueError('No timed transcription segments')
-
-    font = ImageFont.truetype(FONT, 57)
-
-    header = '''[Script Info]
+def captions(timed, length):
+    font=ImageFont.truetype(FONT,57)
+    header='''[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -231,63 +240,60 @@ Style: Default,DejaVu Sans,57,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''
+    lines=[header]
+    chunk=[]
+    def flush():
+        for j,(start,end,_) in enumerate(chunk):
+            stop=chunk[j+1][0] if j+1<len(chunk) else end
+            if stop-start<.01:
+                continue
+            label=' '.join((r'{\1c&H59D4FF&}' + escape_ass(w) + r'{\1c&HFFFFFF&}')
+                           if k==j else escape_ass(w) for k,(_,_,w) in enumerate(chunk))
+            lines.append(f'Dialogue: 0,{stamp(start)},{stamp(stop)},Default,,0,0,0,,{label}\n')
+        chunk.clear()
+    for start,end,word in timed:
+        if chunk and (len(chunk)>=4 or font.getlength(' '.join([w for _,_,w in chunk]+[word]))>730
+                      or start-chunk[-1][1]>.35):
+            flush()
+        chunk.append((start,end,word))
+        if word.endswith(('.', '?', '!', ',')):
+            flush()
+    flush()
+    if len(lines)<2:
+        raise ValueError('Empty subtitles')
+    (OUT/'subtitles.ass').write_text(''.join(lines),encoding='utf-8')
 
-    lines = [header]
-
-    for segment in segments:
-
-        start = float(
-            segment['start']
-            if isinstance(segment, dict)
-            else segment.start
-        )
-
-        end = float(
-            segment['end']
-            if isinstance(segment, dict)
-            else segment.end
-        )
-
-        content = str(
-            segment['text']
-            if isinstance(segment, dict)
-            else segment.text
-        )
-
-        words = content.split()
-
-        if not words or end <= start:
-            continue
-
-        chunks = chunks_for_caption(words, font)
-        offset = start
-
-        for chunk in chunks:
-            next_t = offset + (end - start) * len(chunk) / len(words)
-            caption = escape_ass(' '.join(chunk))
-
-            lines.append(
-                f'Dialogue: 0,{stamp(offset)},{stamp(next_t)},'
-                f'Default,,0,0,0,,{caption}\n'
-            )
-
-            offset = next_t
-
-    (OUT / 'subtitles.ass').write_text(
-        ''.join(lines),
-        encoding='utf-8'
-    )
-
-    print('Subtitles completed.', flush=True)
-
+def make_captions(length):
+    with (OUT/'voice.mp3').open('rb') as f:
+        transcript=client.audio.transcriptions.create(model='whisper-1',file=f,
+            language='en',response_format='verbose_json',timestamp_granularities=['word'])
+    record('OpenAI','whisper-1',seconds=length)
+    timed=[]
+    for w in transcript.words or []:
+        row=w if isinstance(w,dict) else vars(w)
+        start=max(0,float(row['start']))
+        end=min(length,float(row['end']))
+        label=str(row['word']).strip()
+        if label and end>start:
+            timed.append((start,end,label))
+    if len(timed)<60 or timed[-1][1]<length*.78:
+        raise ValueError('Incomplete narration timing')
+    captions(timed,length)
+    return timed
 
 def make_images(prompts):
 
     print(f'Using image model: {IMAGE_MODEL}', flush=True)
 
-    for i, prompt in enumerate(prompts, 1):
+    if len(prompts)!=8:
+        raise ValueError("Expected four pairs of scene descriptions")
+    for i in range(1,5):
+        wide,detail=prompts[2*i-2:2*i]
+        prompt=(f"{wide} Include this foreground detail if consistent: {detail}. "
+                "One unified natural photograph, no collage. Keep the subject and detail within "
+                "the central two thirds, with clear foreground and distant context for camera cuts.")
 
-        print(f'Generating historical scene {i}/8', flush=True)
+        print(f'Generating historical scene {i}/4', flush=True)
 
         path = OUT / f'scene_{i:02}.png'
 
@@ -327,7 +333,7 @@ def make_images(prompts):
                 raise
 
             print(
-                f'Scene {i}/8 rejected by safety system. '
+                f'Scene {i}/4 rejected by safety system. '
                 'Using a peaceful museum exhibit instead.',
                 flush=True
             )
@@ -353,6 +359,10 @@ def make_images(prompts):
                 n=1
             )
 
+        usage=getattr(result,'usage',None)
+        record('OpenAI',IMAGE_MODEL,usage)
+        if usage:
+            print('Image usage:',usage,flush=True)
         encoded = result.data[0].b64_json
 
         if not encoded:
@@ -360,94 +370,138 @@ def make_images(prompts):
 
         path.write_bytes(base64.b64decode(encoded))
 
-        print(f'Scene {i}/8 completed', flush=True)
+        print(f'Scene {i}/4 completed', flush=True)
 
 
-def render(length):
+def timeline(text,timed,length):
+    # Align the four scene changes to the spoken paragraph boundaries.
+    parts=paragraphs(text)
+    weights=[len(x.split()) for x in parts] if len(parts)==4 else [1]*4
+    frames=round(length*FPS)
+    edges=[0]
+    for i in range(1,4):
+        pos=round(len(timed)*sum(weights[:i])/sum(weights))
+        goal=timed[min(pos,len(timed)-1)][0]
+        edges.append(round(FPS*max((i-.22)*length/4,min((i+.22)*length/4,goal))))
+    edges.append(frames)
+    shots=[]
+    for i,(lo,hi) in enumerate(zip(edges,edges[1:])):
+        count=5 if hi-lo>FPS*14 else 4
+        prev=lo
+        for j in range(count):
+            target=lo+round((hi-lo)*(j+1)/count)
+            if j+1==count:
+                stop=hi
+            else:
+                stop=min((round(t*FPS) for t,_,_ in timed),key=lambda x:abs(x-target))
+                if abs(stop-target)>FPS*.32: stop=target
+            shots.append((i+1,j,prev,stop))
+            prev=stop
+    return shots
 
-    print('Rendering video...', flush=True)
+def score(text,shots,length):
+    import numpy as np
+    import wave
+    import hashlib
+    import re
+    rate=24000
+    seed=int.from_bytes(hashlib.sha256(text.encode()).digest()[:4],'big')
+    rng=np.random.default_rng(seed)
+    grid=np.arange(round(rate*length))/rate
+    root=98*2**((seed%6)/12)
+    sea=bool(re.search(r'\b(ocean|ship|harbor|sea|waves|river|coast|canal)\b',text,re.I))
+    # Filtered wind, with a second rolling layer in maritime stories.
+    def wind(period):
+        return np.interp(grid,np.arange(0,length+1,period),rng.normal(size=len(np.arange(0,length+1,period))))
+    mix=.006*wind(.003)*(.62+.35*np.sin(grid*1.34))
+    if sea:
+        mix+=.009*wind(.0008)*(.5+.45*np.sin(.78*grid))
+    def tone(start,duration,hz,amp,attack):
+        ix=round(start*rate)
+        t=grid[ix:ix+round(duration*rate)]-start
+        envelope=np.clip(t/attack,0,1)*np.exp(-4*t/duration)*np.clip((duration-t)*6,0,1)
+        mix[ix:ix+len(t)]+=amp*envelope*(np.sin(6.283185*hz*t)+.19*np.sin(12.58*hz*t))
+    for scene,j,a,b in shots:
+        t=a/FPS
+        chord=((0,7,15),(3,10,14),(-2,5,12),(0,7,14))[scene-1]
+        if j==0:
+            for semitone in chord:
+                tone(t,14,root*2**(semitone/12),.012,.65)
+            tone(t,.85,55,.035,.025)
+        if j!=2:
+            tone(t+.12,4,2*root*2**(chord[j%3]/12),.013,.015)
+        if scene==3:
+            tone(t+.5,.45,66,.018,.04)
+    mix*=np.clip(grid*3,0,1)*np.clip((length-grid)/1.6,0,1)
+    with wave.open(str(OUT/'score.wav'),'wb') as f:
+        f.setparams((1,2,rate,0,'NONE','not compressed'))
+        f.writeframes((np.clip(mix,-.7,.7)*32767).astype('<i2').tobytes())
 
-    each = length / 8
+def render(length,text,timed):
+    shots=timeline(text,timed,length)
+    score(text,shots,length)
+    (OUT/'shots.json').write_text(json.dumps(shots))
+    # Scale before zoompan to reduce pixel stepping. Each cut has its own framing.
+    moves=[(1.0,1.13,.50,.50,.51,.45),(1.36,1.4,.20,.46,.62,.46),
+           (1.62,1.48,.58,.72,.53,.46),(1.23,1.04,.78,.45,.50,.51),
+           (1.12,1.29,.45,.39,.56,.56)]
+    clips=[]
+    for index,(scene,j,start,stop) in enumerate(shots):
+        count=stop-start
+        z,z2,x,y,x2,y2=moves[j]
+        if scene%2==0:
+            x,x2=1-x,1-x2
+        if index==len(shots)-1:
+            z,z2,x,y,x2,y2=1.19,1.0,.5,.42,.5,.5
+        u=f'(0.5-0.5*cos(PI*on/{max(1,count-1)}))'
+        vf=('scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,setsar=1,'
+            f"zoompan=z='{z}+({z2-z})*{u}':x='(iw-iw/zoom)*({x}+({x2-x})*{u})':"
+            f"y='(ih-ih/zoom)*({y}+({y2-y})*{u})':d={count}:s=1080x1920:fps={FPS},format=yuv420p")
+        name=f'cut_{index:02}.mp4'
+        run(['ffmpeg','-v','error','-y','-filter_threads','2','-i',str(OUT/f'scene_{scene:02}.png'),
+             '-vf',vf,'-frames:v',str(count),'-c:v','libx264','-threads','3','-crf','17','-preset','veryfast',str(OUT/name)])
+        clips.append(f"file '{name}'")
+    (OUT/'clips.txt').write_text('\n'.join(clips)+'\n')
+    final=OUT/'history_short.mp4'
+    run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(OUT/'clips.txt'),
+         '-i',str(OUT/'voice.mp3'),'-i',str(OUT/'score.wav'),
+         '-filter_complex','[1:a]loudnorm=I=-16:TP=-2:LRA=9,aresample=48000[v];'
+         '[2:a]aresample=48000[m];[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.93[a]',
+         '-vf','ass=output/subtitles.ass','-map','0:v:0','-map','[a]','-c:v','libx264',
+         '-threads','3','-preset','veryfast','-crf','19','-pix_fmt','yuv420p',
+         '-c:a','aac','-ar','48000','-b:a','160k','-t',str(length),'-movflags','+faststart',str(final)])
+    video,audio=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams',
+        '-of','json',str(final)]))['streams']
+    if ((video['width'],video['height'],video['codec_name'],audio['codec_name'])!=(1080,1920,'h264','aac')
+        or abs(float(video['duration'])-float(audio['duration']))>.15
+        or not 45<=duration(final)<=90 or abs(duration(final)-length)>.15):
+        raise RuntimeError('Final master failed validation')
+    print('Validated',len(shots),'cuts across 4 plates',duration(final))
 
-    for i in range(1, 9):
+def describe(data):
+    import re
+    location=data.get('historical_location','')
+    era=data.get('historical_period','')
+    focus=data.get('topic_focus','')
+    intro=re.split(r'(?<=[.!?])\s+',data['narration'].strip())[0]
+    if len(intro)>240:
+        intro=data['title']
+    lines=[f'{location} • {era}'.strip(' •') or data['title'],intro]
+    if focus:
+        lines.append(f'In this episode: {focus}.')
+    lines.extend(['Which detail changed how you pictured this moment?',
+        'Subscribe to History Reborn Studio for short, source-based journeys into the past.',
+        'AI-generated historical reconstruction. Dramatized scenes are not eyewitness testimony.'])
+    links=[url for url in data.get('verified_sources',[]) if isinstance(url,str)
+           and url.startswith('https://en.wikipedia.org/wiki/') and len(url)<300]
+    if links:
+        lines.append('Further reading\n'+'\n'.join(links[:2]))
+    tag=next((name for key,name in [('egypt','EgyptianHistory'),('rome','AncientRome'),
+        ('jamestown','AmericanHistory'),('titanic','Titanic'),('london','BritishHistory'),
+        ('ship','MaritimeHistory')] if key in (location+' '+focus).lower()),'History')
+    lines.append(f'#Shorts #HistoryShorts #{tag} #HistoryReborn')
+    return '\n\n'.join(lines).replace('<','').replace('>','')
 
-        run([
-            'ffmpeg',
-            '-hide_banner',
-            '-loglevel', 'error',
-            '-y',
-            '-loop', '1',
-            '-framerate', str(FPS),
-            '-i', str(OUT / f'scene_{i:02}.png'),
-            '-vf',
-            'scale=1080:1920:force_original_aspect_ratio=increase,'
-            'crop=1080:1920,setsar=1,fps=25',
-            '-t', str(each),
-            '-an',
-            '-c:v', 'libx264',
-            '-preset', 'veryfast',
-            '-crf', '25',
-            '-pix_fmt', 'yuv420p',
-            str(OUT / f'clip_{i:02}.mp4')
-        ])
-
-    (OUT / 'clips.txt').write_text(
-        ''.join(
-            f"file 'clip_{i:02}.mp4'\n"
-            for i in range(1, 9)
-        ),
-        encoding='utf-8'
-    )
-
-    run([
-        'ffmpeg',
-        '-hide_banner',
-        '-loglevel', 'error',
-        '-y',
-        '-f', 'concat',
-        '-safe', '0',
-        '-i', str(OUT / 'clips.txt'),
-        '-c', 'copy',
-        str(OUT / 'joined.mp4')
-    ])
-
-    run([
-        'ffmpeg',
-        '-hide_banner',
-        '-loglevel', 'error',
-        '-y',
-        '-i', str(OUT / 'joined.mp4'),
-        '-i', str(OUT / 'voice.mp3'),
-        '-vf', 'ass=output/subtitles.ass',
-        '-map', '0:v:0',
-        '-map', '1:a:0',
-        '-c:v', 'libx264',
-        '-preset', 'veryfast',
-        '-crf', '25',
-        '-pix_fmt', 'yuv420p',
-        '-c:a', 'aac',
-        '-b:a', '160k',
-        '-t', str(length),
-        '-movflags', '+faststart',
-        str(OUT / 'history_short.mp4')
-    ])
-
-    final = OUT / 'history_short.mp4'
-
-    if not final.exists() or final.stat().st_size == 0:
-        raise RuntimeError('Output video missing')
-
-    final_length = duration(final)
-
-    if not 45 <= final_length <= 90:
-        raise RuntimeError(
-            f'Rendered video duration out of bounds: {final_length}'
-        )
-
-    print(
-        f'VIDEO READY: {final} ({final_length:.1f}s)',
-        flush=True
-    )
 
 
 def main():
@@ -456,19 +510,7 @@ def main():
 
     data = load_approved()
 
-    description = (
-        "Step into the past and discover the stories, mysteries, "
-        "and moments that shaped our world. ⏳\n\n"
-        "What would YOU have done if you were there? "
-        "Tell us in the comments! 👇\n\n"
-        "Love history brought to life? Subscribe to "
-        "History Reborn Studio for more cinematic journeys "
-        "through time! 🔔\n\n"
-        "AI-generated historical reconstruction. "
-        "Some scenes are dramatized for storytelling and "
-        "are not documented eyewitness accounts.\n\n"
-        "#History #HistoryReborn #HistoryShorts #Shorts"
-    )
+    description = describe(data)
 
     metadata = {
         'title': str(data['title'])[:95],
@@ -488,11 +530,11 @@ def main():
 
     length = make_voice(data['narration'])
 
-    make_captions()
+    timed = make_captions(length)
 
     make_images(data['visual_prompts'])
 
-    render(length)
+    render(length,data['narration'],timed)
 
     if not (OUT / 'youtube_metadata.json').is_file():
         raise RuntimeError('YouTube metadata missing')
@@ -508,3 +550,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

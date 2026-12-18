@@ -30,7 +30,7 @@ jobs:
       YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
       YOUTUBE_PRIVACY: public
       AUTO_REVIEW_MODE: '1'
-      IMAGE_MODEL: gpt-image-1-mini
+      IMAGE_MODEL: gpt-image-2.6-flare
       FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
       FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
       FISH_AUDIO_MODEL: s3-pro-free
@@ -82,23 +82,10 @@ jobs:
           restore-keys: history-sources-
 
       - name: Syntax check
-        run: python -m py_compile generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py upload_youtube.py
+        run: python -m py_compile usage_history.py generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py upload_youtube.py
 
-      - name: Generate two candidates
-        run: python generate_history.py
-
-      - name: Save generated topic rotation
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-
-          git add topic_history.json
-
-          if ! git diff --cached --quiet; then
-            git commit -m 'Save generated topic pool and candidate rotation'
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+      - name: Validate OpenAI access before generating scripts
+        run: python -c "from make_history_video import preflight; preflight()"
 
       - name: Evaluate and select
         id: select
@@ -106,13 +93,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          DAY=$(date -u +%F)
+          export SCRIPTS_PER_RUN=1
           SELECTED=''
 
-          for SCRIPT in "output/$DAY/history_1.json" "output/$DAY/history_2.json"; do
+          for INDEX in 1 2; do
+            HISTORY_INDEX="$INDEX" python generate_history.py
+            SCRIPT=$(cat output/candidate_path.txt)
             test -f "$SCRIPT"
 
-            for ATTEMPT in 1 2 3; do
+            for ATTEMPT in 1 2; do
 
               if ! python verify_history.py "$SCRIPT"; then
                 break
@@ -132,7 +121,7 @@ jobs:
 
               fi
 
-              if [ "$ATTEMPT" -lt 3 ]; then
+              if [ "$ATTEMPT" -lt 2 ]; then
                 if ! python revise_history.py "$SCRIPT"; then
                   break
                 fi
@@ -152,6 +141,19 @@ jobs:
           else
             echo 'ready=true' >> "$GITHUB_OUTPUT"
             echo "script=$SELECTED" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save generated topic rotation
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git add topic_history.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m 'Save generated topic pool and candidate rotation'
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
 
       - name: Render video
@@ -182,7 +184,9 @@ jobs:
           name: history-auto-review-results
           path: |
             output/**/*.json
+            output/api_usage.json
             output/subtitles.ass
             output/voice.mp3
           if-no-files-found: ignore
           retention-days: 7
+

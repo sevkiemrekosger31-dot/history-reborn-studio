@@ -1,4 +1,5 @@
 """Automated source review, not human fact checking."""
+from usage_history import record
 import json, os, sys, time, hashlib
 from pathlib import Path
 import requests, anthropic
@@ -48,7 +49,7 @@ def wiki_extract(titles):
         for page in pages:
             if page.get('extract') and page.get('fullurl'):
                 results.append({'title': page['title'], 'url': page['fullurl'],
-                                'extract': page['extract'][:18000]})
+                                'extract': page['extract'][:10000]})
     return results
 
 
@@ -69,13 +70,14 @@ def collect(data):
     for query in plan.get('queries', [])[:3]:
         if isinstance(query, str) and query.strip():
             titles.extend(wiki_search(query)[:2])
-    pages = wiki_extract(list(dict.fromkeys(titles)))
+    pages = wiki_extract(list(dict.fromkeys(titles))[:5])
     if not pages:
         raise RuntimeError('No source excerpts')
     return pages
 
 def ask(prompt, model=MODEL, max_tokens=6500):
     res=anthropic.Anthropic().messages.create(model=model,max_tokens=max_tokens,messages=[{'role':'user','content':prompt}])
+    record('Anthropic',model,res.usage)
     if res.stop_reason!='end_turn': raise RuntimeError('Incomplete response')
     raw=''.join(x.text for x in res.content if x.type=='text').strip()
     if raw.startswith('```'): raw=raw.split('\n',1)[-1].rsplit('```',1)[0].strip()
@@ -102,3 +104,4 @@ if __name__=='__main__':
     if len(sys.argv) != 2:
         raise SystemExit('Usage: python source_review.py script.json')
     sys.exit(0 if review(sys.argv[1]) else 2)
+

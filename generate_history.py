@@ -1,4 +1,5 @@
 
+from usage_history import record
 import os
 import re
 import json
@@ -84,7 +85,16 @@ TOPICS = [
 
 SYSTEM_PROMPT = """
 You write compelling, historically careful English documentary Shorts.
-Use 135-170 spoken words and exactly eight vertical visual prompts.
+Use 135-150 spoken words and exactly eight vertical visual prompts.
+Tell the story from ground level in four short paragraphs of similar length.
+Open with a concrete surprising fact in under ten words. Establish time and place
+early. Follow one human dilemma, then a turning point and a specific consequence.
+Close by returning to the opening detail. No invented testimony or fake quotes.
+Use one immersive point of view and vary across episodes: a documented crisis,
+ancient daily life, a worker, a conflict's civilian consequences, a ruler or a mystery.
+Each paragraph gets TWO complementary prompts for the SAME instant in one shot:
+first the setting and main subject, then a historically supported foreground detail.
+Keep recurring people, lighting, costume and architecture consistent.
 Anchor each script in a narrowly defined, well-documented event or practice.
 Use second-person imagery ONLY with an explicit opening such as
 "Imagine a reconstruction of...". Never describe invented individuals,
@@ -130,6 +140,7 @@ def refill_topics(client, history, minimum):
             return
         prompt = (
             "Propose 100 distinct historical documentary topics for a US audience. "
+            "Aim for 25% disasters, 20% ancient civilizations, 20% daily life, 15% conflicts, 10% rulers, 10% documented mysteries. "
             "Use well-documented historical practices or events, varied regions and eras. "
             "Avoid speculative claims and near-duplicates of the existing topics. "
             "These are candidates, not verified facts. Do not invent sources. "
@@ -142,6 +153,7 @@ def refill_topics(client, history, minimum):
             max_tokens=12000,
             messages=[{"role": "user", "content": prompt}],
         )
+        record("Anthropic",os.getenv("ANTHROPIC_MODEL","claude-sonnet-4-6"),response.usage)
         raw = "\n".join(block.text for block in response.content
                         if block.type == "text").strip()
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
@@ -183,6 +195,21 @@ def select_topics(history, count=2, client=None):
                      if topic_id(t) not in used]
     if len(available) < count:
         raise RuntimeError("Not enough unused topic candidates after refill")
+    categories = {
+        "D": r"disaster|eruption|plague|famine|drought|earthquake|fire|flood|starving|shipwreck|titanic|black death",
+        "A": r"ancient|pompeii|pyramid|rome|egypt|athens|sparta|bce",
+        "W": r"war|battle|siege|raid|revolution|invasion|conflict|army",
+        "R": r"royal|court|king |queen |emperor|pharaoh|palace",
+        "M": r"mystery|discovery|disappearance|lost |tomb|excavation",
+    }
+    def classify(topic):
+        label=" ".join(topic).lower()
+        return next((k for k,v in categories.items() if re.search(v,label)),"L")
+    rotation="DALWDRALMDWALDRALWDM"
+    index=history.get("rotation_index",0)
+    preferred=rotation[index%len(rotation)]
+    history["rotation_index"]=index+1
+    available.sort(key=lambda t: classify(t)!=preferred)
     return available[:count]
 
 
@@ -208,7 +235,7 @@ Location or event: {location}
 Historical period: {period}
 Perspective: {focus}
 
-Write an original 135-170 word narration.
+Write an original 135-150 word narration.
 Provide eight historically plausible visual prompts.
 
 Make the viewer feel present in that period.
@@ -219,7 +246,7 @@ The narration must be suitable for a US audience.
     # Retry truncated or malformed model JSON without losing the first script.
     data = None
     last_error = None
-    for attempt in range(1, 5):
+    for attempt in range(1, 3):
         response = client.messages.create(
             model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
             max_tokens=8000,
@@ -228,6 +255,7 @@ The narration must be suitable for a US audience.
                        "\nReturn compact, complete, strictly valid JSON. "
                        "No markdown fences. Keep the 8 visual prompts concise."}],
         )
+        record("Anthropic",os.getenv("ANTHROPIC_MODEL","claude-sonnet-4-6"),response.usage)
         raw = "\n".join(
             block.text for block in response.content if block.type == "text"
         ).strip()
@@ -240,12 +268,12 @@ The narration must be suitable for a US audience.
             break
         except (json.JSONDecodeError, ValueError) as exc:
             last_error = exc
-            print(f"Invalid JSON on attempt {attempt}/4; "
+            print(f"Invalid JSON on attempt {attempt}/2; "
                   f"stop_reason={response.stop_reason}; error={exc}", flush=True)
-            if attempt < 4:
+            if attempt < 2:
                 time.sleep(attempt * 2)
     if data is None:
-        raise RuntimeError("Claude did not return valid JSON after 4 attempts") from last_error
+        raise RuntimeError("Claude did not return valid JSON after 2 attempts") from last_error
 
     if data.get("insufficient_evidence"):
         raise InsufficientEvidence("Sources do not support the original topic")
@@ -314,8 +342,8 @@ def main():
 
     generated = []
 
-    for topic in selected:
-        index = len(generated) + 1
+    for topic in selected[:max(3,count)]:
+        index = int(os.getenv("HISTORY_INDEX","1")) + len(generated)
         print(f"Generating script {index}/{count}: {topic}")
         try:
             script = generate_script(client, topic)
@@ -335,6 +363,7 @@ def main():
             encoding="utf-8"
         )
 
+        (OUTPUT / "candidate_path.txt").write_text(str(filename))
         generated.append(topic_id(topic))
 
         print("Saved:", filename)
@@ -358,3 +387,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
