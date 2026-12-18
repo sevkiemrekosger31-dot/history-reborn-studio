@@ -92,7 +92,8 @@
     "48163dea12d49aa0",
     "28a67a7695693280",
     "07ee523f1cb03dbd",
-    "6d41d6bb9d1b5e7e"
+    "6d41d6bb9d1b5e7e",
+    "680257aa1747edb2"
   ],
   "generated_topics": [
     [
@@ -595,5 +596,6 @@
       "1922",
       "Howard Carter's discovery of Tutankhamun's tomb"
     ]
-  ]
+  ],
+  "rotation_index": 1
 }
