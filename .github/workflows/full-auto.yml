@@ -166,6 +166,10 @@ jobs:
         if: steps.select.outputs.ready == 'true'
         run: cp output/youtube_metadata.json output/metadata.json
 
+      - name: Guard against a repeat upload
+        if: steps.select.outputs.ready == 'true'
+        run: python check_duplicate.py
+
       - name: Upload public video
         if: steps.select.outputs.ready == 'true'
         env:
@@ -175,7 +179,11 @@ jobs:
 
       - name: Confirm publishing result
         if: steps.select.outputs.ready != 'true'
-        run: echo "No approved script; no video published."
+        run: |
+          echo "::error::No script passed both historical reviews. Nothing was published."
+          echo "### No video published" >> "$GITHUB_STEP_SUMMARY"
+          echo "The two candidates did not clear both reviews. See Evaluate and select for details." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       - name: Save review logs
         if: always()

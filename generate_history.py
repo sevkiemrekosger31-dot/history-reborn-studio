@@ -239,7 +239,11 @@ Write an original 135-150 word narration.
 Provide eight historically plausible visual prompts.
 
 Make the viewer feel present in that period.
-Avoid unsupported precise details.
+Stay with one action or a single decision. Prefer three to five essential, specific
+facts and leave room to explain what changed. Use a chronological sequence.
+Avoid unsubstantiated motives, disputed superlatives and blanket claims about
+everyone or every exit. The claim list should only contain facts actually narrated.
+Keep dates, participants, locations and the limits of each claim consistent across fields.
 The narration must be suitable for a US audience.
 """ + "\nSOURCE EXCERPTS:\n" + json.dumps(evidence, ensure_ascii=False)
 

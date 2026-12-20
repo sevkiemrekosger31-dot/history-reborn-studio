@@ -1,0 +1,87 @@
+name: History Reborn - publish the reviewed Wright Flyer short once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/flight-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: history-reborn-full-auto
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event.before == '4908319eae0abd3e1560aab6e7e6a1b4036fb137' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify selected revision and topic
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object topic_history.json)" = 1a72236ae206588ba83e600c9dedc01b114bca67
+          test "$(git hash-object upload_youtube.py)" = ebe352badc7a38306f007d1ae44791b801c78132
+          python -c "import json; assert '08f3f38831a3ec8b' not in json.load(open('topic_history.json'))['used_topics']"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v5
+        with:
+          name: reviewed-flight-materials
+          path: output
+          run-id: 50632028076
+          github-token: ${{ github.token }}
+      - name: Install media tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install -q -r requirements.txt openai
+      - name: Check the reviewed assets and render the short
+        env:
+          AUTO_REVIEW_MODE: '1'
+          HISTORY_SCRIPT_FILE: output/flight.json
+        run: |
+          python flight_edit.py
+          cp output/youtube_metadata.json output/metadata.json
+      - name: Retain the finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-wright-final
+          path: |
+            output/history_short.mp4
+            output/youtube_metadata.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check for duplicates and publish to History Reborn Studio
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_PRIVACY: public
+          VIDEO_FILE: output/history_short.mp4
+          VIDEO_METADATA: output/metadata.json
+        run: |
+          set -euo pipefail
+          python check_duplicate.py
+          python upload_youtube.py | tee "$RUNNER_TEMP/published.log"
+      - name: Record the uploaded topic
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('topic_history.json')
+          data = json.loads(p.read_text())
+          k = '08f3f38831a3ec8b'
+          assert k not in data['used_topics']
+          data['used_topics'].append(k)
+          p.write_text(json.dumps(data, indent=2))
+          PY
+          git add topic_history.json
+          git commit -m 'Record published Wright brothers flight short'
+          git push origin HEAD:main
+          grep -F 'YouTube returned privacy: public' "$RUNNER_TEMP/published.log"
