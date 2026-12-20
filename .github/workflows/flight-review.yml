@@ -1,0 +1,55 @@
+name: History Reborn - review the Wright photographs and narration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['flight.py', '.github/workflows/flight-review.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[flight-review]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLAUDE_VERIFY_MODEL: claude-sonnet-5-5
+      AUTO_REVIEW_MODE: '1'
+      HISTORY_SCRIPT_FILE: output/flight.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+          pip install -q -r requirements.txt openai
+      - name: Collect the archival evidence
+        run: python flight.py draft
+      - name: Run both historical checks
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -e
+          python verify_history.py output/flight.json
+          python -c "import json; assert json.load(open('output/flight.json'))['status']=='AUTO_VERIFIED'"
+          python source_review.py output/flight.json
+      - name: Prepare archival material and narration
+        env:
+          FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
+          FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
+          FISH_AUDIO_MODEL: s3-pro-free
+        run: python flight.py material
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-flight-materials
+          path: |
+            output/flight.json
+            output/*.jpg
+            output/sources.json
+            output/voice.mp3
+            output/youtube_metadata.json
+            output/api_usage.json
+          retention-days: 7

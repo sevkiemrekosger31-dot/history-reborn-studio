@@ -94,7 +94,9 @@ def review(filename):
     path=Path(filename); data=json.loads(path.read_text())
     pages=collect(data); passed,result,urls=assess(data,pages)
     data['verified_sources']=urls if passed else []
-    data['auto_verification']=dict(status='AUTO_SOURCE_SUPPORTED' if passed else 'NEEDS_REVIEW',method='wikipedia_excerpts_and_claude_review',human_verified=False,issues=result['issues'],warnings=result['warnings'],explanation=result.get('explanation',''),candidate_source_urls=[p['url'] for p in pages])
+    method = ('archival_excerpts_and_claude_review' if pages and all(p['url'].startswith(('https://www.nps.gov/','https://www.loc.gov/')) for p in pages)
+              else 'wikipedia_excerpts_and_claude_review')
+    data['auto_verification']=dict(status='AUTO_SOURCE_SUPPORTED' if passed else 'NEEDS_REVIEW',method=method,human_verified=False,issues=result['issues'],warnings=result['warnings'],explanation=result.get('explanation',''),candidate_source_urls=[p['url'] for p in pages])
     data['human_fact_checked']=False
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2))
     print(json.dumps(data['auto_verification'],ensure_ascii=False,indent=2))

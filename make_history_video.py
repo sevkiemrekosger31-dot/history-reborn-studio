@@ -20,11 +20,9 @@ SOURCE = Path(os.getenv(
 
 FPS = 25
 
-client = OpenAI(
-    api_key=os.environ['OPENAI_API_KEY'],
-    timeout=180,
-    max_retries=1
-)
+def openai_client():
+    # Archival edits use the same voice, caption and audio tools without image credits.
+    return OpenAI(api_key=os.environ['OPENAI_API_KEY'], timeout=180, max_retries=1)
 
 IMAGE_MODEL = 'gpt-image-2.6-flare'
 
@@ -264,6 +262,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     (OUT/'subtitles.ass').write_text(''.join(lines),encoding='utf-8')
 
 def make_captions(length):
+    client = openai_client()
     with (OUT/'voice.mp3').open('rb') as f:
         transcript=client.audio.transcriptions.create(model='whisper-1',file=f,
             language='en',response_format='verbose_json',timestamp_granularities=['word'])
@@ -282,6 +281,7 @@ def make_captions(length):
     return timed
 
 def make_images(prompts):
+    client = openai_client()
 
     print(f'Using image model: {IMAGE_MODEL}', flush=True)
 
