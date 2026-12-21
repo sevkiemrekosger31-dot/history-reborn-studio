@@ -24,11 +24,11 @@ jobs:
       ANTHROPIC_MODEL: claude-sonnet-5-5
       CLAUDE_VERIFY_MODEL: claude-sonnet-5-5
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
       YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
       YOUTUBE_PRIVACY: public
+      HISTORY_RETRY: '1'
+      HISTORY_SCRIPT_FILE: output/selected.json
+      HISTORY_MAX_ESTIMATE_USD: ${{ vars.HISTORY_MAX_ESTIMATE_USD || '0.40' }}
       AUTO_REVIEW_MODE: '1'
       IMAGE_MODEL: gpt-image-2.6-flare
       FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
@@ -41,6 +41,9 @@ jobs:
         with:
           persist-credentials: true
           ref: main
+
+      - name: Record checked out code
+        run: echo "HISTORY_CODE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Python
         uses: actions/setup-python@v5
@@ -81,69 +84,27 @@ jobs:
           key: history-sources-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: history-sources-
 
-      - name: Syntax check
-        run: python -m py_compile usage_history.py generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py upload_youtube.py
+      - name: Check workflow modules and editorial rules
+        run: |
+          python -m py_compile *.py
+          python -m unittest discover -s tests -v
+
+      - name: Restore only this run's previous work
+        if: github.run_attempt > 1
+        uses: actions/cache/restore@v4
+        with:
+          path: .history_retry
+          key: history-media-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: history-media-v2-${{ github.run_id }}-
 
       - name: Validate OpenAI access before generating scripts
         run: python -c "from make_history_video import preflight; preflight()"
 
-      - name: Evaluate and select
-        id: select
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          export SCRIPTS_PER_RUN=1
-          SELECTED=''
-
-          for INDEX in 1 2; do
-            HISTORY_INDEX="$INDEX" python generate_history.py
-            SCRIPT=$(cat output/candidate_path.txt)
-            test -f "$SCRIPT"
-
-            for ATTEMPT in 1 2; do
-
-              if ! python verify_history.py "$SCRIPT"; then
-                break
-              fi
-
-              if python -c 'import json,sys; a=json.load(open(sys.argv[1]))["automated_validation"]; sys.exit(0 if a["status"]=="AUTO_VERIFIED" else 1)' "$SCRIPT"; then
-
-                if python source_review.py "$SCRIPT"; then
-                  SELECTED="$SCRIPT"
-                  break
-                else
-                  RC=$?
-                  if [ "$RC" -ne 2 ]; then
-                    break
-                  fi
-                fi
-
-              fi
-
-              if [ "$ATTEMPT" -lt 2 ]; then
-                if ! python revise_history.py "$SCRIPT"; then
-                  break
-                fi
-              fi
-
-            done
-
-            if [ -n "$SELECTED" ]; then
-              break
-            fi
-
-          done
-
-          if [ -z "$SELECTED" ]; then
-            echo 'No script passed both review stages. No upload.'
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-            echo "script=$SELECTED" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Edit and verify before spending on voice or images
+        run: python production.py prepare
 
       - name: Save generated topic rotation
+        if: always() && hashFiles('topic_history.json') != ''
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -156,44 +117,73 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Render video
-        if: steps.select.outputs.ready == 'true'
+      - name: Verify channel and reject repeat title before media generation
         env:
-          HISTORY_SCRIPT_FILE: ${{ steps.select.outputs.script }}
-        run: python make_history_video.py
-
-      - name: Prepare metadata
-        if: steps.select.outputs.ready == 'true'
-        run: cp output/youtube_metadata.json output/metadata.json
-
-      - name: Guard against a repeat upload
-        if: steps.select.outputs.ready == 'true'
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: python check_duplicate.py
 
-      - name: Upload public video
-        if: steps.select.outputs.ready == 'true'
+      - name: Voice and transcript check, then images and editing
+        run: python make_history_video.py
+
+      - name: Check full master and exact caption text
+        run: python production.py quality
+
+      - name: Upload once and submit English captions if authorized
         env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CAPTIONS_REFRESH_TOKEN: ${{ secrets.YOUTUBE_CAPTIONS_REFRESH_TOKEN }}
+          HISTORY_UPLOAD_CAPTIONS: '1'
           VIDEO_FILE: output/history_short.mp4
           VIDEO_METADATA: output/metadata.json
         run: python upload_youtube.py
 
-      - name: Confirm publishing result
-        if: steps.select.outputs.ready != 'true'
+      - name: Save delivery receipt and production estimates
+        if: always()
+        run: python production.py receipt
+
+      - name: Persist published record
+        if: always() && hashFiles('output/publication.json') != ''
         run: |
-          echo "::error::No script passed both historical reviews. Nothing was published."
-          echo "### No video published" >> "$GITHUB_STEP_SUMMARY"
-          echo "The two candidates did not clear both reviews. See Evaluate and select for details." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "records/$GITHUB_RUN_ID.json"
+          if ! git diff --cached --quiet; then
+            git commit -m "Save HistoryReborn delivery record $GITHUB_RUN_ID [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Recent views and estimated API spend per thousand views
+        if: always() && hashFiles('output/publication.json') != ''
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python channel_stats.py
+
+      - name: Retain completed work only for retries of this failed run
+        if: failure() && hashFiles('.history_retry/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .history_retry
+          key: history-media-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save review logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: history-auto-review-results
+          name: history-auto-review-results-${{ github.run_attempt }}
           path: |
             output/**/*.json
             output/api_usage.json
             output/subtitles.ass
+            output/captions.en.srt
+            output/performance.csv
             output/voice.mp3
           if-no-files-found: ignore
           retention-days: 7

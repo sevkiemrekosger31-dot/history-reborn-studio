@@ -1,7 +1,10 @@
 
 """History Reborn Studio: approved script -> 4 cinematic plates, narration, captions, MP4."""
 
-from usage_history import record
+from usage_history import record, budget_check
+from editorial import BRAND, TAGS, describe, issues, spoken_text
+from speech import align, srt
+import retry_media
 import base64
 import json
 import os
@@ -22,7 +25,7 @@ FPS = 25
 
 def openai_client():
     # Archival edits use the same voice, caption and audio tools without image credits.
-    return OpenAI(api_key=os.environ['OPENAI_API_KEY'], timeout=180, max_retries=1)
+    return OpenAI(api_key=os.environ['OPENAI_API_KEY'], timeout=180, max_retries=0)
 
 IMAGE_MODEL = 'gpt-image-2.6-flare'
 
@@ -110,6 +113,12 @@ def make_voice(text):
     model = os.getenv('FISH_AUDIO_MODEL', 's3-pro-free').strip()
     if model != 's3-pro-free':
         raise ValueError('Only the free Fish Audio model is enabled for this test.')
+    key = (model,voice_id,direct(text),'mp3-128')
+    if retry_media.restore(path,key):
+        length = duration(path)
+        if 45<=length<=90:
+            return length
+    budget_check("voice")
     print(f'Fish Audio model: {model}', flush=True)
     print('Generating narration with Fish Audio...', flush=True)
     response = requests.post(
@@ -154,6 +163,7 @@ def make_voice(text):
 
     if not 45 <= length <= 90:
         raise ValueError('Voiceover outside 45-90 seconds.')
+    retry_media.save(path,key)
     print(f'Fish Audio voice duration: {length:.1f}s', flush=True)
     return length
 
@@ -209,21 +219,9 @@ def paragraphs(text):
     return [' '.join(sentences[a:b]) for a,b in zip(ends,ends[1:])]
 
 def direct(text):
-    import re
-    parts=paragraphs(text)
-    cues=['intimate, curious, clear','measured, observant','building quiet tension','soft, reflective']
-    out=[]
-    for i,part in enumerate(parts):
-        if re.search(r'\b(famine|died|deaths|starvation|loss|grief|victims)\b',part,re.I):
-            cue='somber and restrained'
-        elif re.search(r'\b(whispered|whisper|hushed)\b',part,re.I):
-            cue='hushed, almost whispering'
-        else:
-            cue=cues[i]
-        out.append(f'[{cue}] {part}')
-    return '\n'.join(out)
+    return spoken_text(text.strip())
 
-def captions(timed, length):
+def captions(timed, length, labels=None, text=None):
     font=ImageFont.truetype(FONT,57)
     header='''[Script Info]
 ScriptType: v4.00+
@@ -239,6 +237,18 @@ Style: Default,DejaVu Sans,57,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 '''
     lines=[header]
+    # A small dissolving location/date line stays above the subtitle safe area.
+    if labels and text:
+        seen=set()
+        for scene,j,start,stop in timeline(text,timed,length):
+            if scene in seen or scene>len(labels):
+                continue
+            seen.add(scene)
+            label=escape_ass(labels[scene-1].upper())
+            if not label or font.getlength(label)*.65>845:
+                continue
+            style=r'{\an8\pos(515,235)\fs36\fsp2\bord2.5\shad1\1c&H9FE5FF&\fad(140,310)}'
+            lines.append(f'Dialogue: 1,{stamp(start/FPS+.08)},{stamp(start/FPS+2.8)},Default,,0,0,0,,{style}{label}\n')
     chunk=[]
     def flush():
         for j,(start,end,_) in enumerate(chunk):
@@ -261,24 +271,38 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         raise ValueError('Empty subtitles')
     (OUT/'subtitles.ass').write_text(''.join(lines),encoding='utf-8')
 
-def make_captions(length):
-    client = openai_client()
-    with (OUT/'voice.mp3').open('rb') as f:
-        transcript=client.audio.transcriptions.create(model='whisper-1',file=f,
-            language='en',response_format='verbose_json',timestamp_granularities=['word'])
-    record('OpenAI','whisper-1',seconds=length)
-    timed=[]
-    for w in transcript.words or []:
-        row=w if isinstance(w,dict) else vars(w)
-        start=max(0,float(row['start']))
-        end=min(length,float(row['end']))
-        label=str(row['word']).strip()
-        if label and end>start:
-            timed.append((start,end,label))
-    if len(timed)<60 or timed[-1][1]<length*.78:
-        raise ValueError('Incomplete narration timing')
-    captions(timed,length)
-    return timed
+def make_captions(length,text,labels=None):
+    import hashlib
+    audio = OUT/'voice.mp3'
+    path = OUT/'word_times.json'
+    key = ('whisper-1','en',hashlib.sha256(audio.read_bytes()).hexdigest())
+    if retry_media.restore(path,key):
+        timed = json.loads(path.read_text())
+    else:
+        budget_check("whisper")
+        client = openai_client()
+        with audio.open('rb') as f:
+            transcript=client.audio.transcriptions.create(model='whisper-1',file=f,
+                language='en',response_format='verbose_json',timestamp_granularities=['word'])
+        record('OpenAI','whisper-1',seconds=length)
+        timed=[]
+        for w in transcript.words or []:
+            row=w if isinstance(w,dict) else vars(w)
+            start=max(0,float(row['start']))
+            end=min(length,float(row['end']))
+            label=str(row['word']).strip()
+            if label and end>start:
+                timed.append((start,end,label))
+        path.write_text(json.dumps(timed))
+    aligned, report = align(text,timed,length)
+    retry_media.save(path,key)
+    (OUT/'speech_check.json').write_text(json.dumps(report,indent=2))
+    print(f"Spoken word alignment {report['match']:.1%}")
+    if report['check_spelling']:
+        print("::warning::Possible proper-name differences. See speech_check.json")
+    captions(aligned,length,labels,text)
+    (OUT/'captions.en.srt').write_text(srt(aligned),encoding='utf-8')
+    return aligned
 
 def make_images(prompts):
     client = openai_client()
@@ -311,6 +335,10 @@ def make_images(prompts):
             'Scene context: ' + prompt
         )
 
+        key = (IMAGE_MODEL,p,'1024x1536','medium')
+        if retry_media.restore(path,key):
+            continue
+        budget_check('image',5-i)
         try:
             result = client.images.generate(
                 model=IMAGE_MODEL,
@@ -351,6 +379,7 @@ def make_images(prompts):
                 'Vertical portrait composition.'
             )
 
+            budget_check('image',5-i)
             result = client.images.generate(
                 model=IMAGE_MODEL,
                 prompt=safe_prompt,
@@ -369,6 +398,10 @@ def make_images(prompts):
             raise ValueError(f'No image data for scene {i}')
 
         path.write_bytes(base64.b64decode(encoded))
+        from PIL import Image
+        with Image.open(path) as plate:
+            plate.verify()
+        retry_media.save(path,key)
 
         print(f'Scene {i}/4 completed', flush=True)
 
@@ -382,19 +415,30 @@ def timeline(text,timed,length):
     for i in range(1,4):
         pos=round(len(timed)*sum(weights[:i])/sum(weights))
         goal=timed[min(pos,len(timed)-1)][0]
-        edges.append(round(FPS*max((i-.22)*length/4,min((i+.22)*length/4,goal))))
+        if len(parts)==4 and len(timed)==sum(weights):
+            edges.append(round(FPS*goal))
+        else:
+            edges.append(round(FPS*max((i-.22)*length/4,min((i+.22)*length/4,goal))))
     edges.append(frames)
     shots=[]
     for i,(lo,hi) in enumerate(zip(edges,edges[1:])):
-        count=5 if hi-lo>FPS*14 else 4
+        if hi-lo < FPS:
+            raise ValueError('Scene too short')
+        count=max(1,min(5,round((hi-lo)/(FPS*3.3))))
         prev=lo
         for j in range(count):
             target=lo+round((hi-lo)*(j+1)/count)
             if j+1==count:
                 stop=hi
             else:
-                stop=min((round(t*FPS) for t,_,_ in timed),key=lambda x:abs(x-target))
-                if abs(stop-target)>FPS*.32: stop=target
+                # Prefer the start of a clause over an arbitrary mid-sentence cut.
+                candidates = [(round(t*FPS),idx) for idx,(t,_,_) in enumerate(timed)
+                              if abs(t*FPS-target)<FPS*.68 and t*FPS>prev+FPS]
+                def rank(row):
+                    frame,idx=row
+                    clause=idx and timed[idx-1][2].rstrip('”"').endswith(('.',',','?','!'))
+                    return abs(frame-target)-(FPS*.56 if clause else 0)
+                stop=min(candidates,key=rank)[0] if candidates else target
             shots.append((i+1,j,prev,stop))
             prev=stop
     return shots
@@ -449,6 +493,12 @@ def render(length,text,timed):
     for index,(scene,j,start,stop) in enumerate(shots):
         count=stop-start
         z,z2,x,y,x2,y2=moves[j]
+        if scene==1 and j==0:
+            z,z2,x,y,x2,y2=1.32,1.05,.49,.54,.50,.47
+        elif scene==2 and j==0:
+            z,z2,x,y,x2,y2=1.06,1.23,.5,.50,.55,.54
+        elif scene==3 and j==0:
+            z,z2,x,y,x2,y2=1.47,1.25,.51,.55,.50,.45
         if scene%2==0:
             x,x2=1-x,1-x2
         if index==len(shots)-1:
@@ -478,43 +528,21 @@ def render(length,text,timed):
         raise RuntimeError('Final master failed validation')
     print('Validated',len(shots),'cuts across 4 plates',duration(final))
 
-def describe(data):
-    import re
-    location=data.get('historical_location','')
-    era=data.get('historical_period','')
-    focus=data.get('topic_focus','')
-    intro=re.split(r'(?<=[.!?])\s+',data['narration'].strip())[0]
-    if len(intro)>240:
-        intro=data['title']
-    lines=[f'{location} • {era}'.strip(' •') or data['title'],intro]
-    if focus:
-        lines.append(f'In this episode: {focus}.')
-    lines.extend(['Which detail changed how you pictured this moment?',
-        'Subscribe to History Reborn Studio for short, source-based journeys into the past.',
-        'AI-generated historical reconstruction. Dramatized scenes are not eyewitness testimony.'])
-    links=[url for url in data.get('verified_sources',[]) if isinstance(url,str)
-           and url.startswith('https://en.wikipedia.org/wiki/') and len(url)<300]
-    if links:
-        lines.append('Further reading\n'+'\n'.join(links[:2]))
-    tag=next((name for key,name in [('egypt','EgyptianHistory'),('rome','AncientRome'),
-        ('jamestown','AmericanHistory'),('titanic','Titanic'),('london','BritishHistory'),
-        ('ship','MaritimeHistory')] if key in (location+' '+focus).lower()),'History')
-    lines.append(f'#Shorts #HistoryShorts #{tag} #HistoryReborn')
-    return '\n\n'.join(lines).replace('<','').replace('>','')
-
-
-
 def main():
 
     print('HISTORY REBORN STUDIO STARTED', flush=True)
 
     data = load_approved()
 
+    if os.getenv('AUTO_REVIEW_MODE') == '1':
+        problems = issues(data,reviewed=True)
+        if problems:
+            raise ValueError(problems)
     description = describe(data)
 
     metadata = {
         'title': str(data['title'])[:95],
-        'description': description
+        'description': description, 'tags': TAGS
     }
 
     (OUT / 'youtube_metadata.json').write_text(
@@ -530,7 +558,8 @@ def main():
 
     length = make_voice(data['narration'])
 
-    timed = make_captions(length)
+    location = '  /  '.join(filter(None,[data.get('historical_location'),data.get('historical_period')]))
+    timed = make_captions(length, data['narration'], data.get('scene_labels') or [location])
 
     make_images(data['visual_prompts'])
 

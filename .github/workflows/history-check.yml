@@ -1,0 +1,52 @@
+name: HistoryReborn editorial checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - 'editions/**'
+      - 'tests/**'
+      - '.github/workflows/full-auto.yml'
+      - '.github/workflows/history-check.yml'
+  workflow_dispatch:
+    inputs:
+      benchmark:
+        description: Read recent public video statistics for the channel
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  editorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install library dependencies
+        run: python -m pip install -q -r requirements.txt openai
+      - name: Run offline tests without provider keys
+        run: |
+          python -m py_compile *.py
+          python -m unittest discover -s tests -v
+      - name: Read public upload statistics with the read-only scope
+        if: github.ref == 'refs/heads/main' && (inputs.benchmark || contains(github.event.head_commit.message, '[history-baseline]'))
+        env:
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python channel_stats.py
+      - name: Retain private benchmark for seven days
+        if: hashFiles('output/performance.csv') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-comparison
+          path: output/performance.csv
+          retention-days: 7

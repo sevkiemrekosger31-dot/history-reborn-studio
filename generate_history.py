@@ -1,5 +1,6 @@
 
-from usage_history import record
+from usage_history import record, budget_check
+from editorial import STYLE, PROMPT_VERSION
 import os
 import re
 import json
@@ -83,31 +84,17 @@ TOPICS = [
     ("Hanseatic Lübeck", "1400", "Life in a trading port"),
 ]
 
-SYSTEM_PROMPT = """
-You write compelling, historically careful English documentary Shorts.
-Use 135-150 spoken words and exactly eight vertical visual prompts.
-Tell the story from ground level in four short paragraphs of similar length.
-Open with a concrete surprising fact in under ten words. Establish time and place
-early. Follow one human dilemma, then a turning point and a specific consequence.
-Close by returning to the opening detail. No invented testimony or fake quotes.
-Use one immersive point of view and vary across episodes: a documented crisis,
-ancient daily life, a worker, a conflict's civilian consequences, a ruler or a mystery.
-Each paragraph gets TWO complementary prompts for the SAME instant in one shot:
-first the setting and main subject, then a historically supported foreground detail.
-Keep recurring people, lighting, costume and architecture consistent.
-Anchor each script in a narrowly defined, well-documented event or practice.
-Use second-person imagery ONLY with an explicit opening such as
-"Imagine a reconstruction of...". Never describe invented individuals,
-conversations, personal experiences or props as documented facts.
-Avoid regional generalizations, precise undocumented daily routines, and
-compressing years of events into one day. Explain uncertainties naturally.
-Separate historical_claims from dramatized_details. Every historical claim
-must be independently checked against external source text later.
-Do not invent citations, quotations, URLs, or claims of having researched.
-Use accurate cautious language while keeping a strong opening and ending.
-Return ONLY valid JSON with keys: title, narration, historical_claims,
-dramatized_details, visual_prompts, disclaimer.
-"""
+SYSTEM_PROMPT = STYLE
+
+def edition(topic):
+    if list(topic) == ['Ireland', '1847', 'The Great Famine']:
+        path = Path(__file__).with_name('editions') / 'ireland1847.json'
+        script = json.loads(path.read_text())
+        if script.pop('topic') != list(topic):
+            raise ValueError('Editorial topic mismatch')
+        return script
+    return None
+
 
 def load_history():
     if not HISTORY_FILE.exists():
@@ -148,6 +135,7 @@ def refill_topics(client, history, minimum):
             "nonempty English strings: location, period, focus. Existing topics: "
             + json.dumps([*TOPICS, *pool], ensure_ascii=False)
         )
+        budget_check("text")
         response = client.messages.create(
             model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
             max_tokens=12000,
@@ -217,9 +205,12 @@ class InsufficientEvidence(RuntimeError):
     pass
 
 
-def generate_script(client, topic):
+def draft(client, topic):
     location, period, focus = topic
 
+    data = edition(topic)
+    if data:
+        return data, data["source_evidence"]
     evidence = collect({'historical_location': location,
                         'historical_period': period, 'topic_focus': focus})
     prompt = f"""
@@ -251,6 +242,7 @@ The narration must be suitable for a US audience.
     data = None
     last_error = None
     for attempt in range(1, 3):
+        budget_check("text")
         response = client.messages.create(
             model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
             max_tokens=8000,
@@ -282,6 +274,19 @@ The narration must be suitable for a US audience.
     if data.get("insufficient_evidence"):
         raise InsufficientEvidence("Sources do not support the original topic")
 
+    data.pop('scene_labels',None)  # Only locally curated editions may supply screen text.
+    return data, evidence
+
+
+def generate_script(client,topic):
+    location, period, focus = topic
+    data, evidence = draft(client,topic)
+    fields = ["title", "narration", "historical_claims", "dramatized_details",
+              "visual_prompts", "disclaimer"]
+    if evidence and all(p.get("kind")=="editorial_notes" for p in evidence):
+        fields.append("scene_labels")
+    data = {k: data[k] for k in fields if k in data}
+    data['prompt_version'] = PROMPT_VERSION
     required = [
         "title", "narration", "historical_claims",
         "dramatized_details", "visual_prompts",
@@ -331,7 +336,7 @@ def main():
     if not api_key:
         raise RuntimeError("Missing ANTHROPIC_API_KEY")
 
-    client = anthropic.Anthropic(api_key=api_key)
+    client = anthropic.Anthropic(api_key=api_key, max_retries=0)
     history = load_history()
 
     count = int(os.getenv("SCRIPTS_PER_RUN", "2"))
@@ -351,7 +356,7 @@ def main():
         print(f"Generating script {index}/{count}: {topic}")
         try:
             script = generate_script(client, topic)
-        except InsufficientEvidence as exc:
+        except (InsufficientEvidence, ValueError) as exc:
             print(f"Skipping candidate: {exc}", flush=True)
             history.setdefault("used_topics", []).append(topic_id(topic))
             continue

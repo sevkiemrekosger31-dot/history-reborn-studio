@@ -27,3 +27,18 @@ def record(provider, model, usage=None, seconds=0):
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             f.write(f'- {model} · {inp} in / {out} out · cumulative estimate USD {total:.5f} · {missing} unpriced\n')
+
+def estimated_total():
+    rows = json.loads(FILE.read_text()) if FILE.is_file() else []
+    return sum(r['estimated_usd'] or 0 for r in rows)
+
+def budget_check(stage, remaining=4):
+    """Estimate guard, not a provider billing limit. Reserve media before drafting."""
+    import math
+    limit = float(os.environ.get('HISTORY_MAX_ESTIMATE_USD') or '0.40')
+    if not math.isfinite(limit) or limit <= 0:
+        raise RuntimeError('Invalid estimated run budget')
+    # Recent 1024x1536 medium receipts are ~0.035 each. Leave room for input.
+    reserve = remaining * .036 + {'text': .021, 'voice': .009, 'whisper': .009, 'image': 0}[stage]
+    if estimated_total() + reserve > limit:
+        raise RuntimeError(f'Estimated budget threshold USD {limit:.3f} reached before {stage}.')

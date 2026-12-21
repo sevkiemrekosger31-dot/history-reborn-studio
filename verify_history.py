@@ -1,11 +1,11 @@
-from usage_history import record
+from usage_history import record, budget_check
 import json, os, sys, time
 from pathlib import Path
 import anthropic
 MODEL=os.getenv('CLAUDE_VERIFY_MODEL','claude-sonnet-5-5')
 SCHEMA={'type':'object','properties':{'approved':{'type':'boolean'},'confidence':{'type':'string','enum':['high','medium','low']},'issues':{'type':'array','items':{'type':'string'}},'warnings':{'type':'array','items':{'type':'string'}},'explanation':{'type':'string'}},'required':['approved','confidence','issues','warnings','explanation'],'additionalProperties':False}
 EFFORT = os.getenv('CLAUDE_VERIFY_EFFORT', 'medium')
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 2
 RETRYABLE = (ValueError, anthropic.RateLimitError, anthropic.APIConnectionError, anthropic.InternalServerError)
 
 class RefusalError(RuntimeError):
@@ -28,7 +28,7 @@ def validate_result(result):
 def build_prompt(title, narration, claims, topic=None):
     return """You are a careful historical documentary editor. Review using historical knowledge.
 Check dates, places, people, events, anachronisms, contradictions, invented quotations,
-misleading certainty and fidelity to the original topic. Clearly labelled reconstruction is allowed.
+misleading certainty and fidelity to the original topic. Visual dramatizations are separately labeled in the description. Do not require spoken production directions.
 Put only material problems in issues; put harmless hedged uncertainty in warnings.
 Approve with high or medium confidence only when no material issues remain.
 Do not invent sources or claim independent verification.
@@ -36,6 +36,7 @@ Do not invent sources or claim independent verification.
 
 
 def ask_claude(client, prompt):
+    budget_check("text")
     response = client.messages.create(
         model=MODEL, max_tokens=16000,
         output_config={'effort': EFFORT, 'format': {'type': 'json_schema', 'schema': SCHEMA}},
@@ -60,7 +61,7 @@ def verify_history(file_path):
         raise ValueError('Historical claims missing')
     topic = {k: data.get(k) for k in ('historical_location', 'historical_period', 'topic_focus')}
     prompt = build_prompt(title, narration, claims, topic)
-    client = anthropic.Anthropic()
+    client = anthropic.Anthropic(max_retries=0)
     result = None
     errors = []
     for attempt in range(1, MAX_ATTEMPTS + 1):

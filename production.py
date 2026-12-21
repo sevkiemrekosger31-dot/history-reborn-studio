@@ -1,0 +1,142 @@
+"""Run-local state, text gates, and a final media check before public delivery."""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from editorial import BRAND, PROMPT_VERSION, TEMPLATE, TAGS, describe, issues, validate_file
+import retry_media as cache
+from usage_history import FILE, estimated_total
+
+OUT = Path('output')
+SCRIPT = OUT/'selected.json'
+
+def write(path,data):
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+
+def approved(data):
+    review = data.get('automated_validation',{})
+    evidence = data.get('auto_verification',{})
+    if (data.get('status')!='AUTO_VERIFIED' or review.get('status')!='AUTO_VERIFIED'
+            or review.get('confidence') not in ('high','medium') or review.get('issues')!=[]
+            or evidence.get('status')!='AUTO_SOURCE_SUPPORTED' or evidence.get('issues')!=[]
+            or data.get('prompt_version')!=PROMPT_VERSION):
+        raise ValueError('Story did not clear both reviews')
+    problems=issues(data,reviewed=True)
+    if problems:
+        raise ValueError(problems)
+
+def call(*args):
+    return subprocess.run([sys.executable,*map(str,args)]).returncode
+
+def prepare():
+    OUT.mkdir(exist_ok=True)
+    os.environ['SCRIPTS_PER_RUN']='1'
+    run = os.getenv('GITHUB_RUN_ID','local')
+    if cache.restore(FILE,run):
+        print('Restored previous estimated charges for this run')
+    SCRIPT.unlink(missing_ok=True)
+    if not cache.restore(SCRIPT,[run,PROMPT_VERSION,TEMPLATE]):
+        for index in (1,2):
+            os.environ['HISTORY_INDEX']=str(index)
+            if call('generate_history.py'):
+                raise RuntimeError('Could not generate a candidate')
+            path = Path((OUT/'candidate_path.txt').read_text().strip())
+            for attempt in (1,2):
+                if validate_file(path):
+                    if call('verify_history.py',path):
+                        raise RuntimeError('Historical review incomplete')
+                    if json.loads(path.read_text())['automated_validation']['status']=='AUTO_VERIFIED':
+                        rc=call('source_review.py',path)
+                        if rc==0:
+                            approved(json.loads(path.read_text()))
+                            SCRIPT.write_bytes(path.read_bytes())
+                            break
+                        if rc!=2:
+                            raise RuntimeError('Source review incomplete')
+                if attempt==1 and call('revise_history.py',path):
+                    break
+            if SCRIPT.exists():
+                break
+        if not SCRIPT.exists():
+            raise RuntimeError('Both candidates failed review. Publishing stopped.')
+        cache.save(SCRIPT,[run,PROMPT_VERSION,TEMPLATE])
+    data=json.loads(SCRIPT.read_text())
+    approved(data)
+    write(OUT/'metadata.json',dict(title=data['title'][:95],description=describe(data),tags=TAGS))
+    print('Script and sources approved. Ready for duplicate check.')
+
+def quality():
+    from make_history_video import duration
+    data=json.loads(SCRIPT.read_text())
+    approved(data)
+    metadata=json.loads((OUT/'metadata.json').read_text())
+    if (metadata != json.loads((OUT/'youtube_metadata.json').read_text())
+            or metadata['title']!=data['title'][:95] or metadata['description']!=describe(data)
+            or BRAND not in metadata['description'] or '**' in metadata['description']):
+        raise ValueError('Metadata drift')
+    movie=OUT/'history_short.mp4'
+    length=duration(movie)
+    info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))
+    video,audio=info['streams']
+    if ((video['width'],video['height'],video['codec_name'],audio['codec_name'])!=(1080,1920,'h264','aac')
+            or not 45<=length<=90 or abs(float(video['duration'])-float(audio['duration']))>.15):
+        raise ValueError('Invalid final master')
+    subs=(OUT/'captions.en.srt').read_text().strip().split('\n\n')
+    if ' '.join(c.split('\n',2)[2] for c in subs).split()!=data['narration'].split():
+        raise ValueError('SRT differs from narration')
+    report=json.loads((OUT/'speech_check.json').read_text())
+    if report['match']<.72:
+        raise ValueError('Narration drift')
+    # Decode the complete file. Test speech before the music mix so wind cannot mask a gap.
+    for path,options,marker in [
+        (movie,['-vf','scale=216:384,blackdetect=d=0.65:pix_th=0.03,freezedetect=n=-60dB:d=2.8'],'black_start:|freeze_start:'),
+        (OUT/'voice.mp3',['-af','silencedetect=n=-48dB:d=3.2'],'silence_start:')]:
+        result=subprocess.run(['ffmpeg','-nostdin','-hide_banner','-xerror','-i',str(path),*options,
+                               '-f','null','-'],stderr=subprocess.PIPE,text=True,check=True)
+        if re.search(marker,result.stderr):
+            raise ValueError('Long black frame, freeze or silence in '+path.name)
+    write(OUT/'quality.json',dict(duration_s=length,subtitle_cues=len(subs),
+                                 speech=report,media_check='passed'))
+    print('Approved video, audio, captions and metadata')
+
+def receipt():
+    run=os.getenv('GITHUB_RUN_ID','local')
+    if FILE.exists():
+        cache.save(FILE,run)
+    def read(name):
+        path=OUT/name
+        return json.loads(path.read_text()) if path.exists() else {}
+    data=read('selected.json')
+    usage=read('api_usage.json') or []
+    publication=read('publication.json')
+    media=read('quality.json')
+    report=dict(run_id=run,attempt=os.getenv('GITHUB_RUN_ATTEMPT'),
+        code=os.getenv('HISTORY_CODE_SHA'),template=TEMPLATE,
+        prompt=data.get('prompt_version'), title=data.get('title'),
+        opening=(data.get('narration') or '').strip().split('\n')[0][:150],
+        script_hash=cache.digest(data.get('narration')),
+        sources=data.get('verified_sources',[]),
+        source_method=data.get('auto_verification',{}).get('method'),
+        voice_model=os.getenv('FISH_AUDIO_MODEL'),voice_fingerprint=cache.digest(os.getenv('FISH_AUDIO_VOICE_ID',''))[:12],
+        duration_s=media.get('duration_s'),media_check=media.get('media_check'),
+        estimated_usd=round(estimated_total(),6),unpriced_responses=sum(r.get('estimated_usd') is None for r in usage),
+        rate_note='Repository estimates, excluding runner and calls without receipts.',
+        calls=usage,publication=publication,captions=read('cc.json').get('status','not_attempted'))
+    write(OUT/'manifest.json',report)
+    if publication.get('id'):
+        write(Path('records')/f'{run}.json',report)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+            f.write(f"\n### {BRAND} / {TEMPLATE}\n\n")
+            if publication.get('id'):
+                f.write(f"[Video](https://youtu.be/{publication['id']}) · {publication['privacy']}\n\n")
+            else:
+                f.write("No upload receipt. Check YouTube before retrying an interrupted upload.\n\n")
+            f.write(f"Captions {report['captions']} · Estimated API USD {report['estimated_usd']:.4f} · {len(report['sources'])} sources\n")
+
+if __name__=='__main__':
+    {'prepare':prepare, 'quality':quality, 'receipt':receipt}[sys.argv[1]]()

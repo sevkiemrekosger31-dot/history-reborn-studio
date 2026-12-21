@@ -3,6 +3,8 @@ import os
 import json
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
+from editorial import BRAND, TAGS
 
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
@@ -20,7 +22,7 @@ SCOPES = [
 ]
 
 
-def get_youtube():
+def get_youtube(*,readonly=False):
     required = [
         "YOUTUBE_CLIENT_ID",
         "YOUTUBE_CLIENT_SECRET",
@@ -43,7 +45,7 @@ def get_youtube():
         token_uri="https://oauth2.googleapis.com/token",
         client_id=os.environ["YOUTUBE_CLIENT_ID"],
         client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
-        scopes=SCOPES,
+        scopes=['https://www.googleapis.com/auth/youtube.readonly'] if readonly else SCOPES,
     )
 
     credentials.refresh(Request())
@@ -124,7 +126,7 @@ def upload_video(youtube, video_path, metadata):
     title = str(
         metadata.get(
             "title",
-            "History Reborn Studio #Shorts"
+            BRAND + " #Shorts"
         )
     )[:100]
 
@@ -139,11 +141,11 @@ def upload_video(youtube, video_path, metadata):
 
     tags = metadata.get(
         "tags",
-        ["History", "HistoryReborn", "Shorts"]
+        TAGS
     )
 
     if not isinstance(tags, list):
-        tags = ["History", "HistoryReborn", "Shorts"]
+        tags = TAGS
 
     privacy = os.getenv(
         "YOUTUBE_PRIVACY", "public"
@@ -198,6 +200,11 @@ def upload_video(youtube, video_path, metadata):
 
     video_id = response["id"]
 
+    # Persist the receipt before doing anything optional. A CC error must never reupload.
+    Path('output').mkdir(exist_ok=True)
+    receipt = {'id':video_id, 'privacy':response.get('status',{}).get('privacyStatus','unknown'),
+               'uploaded_at':datetime.now(timezone.utc).isoformat()}
+    Path('output/publication.json').write_text(json.dumps(receipt,indent=2))
     print("UPLOAD SUCCESSFUL")
     print("Video URL:", f"https://youtu.be/{video_id}")
     print(
@@ -207,6 +214,33 @@ def upload_video(youtube, video_path, metadata):
         )
     )
 
+
+def attach_captions(video_id):
+    """Only use scopes already granted by the owner. Never request new consent here."""
+    path = Path('output/captions.en.srt')
+    if not path.exists():
+        return 'no_file'
+    try:
+        creds = Credentials(token=None,refresh_token=os.getenv('YOUTUBE_CAPTIONS_REFRESH_TOKEN')
+                            or os.environ['YOUTUBE_REFRESH_TOKEN'],
+                            token_uri='https://oauth2.googleapis.com/token',
+                            client_id=os.environ['YOUTUBE_CLIENT_ID'],
+                            client_secret=os.environ['YOUTUBE_CLIENT_SECRET'])
+        creds.refresh(Request())
+        scopes = set(creds.granted_scopes or [])
+        if scopes and not scopes.intersection({'https://www.googleapis.com/auth/youtube.force-ssl',
+                                               'https://www.googleapis.com/auth/youtubepartner'}):
+            return 'missing_scope'
+        service=build('youtube','v3',credentials=creds,cache_discovery=False)
+        verify_channel(service)
+        service.captions().insert(part='snippet',
+            body={'snippet':{'videoId':video_id,'language':'en','name':'English','isDraft':False}},
+            media_body=MediaFileUpload(str(path),mimetype='application/octet-stream')).execute()
+        return 'submitted'
+    except HttpError as exc:
+        return f'http_{exc.resp.status}'
+    except Exception as exc:
+        return 'unavailable_'+type(exc).__name__
 
 def main():
     video_path = Path(
@@ -221,7 +255,7 @@ def main():
             f"Video not found: {video_path}"
         )
 
-    print("History Reborn Studio")
+    print(BRAND)
     print("Starting YouTube upload...")
 
     metadata = load_metadata()
@@ -230,11 +264,15 @@ def main():
 
     verify_channel(youtube)
 
-    upload_video(
-        youtube,
-        video_path,
-        metadata
-    )
+    upload_video(youtube, video_path, metadata)
+    receipt=json.loads(Path('output/publication.json').read_text())
+    if os.getenv('HISTORY_UPLOAD_CAPTIONS')=='1':
+        status=attach_captions(receipt['id'])
+        Path('output/cc.json').write_text(json.dumps({'status':status}))
+        if status!='submitted':
+            print(f'::warning::CC status {status}. English SRT preserved in artifacts. Do not upload again.')
+    if receipt['privacy']!='unknown' and receipt['privacy']!=os.getenv('YOUTUBE_PRIVACY','public').lower():
+        print('::warning::YouTube returned unexpected privacy. Review the receipt before taking any action.')
 
 
 if __name__ == "__main__":
