@@ -1,5 +1,6 @@
 """Automated source review, not human fact checking."""
 from usage_history import record, budget_check
+from archives import supplement
 from editorial import issues, evidence_map, content
 import json, os, sys, time, hashlib, re
 from pathlib import Path
@@ -106,7 +107,11 @@ def collect(data):
             if not found and len(titles)>=2:
                 break
             titles.extend(found[:2])
-    pages = wiki_extract(list(dict.fromkeys(titles))[:5], ' '.join(topic.values()))
+    subject = ' '.join(topic.values())
+    pages = supplement(subject, HEADERS)
+    for page in pages:
+        page['extract'] = relevant(page['extract'],subject)
+    pages.extend(wiki_extract(list(dict.fromkeys(titles))[:5-len(pages)], subject))
     if not pages:
         raise RuntimeError('No source excerpts')
     return pages
@@ -148,6 +153,7 @@ def review(filename):
                 data['verified_sources'] = []
     method = ('editorial_notes_and_claude_review' if all(p.get('kind')=='editorial_notes' for p in pages)
               else 'wikipedia_excerpts_and_claude_review' if all('en.wikipedia.org/' in p['url'] for p in pages)
+              else 'mixed_excerpts_and_claude_review' if any('en.wikipedia.org/' in p['url'] for p in pages)
               else 'archival_excerpts_and_claude_review')
     data['auto_verification']=dict(status='AUTO_SOURCE_SUPPORTED' if passed else 'NEEDS_REVIEW',method=method,human_verified=False,issues=result['issues'],warnings=result['warnings'],explanation=result.get('explanation',''),candidate_source_urls=[p['url'] for p in pages])
     data['human_fact_checked']=False

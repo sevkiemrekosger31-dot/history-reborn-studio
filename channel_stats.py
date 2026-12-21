@@ -1,5 +1,6 @@
 """Snapshot the most recent uploads for private, short-lived comparison reports."""
 import csv
+import re
 import json
 from datetime import datetime,timezone
 from pathlib import Path
@@ -20,11 +21,11 @@ def report(items):
     Path('output').mkdir(exist_ok=True)
     entries=[json.loads(p.read_text()) for p in Path('records').glob('*.json')]
     known={x['publication']['id']:x for x in entries}
-    now=datetime.now(timezone.utc).isoformat()
+    now=datetime.now(timezone.utc)
     with Path('output/performance.csv').open('w',newline='',encoding='utf-8-sig') as file:
         out=csv.writer(file)
         out.writerow(['snapshot_utc','published_at','url','title','template','views','likes','comments',
-                      'estimated_api_usd','estimated_api_usd_per_1000_views','processing_status'])
+                      'estimated_api_usd','estimated_api_usd_per_1000_views','processing_status','age_hours','year_in_title'])
         for item in items:
             if item['status'].get('privacyStatus')!='public':
                 continue
@@ -36,9 +37,15 @@ def report(items):
             title=item['snippet']['title']
             if title.lstrip().startswith(('=','-','+','@')):
                 title="'"+title
-            out.writerow([now,item['snippet']['publishedAt'],'https://youtu.be/'+item['id'],title,
+            published=item['snippet']['publishedAt']
+            try:
+                age=round((now-datetime.fromisoformat(published.replace('Z','+00:00'))).total_seconds()/3600,1)
+            except (TypeError,ValueError):
+                age=None
+            has_year=bool(re.search(r'(?<![\d$])(?:1[0-9]{3}|20[0-9]{2})(?!\d)',title))
+            out.writerow([now.isoformat(),published,'https://youtu.be/'+item['id'],title,
                           entry.get('template'),stats.get('viewCount'),stats.get('likeCount'),
-                          stats.get('commentCount'),cost,unit,item['status'].get('uploadStatus')])
+                          stats.get('commentCount'),cost,unit,item['status'].get('uploadStatus'),age,has_year])
 
 if __name__=='__main__':
     from upload_youtube import get_youtube

@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock,patch
 
+import archives
 import channel_stats
 import editorial
 import generate_history
@@ -100,6 +101,18 @@ class Review(InSandbox):
         self.assertNotIn('**',text)
         self.assertFalse(editorial.link_ok('https://en.wikipedia.org.example.com/'))
 
+    def test_fixed_archive_hosts_only(self):
+        with patch('archives.requests.get') as fetch:
+            self.assertEqual(archives.supplement('London https://example.org/test',{}),[])
+            fetch.assert_not_called()
+            fetch.return_value=Mock(status_code=200,content=(
+                b'<p>The riders of the Pony Express crossed long distances on horseback in 1860.</p>'*6))
+            result=archives.supplement('The Pony Express in 1860',{})
+            self.assertTrue(result[0]['url'].startswith('https://www.nps.gov/'))
+            self.assertIn('1860',result[0]['extract'])
+            fetch.return_value.status_code=404
+            self.assertEqual(archives.supplement('Pony Express',{}),[])
+
     def test_search_busy_then_direct_titles(self):
         response=Mock(status_code=200)
         response.json.return_value={'error':{'code':'cirrussearch-too-busy-error'}}
@@ -186,13 +199,14 @@ class Publishing(InSandbox):
         production.write(usage_history.FILE,[dict(estimated_usd=.21)])
         production.receipt()
         self.assertTrue(Path('records/123.json').exists())
-        channel_stats.report([dict(id='demo',snippet=dict(title='=2+2',publishedAt='2026-01-01'),
+        channel_stats.report([dict(id='demo',snippet=dict(title='=2+2',publishedAt='2026-01-01T01:00:00Z'),
             status=dict(privacyStatus='public'),statistics=dict(viewCount='500')),
             dict(id='test',status=dict(privacyStatus='private'))])
         with open('output/performance.csv',encoding='utf-8-sig') as file:
             records=list(csv.DictReader(file))
         self.assertEqual(len(records),1)
         self.assertEqual(records[0]['estimated_api_usd_per_1000_views'],'0.42')
+        self.assertTrue(float(records[0]['age_hours'])>0)
         self.assertTrue(records[0]['title'].startswith("'"))
 
     def test_missing_cc_grant_never_reuploads(self):

@@ -29,7 +29,8 @@ Use numerals for dates, measurements and amounts. Prefer 1-3 essential numbers.
 Use only figures and units directly present in the evidence. Omit conflicting
 or ambiguous amounts. No unsupported inflation conversions. Keep all claims
 narrow. Use a direct source or institutional source when supplied. Do not invent
-links or quotations. Use a specific, plain title, no hashtags or Markdown.
+links or quotations. Use a specific plain title without hashtags or Markdown. When supported, pair a
+place or a person with a documented year and a concrete action. Never force a date.
 Supply eight short English visual prompts in four pairs, one pair per paragraph.
 Each pair describes ONE photograph: a period setting with a person taking action,
 then a foreground detail near center that can be revealed with a closer crop.
