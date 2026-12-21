@@ -4,8 +4,11 @@ name: History Reborn - Full Auto Publishing
 "on":
   workflow_dispatch:
   schedule:
-    - cron: '0 17 * * *'
-    - cron: '0 0 * * *'
+    # Two daily UTC windows. The second check in each window only covers a missed start.
+    - cron: '19 17 * * *'
+    - cron: '47 20 * * *'
+    - cron: '19 0 * * *'
+    - cron: '47 3 * * *'
 
 permissions:
   contents: write
@@ -15,7 +18,64 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  window:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - name: Avoid duplicate generation and expire late triggers
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIMER: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from datetime import datetime, timezone
+
+          def api(endpoint):
+              path = 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/' + endpoint
+              return json.loads(subprocess.check_output(['gh', 'api', path]))
+
+          def window(stamp):
+              dt = datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone(timezone.utc)
+              return (dt.date(), 17 if dt.hour >= 17 else 0)
+
+          def finish(due, reason):
+              print(reason)
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  print(reason, file=summary)
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                  print('due=' + str(due).lower(), file=out)
+              raise SystemExit(0)
+
+          if os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch':
+              finish(True, 'Existing manual workflow')
+          plans = {'19 0 * * *': 0, '47 3 * * *': 0, '19 17 * * *': 17, '47 20 * * *': 17}
+          run = api('runs/' + os.environ['GITHUB_RUN_ID'])
+          slot = window(run['created_at'])
+          if plans.get(os.environ['TIMER']) != slot[1] or slot != window(datetime.now(timezone.utc).isoformat()):
+              finish(False, 'Outside the intended release window')
+          # Workflow concurrency serializes these checks. A paid attempt, including
+          # one with an uncertain delivery, must never be repeated by a backup.
+          for prior in api('runs?per_page=50')['workflow_runs']:
+              if (prior['workflow_id'] != run['workflow_id'] or prior['head_branch'] != 'main'
+                  or prior['event'] not in ('schedule','workflow_dispatch') or prior['id'] == run['id']
+                  or window(prior['created_at']) != slot):
+                  continue
+              jobs = api(f"runs/{prior['id']}/jobs")['jobs']
+              if any(j['name']=='publish' and j['conclusion']!='skipped' for j in jobs):
+                  finish(False, 'Production already attempted in run ' + str(prior['id']))
+          finish(True, f"First valid trigger for {slot[0]} at {slot[1]:02d} UTC")
+          PY
+
   publish:
+    needs: window
+    if: needs.window.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
