@@ -1,0 +1,61 @@
+name: History Reborn - upload verified video 17423418023 once
+on:
+  push:
+    branches: ['manual/short-20261221-0915']
+    paths: ['.github/workflows/one-history-17423418023.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: history-reborn-full-auto
+  cancel-in-progress: false
+jobs:
+  upload-one:
+    if: github.run_attempt == 1 && github.event.before == 'cda58c005441238d68b496871f79bff5d1ccbe8b' && github.event.head_commit.message == 'Publish only reviewed History Reborn MP4 17423418023 once as public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 575f5758e9275d56143ded1a41ec159f691854a0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50768134403
+          artifact-ids: 17423418023
+          merge-multiple: true
+          path: output
+      - name: Match a single MP4 to the reviewed file and its approved title
+        run: |
+          set -euo pipefail
+          cd output
+          echo '1d4324ab3f253bf48f58a39048d19131c451ece4f0e0f355fabab664251606a0  SHA256SUMS' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          assert list(Path('.').rglob('*.mp4'))==[Path('history_short.mp4')]
+          data=json.load(open('script.json'))
+          report=data['automated_validation']
+          assert data['status']==report['status']=='AUTO_VERIFIED' and report['issues']==[]
+          assert data['auto_verification']['status']=='AUTO_SOURCE_SUPPORTED' and data['verified_sources']
+          assert json.load(open('metadata.json'))['title']==str(data['title'])[:95]
+          PY
+          python -m pip install -q google-api-python-client google-auth google-auth-httplib2 requests
+      - name: Reject duplicates and upload only the reviewed History Reborn Short
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_PRIVACY: public
+          VIDEO_FILE: output/history_short.mp4
+          VIDEO_METADATA: output/metadata.json
+        run: |
+          set -euo pipefail
+          python check_duplicate.py
+          python upload_youtube.py
