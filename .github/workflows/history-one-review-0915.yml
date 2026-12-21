@@ -1,0 +1,165 @@
+name: History Reborn - prepare one episode for review
+on:
+  push:
+    branches: ['manual/short-20261221-0915']
+    paths: ['.github/workflows/history-one-review-0915.yml']
+permissions:
+  contents: read
+concurrency:
+  group: history-reborn-full-auto
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1 && github.event.before == '575f5758e9275d56143ded1a41ec159f691854a0' && github.event.head_commit.message == 'Prepare one History Reborn episode for review without uploading'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_MODEL: claude-sonnet-5-5
+      CLAUDE_VERIFY_MODEL: claude-sonnet-5-5
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      AUTO_REVIEW_MODE: '1'
+      IMAGE_MODEL: gpt-image-2.6-flare
+      FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
+      FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
+      FISH_AUDIO_MODEL: s3-pro-free
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 575f5758e9275d56143ded1a41ec159f691854a0
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: FFmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Dependencies
+        run: pip install -r requirements.txt && pip install openai requests
+
+      - name: Validate Fish Audio configuration
+        shell: bash
+        run: |
+          if [ -z "$FISH_AUDIO_API_KEY" ]; then
+            echo "::error::FISH_AUDIO_API_KEY is missing"
+            exit 1
+          fi
+
+          if [ -z "$FISH_AUDIO_VOICE_ID" ]; then
+            echo "::error::FISH_AUDIO_VOICE_ID is missing"
+            exit 1
+          fi
+
+          if [ "$FISH_AUDIO_MODEL" != "s3-pro-free" ]; then
+            echo "::error::Only the free Fish Audio model is enabled"
+            exit 1
+          fi
+
+          echo "Fish Audio configuration ready"
+          echo "Fish Audio model: $FISH_AUDIO_MODEL"
+
+      - name: Restore source cache
+        uses: actions/cache@v4
+        with:
+          path: .history_source_cache
+          key: history-sources-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: history-sources-
+
+      - name: Syntax check
+        run: python -m py_compile usage_history.py generate_history.py verify_history.py source_review.py revise_history.py make_history_video.py
+
+      - name: Validate OpenAI access before generating scripts
+        run: python -c "from make_history_video import preflight; preflight()"
+
+      - name: Evaluate and select
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          export SCRIPTS_PER_RUN=1
+          SELECTED=''
+
+          for INDEX in 1 2; do
+            HISTORY_INDEX="$INDEX" python generate_history.py
+            SCRIPT=$(cat output/candidate_path.txt)
+            test -f "$SCRIPT"
+
+            for ATTEMPT in 1 2; do
+
+              if ! python verify_history.py "$SCRIPT"; then
+                break
+              fi
+
+              if python -c 'import json,sys; a=json.load(open(sys.argv[1]))["automated_validation"]; sys.exit(0 if a["status"]=="AUTO_VERIFIED" else 1)' "$SCRIPT"; then
+
+                if python source_review.py "$SCRIPT"; then
+                  SELECTED="$SCRIPT"
+                  break
+                else
+                  RC=$?
+                  if [ "$RC" -ne 2 ]; then
+                    break
+                  fi
+                fi
+
+              fi
+
+              if [ "$ATTEMPT" -lt 2 ]; then
+                if ! python revise_history.py "$SCRIPT"; then
+                  break
+                fi
+              fi
+
+            done
+
+            if [ -n "$SELECTED" ]; then
+              break
+            fi
+
+          done
+
+          if [ -z "$SELECTED" ]; then
+            echo 'No script passed both review stages. No upload.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+            echo "script=$SELECTED" >> "$GITHUB_OUTPUT"
+          fi
+
+
+      - name: Require exactly one reviewed selection
+        run: test "${{ steps.select.outputs.ready }}" = true
+      - name: Render video
+        if: steps.select.outputs.ready == 'true'
+        env:
+          HISTORY_SCRIPT_FILE: ${{ steps.select.outputs.script }}
+        run: python make_history_video.py
+
+      - name: Prepare metadata
+        if: steps.select.outputs.ready == 'true'
+        run: cp output/youtube_metadata.json output/metadata.json
+
+
+      - name: Check and save only this reviewed video
+        run: |
+          mkdir single
+          cp output/history_short.mp4 output/metadata.json topic_history.json single/
+          cp "${{ steps.select.outputs.script }}" single/script.json
+          cd single
+          ffmpeg -v error -xerror -i history_short.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration -of json history_short.mp4
+          sha256sum history_short.mp4 metadata.json topic_history.json script.json | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: history-one-reviewed
+          path: single/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
