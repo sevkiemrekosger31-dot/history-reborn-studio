@@ -1,0 +1,23 @@
+# Python and local tools
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Generated files only. Keep publication records under version control.
+/output/
+/cache/
+.cache/
+*.mp4
+*.mov
+*.webm
+*.mp3
+*.wav
+*.tmp
+*.part
+/.history_retry/
+/.history_source_cache/
