@@ -104,7 +104,10 @@
     "7aef6082d8c0d5c0",
     "60b4f609fcb3b812",
     "178f8a3abdd1f7fe",
-    "61ad350313fd7cc0"
+    "61ad350313fd7cc0",
+    "a68f0875d56ac4bd",
+    "e225844db9d4e5c0",
+    "834cee360ea54021"
   ],
   "generated_topics": [
     [
@@ -608,5 +611,5 @@
       "Howard Carter's discovery of Tutankhamun's tomb"
     ]
   ],
-  "rotation_index": 10
+  "rotation_index": 12
 }
