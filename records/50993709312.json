@@ -1,0 +1,112 @@
+{
+  "run_id": "50993709312",
+  "attempt": "1",
+  "code": "9871f968b9ac00bdae9803203205619510c86711",
+  "template": "human-history-2",
+  "prompt": "evidence-2",
+  "title": "The Choctaw Gift During Ireland's Great Famine, 1847",
+  "opening": "Why did Irish donors mention 1847 in 2020? The explanation starts with potatoes. During the Great Famine, repeated potato crop losses from blight caus",
+  "script_hash": "06cc08aad8789de5b342dbcb691c64015cdd9941fe537b9d7c12252c605a8135",
+  "sources": [
+    "https://www.choctawnation.com/about/history/irish-connection/",
+    "https://www.choctawnation.com/news/iti-fabvssa/an-act-of-empathy/",
+    "https://www.smithsonianmag.com/blogs/national-museum-american-indian/2018/03/16/choctaw-nations-gift-irish/",
+    "https://www.irishtimes.com/news/health/coronavirus-irish-donate-to-hard-hit-native-americans-to-repay-famine-aid-1.4245807"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 55.96,
+  "media_check": "passed",
+  "estimated_usd": 0.241524,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1133,
+      "output_tokens": 809,
+      "audio_seconds": 0,
+      "estimated_usd": 0.010356
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4268,
+      "output_tokens": 5001,
+      "audio_seconds": 0,
+      "estimated_usd": 0.058546
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1204,
+      "output_tokens": 468,
+      "audio_seconds": 0,
+      "estimated_usd": 0.007088
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 2357,
+      "output_tokens": 1564,
+      "audio_seconds": 0,
+      "estimated_usd": 0.020354
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 55.95425,
+      "estimated_usd": 0.005595425
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 187,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034895
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 193,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034925
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 185,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034885
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 184,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03488
+    }
+  ],
+  "publication": {
+    "id": "iOShU_ipHsA",
+    "privacy": "public",
+    "uploaded_at": "2026-12-22T06:52:13.146810+00:00"
+  },
+  "captions": "http_403"
+}
