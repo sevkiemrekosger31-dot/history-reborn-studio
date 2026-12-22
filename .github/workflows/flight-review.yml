@@ -16,16 +16,16 @@ jobs:
       AUTO_REVIEW_MODE: '1'
       HISTORY_SCRIPT_FILE: output/flight.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
       - name: Install tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y ffmpeg
-          pip install -q -r requirements.txt openai
+          pip install -q -r requirements.txt
       - name: Collect the archival evidence
         run: python flight.py draft
       - name: Run both historical checks
@@ -42,7 +42,7 @@ jobs:
           FISH_AUDIO_VOICE_ID: ${{ vars.FISH_AUDIO_VOICE_ID }}
           FISH_AUDIO_MODEL: s3-pro-free
         run: python flight.py material
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reviewed-flight-materials
           path: |

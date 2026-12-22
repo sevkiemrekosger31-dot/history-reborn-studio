@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from fish_retry import request_voice
 from PIL import ImageFont
 from openai import OpenAI, BadRequestError
 
@@ -102,7 +103,6 @@ def load_approved():
 
 
 def make_voice(text):
-    import requests
 
     path = OUT / 'voice.mp3'
     api_key = os.environ['FISH_AUDIO_API_KEY'].strip()
@@ -121,7 +121,7 @@ def make_voice(text):
     budget_check("voice")
     print(f'Fish Audio model: {model}', flush=True)
     print('Generating narration with Fish Audio...', flush=True)
-    response = requests.post(
+    response = request_voice(
         'https://api.fish.audio/v1/tts',
         headers={
             'Authorization': f'Bearer {api_key}',
@@ -136,9 +136,6 @@ def make_voice(text):
         },
         timeout=180,
     )
-    if not response.ok:
-        raise RuntimeError(f'Fish Audio HTTP {response.status_code}: {response.text[:500]}')
-    response.raise_for_status()
     if not response.content:
         raise ValueError('Fish Audio returned empty audio.')
     record('Fish Audio',model)

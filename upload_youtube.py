@@ -190,7 +190,7 @@ def upload_video(youtube, video_path, metadata):
     response = None
 
     while response is None:
-        progress, response = request.next_chunk()
+        progress, response = request.next_chunk(num_retries=3)
 
         if progress:
             print(

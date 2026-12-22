@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
       - name: Verify selected revision and topic
@@ -25,10 +25,10 @@ jobs:
           test "$(git hash-object topic_history.json)" = 1a72236ae206588ba83e600c9dedc01b114bca67
           test "$(git hash-object upload_youtube.py)" = ebe352badc7a38306f007d1ae44791b801c78132
           python -c "import json; assert '08f3f38831a3ec8b' not in json.load(open('topic_history.json'))['used_topics']"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: reviewed-flight-materials
           path: output
@@ -37,7 +37,7 @@ jobs:
       - name: Install media tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install -q -r requirements.txt openai
+          pip install -q -r requirements.txt
       - name: Check the reviewed assets and render the short
         env:
           AUTO_REVIEW_MODE: '1'
@@ -46,7 +46,7 @@ jobs:
           python flight_edit.py
           cp output/youtube_metadata.json output/metadata.json
       - name: Retain the finished video
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: history-wright-final
           path: |
