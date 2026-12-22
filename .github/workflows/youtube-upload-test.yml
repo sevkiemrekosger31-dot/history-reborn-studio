@@ -86,6 +86,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_PRIVACY: private
           VIDEO_FILE: output/history_short.mp4
           VIDEO_METADATA: output/metadata.json
         run: python upload_youtube.py
