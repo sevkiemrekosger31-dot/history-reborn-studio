@@ -36,7 +36,7 @@ Do not invent sources or claim independent verification.
 
 
 def ask_claude(client, prompt):
-    budget_check("text")
+    budget_check("history")
     response = client.messages.create(
         model=MODEL, max_tokens=16000,
         output_config={'effort': EFFORT, 'format': {'type': 'json_schema', 'schema': SCHEMA}},

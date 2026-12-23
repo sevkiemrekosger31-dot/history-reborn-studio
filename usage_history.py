@@ -32,13 +32,42 @@ def estimated_total():
     rows = json.loads(FILE.read_text()) if FILE.is_file() else []
     return sum(r['estimated_usd'] or 0 for r in rows)
 
+class BudgetStop(RuntimeError):
+    """Decline optional work before it uses the next checks' allowance."""
+
+
+# USD planning amounts per operation, based on recent usage receipts.
+# A draft, a rewrite and a review have very different output sizes.
+_REVIEW = .021 + .035  # historical check, then source comparison
+_PLAN = {
+    'refill': .065 + .064 + _REVIEW + .009,
+    'draft': .064 + _REVIEW + .009,  # includes search planning
+    'revision': .080 + _REVIEW + .009,
+    'history': _REVIEW + .009,
+    'sources': .035 + .009,
+    'text': .021 + .009,
+    'voice': .009, 'whisper': .009, 'image': 0,
+}
+
+
 def budget_check(stage, remaining=4):
-    """Estimate guard, not a provider billing limit. Reserve media before drafting."""
+    """Reserve the remaining path to a finished film. Amounts are estimates."""
     import math
     limit = float(os.environ.get('HISTORY_MAX_ESTIMATE_USD') or '0.40')
     if not math.isfinite(limit) or limit <= 0:
         raise RuntimeError('Invalid estimated run budget')
     # Recent 1024x1536 medium receipts are ~0.035 each. Leave room for input.
-    reserve = remaining * .036 + {'text': .021, 'voice': .009, 'whisper': .009, 'image': 0}[stage]
-    if estimated_total() + reserve > limit:
-        raise RuntimeError(f'Estimated budget threshold USD {limit:.3f} reached before {stage}.')
+    reserve = remaining * .036 + _PLAN[stage]
+    spent = estimated_total()
+    if spent + reserve > limit + 1e-12:
+        raise BudgetStop(f'Estimate before {stage}: USD {spent:.5f} used + '
+                         f'{reserve:.3f} reserved exceeds {limit:.3f}.')
+
+
+def can_finish(stage):
+    try:
+        budget_check(stage)
+    except BudgetStop as exc:
+        print(exc, flush=True)
+        return False
+    return True

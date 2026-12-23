@@ -1,0 +1,55 @@
+{
+  "title": "Rosa Parks and the Carpool Behind the Montgomery Bus Boycott",
+  "topic": [
+    "Montgomery, Alabama",
+    "1955",
+    "The bus boycott and its organizers"
+  ],
+  "narration": "Rosa Parks also helped people find rides. In December 1955, police arrested her in Montgomery, Alabama, after she refused to surrender her seat on a city bus to a white passenger.\n\nBlack residents began boycotting the segregated buses. That left a problem for the next morning, and every morning after that. How would people get to work? Some walked for miles. Others waited for rides at pickup points around the city.\n\nThe Montgomery Improvement Association organized a carpool. Volunteers offered their own cars. Churches supplied station wagons. And for a short time, Parks worked as a dispatcher, matching people who needed a lift with drivers.\n\nAt church meetings, supporters collected donations to keep those cars running. The boycott lasted over a year. In 1956, the Supreme Court upheld a ruling against bus segregation, and Montgomery’s buses were finally integrated.",
+  "historical_claims": [
+    "Rosa Parks was arrested in December 1955 for refusing to give up her seat to a white passenger in Montgomery, Alabama.",
+    "During the boycott, some residents walked miles to work and others got rides through the Montgomery Improvement Association carpool.",
+    "Parks briefly handled dispatching. Volunteers used private cars and churches provided station wagons. Donations at church meetings supported the carpool.",
+    "The boycott lasted over a year. In 1956 the Supreme Court upheld a federal ruling against bus segregation and Montgomery integrated its buses."
+  ],
+  "dramatized_details": [
+    "People, gestures, clothing and lighting are illustrative. The scenes do not reproduce a specific photograph or depict an identified individual."
+  ],
+  "visual_prompts": [
+    "Montgomery, Alabama, December 1955. View through the open door of a period city bus as a Black adult commuter in a brown wool coat boards. A row of worn bench seats recedes into late afternoon light. Anonymous passengers.",
+    "Center a gloved hand beside the fluted metal rail, upholstery and a window beyond.",
+    "Low sidewalk view at daybreak on a 1950s Alabama residential street. Black workers wearing wool coats and carrying plain lunch bags walk toward town, modest houses and utility poles in the background.",
+    "Leather shoes in midstride beneath a coat hem, winter light across the pavement at center.",
+    "Inside a modest midcentury volunteer dispatch room, overhead view of the hands of a Black woman arranging index cards while holding a black telephone. A period station wagon is visible through a window. No faces visible.",
+    "A coiled telephone cord curves past a pencil and the blank backs of several cards at center.",
+    "Eye level from a church doorway in Montgomery, a Black volunteer in a charcoal suit passes a collection plate along a pew during a meeting, 1950s station wagon glimpsed outside in the sun.",
+    "The plate at center as a hand places a folded bill among coins, faces softly out of focus."
+  ],
+  "scene_labels": [
+    "Montgomery  /  1955",
+    "The walk to work",
+    "Carpool dispatch",
+    "Montgomery  /  1956"
+  ],
+  "disclaimer": "AI-generated illustrations of historical events. People and settings are dramatized.",
+  "source_evidence": [
+    {
+      "title": "Library of Congress — Civil Rights Era, Rosa Parks and the boycott",
+      "url": "https://www.loc.gov/exhibits/civil-rights-act/civil-rights-era.html",
+      "kind": "editorial_notes",
+      "extract": "The December 1955 arrest of Rosa Parks in Montgomery, Alabama, followed her refusal to yield a bus seat to a white passenger. The Montgomery Improvement Association directed the boycott of segregated buses. Parks briefly dispatched volunteer rides, pairing passengers with drivers of their own cars or station wagons from churches. The Supreme Court upheld a federal district court ruling against compulsory segregation on public buses."
+    },
+    {
+      "title": "National Park Service — The Montgomery Bus Boycott",
+      "url": "https://www.nps.gov/articles/montgomery-bus-boycott.htm",
+      "kind": "editorial_notes",
+      "extract": "Black residents in Montgomery, Alabama, boycotted segregated buses. Some walked miles to work. The Montgomery Improvement Association arranged pickup points around the city and a volunteer carpool using private cars and church station wagons. Donations taken at meetings at Black churches helped finance the rides. After the Supreme Court decision in 1956 the city bus service was integrated."
+    },
+    {
+      "title": "Library of Congress — Beyond the Bus",
+      "url": "https://www.loc.gov/collections/rosa-parks-papers/articles-and-essays/beyond-the-bus/",
+      "kind": "editorial_notes",
+      "extract": "The arrest of Rosa Parks in December 1955 triggered a boycott sustained for over a year in part by organizing a carpool. Parks wrote instructions for its drivers and passengers."
+    }
+  ]
+}

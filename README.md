@@ -38,3 +38,9 @@ python -m unittest discover -s tests -v
 Önce Actions özetini ve YouTube Studio’daki son videoları kontrol edin. `topic_history.json` ile ilgili çalışmanın `records/` kaydını karşılaştırın. Video mevcutsa altyazı veya maliyet kaydı sorununu ayrı giderin. Yeniden yükleme yapmayın.
 
 Sürüm geri alınacaksa ilgili kod değişikliğini ayrı bir PR ile geri alın. Yayın geçmişini ve sonradan eklenen kayıtları koruyun.
+
+### Senaryo bütçesi ve yedek konular
+
+Sınır her üretim çalışması için tahmini API maliyetidir. Aynı çalışmanın önceki tahminleri yeniden denemede korunur. Her yeni metin aşamasından önce kalan doğrulamalar, ses kontrolü ve dört görsel için pay ayrılır. Tutarlar hizmet sağlayıcı faturasıyla farklılık gösterebilir.
+
+İlk taslakta en az üç farklı engelleyici sorun varsa veya yeniden yazım ve doğrulama için pay kalmazsa ikinci konuya geçilir. Uyarılar bu sayıya dahil edilmez. İkinci konu için önce `editions/reserve/` altındaki kullanılmamış bir metin seçilir. Konu kimliği standart geçmişe işlenir. Bu metinler de tarih, kaynak ve mükerrer başlık kontrollerinden geçer. Yedekler tükendiğinde bütçe elveriyorsa standart konu havuzu kullanılır. Yeni bir üretim veya yükleme hakkı açılmaz. Onaylanan metin yoksa yayın durur.

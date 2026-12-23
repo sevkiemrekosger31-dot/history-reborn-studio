@@ -1,5 +1,5 @@
 
-from usage_history import record, budget_check
+from usage_history import record, budget_check, can_finish, BudgetStop
 from editorial import STYLE, PROMPT_VERSION
 import os
 import re
@@ -86,6 +86,14 @@ TOPICS = [
 
 SYSTEM_PROMPT = STYLE
 
+RESERVE_DIR = Path(__file__).resolve().parent / 'editions' / 'reserve'
+
+
+def reserve_stories():
+    for path in sorted(RESERVE_DIR.glob('*.json')):
+        yield json.loads(path.read_text(encoding='utf-8'))
+
+
 def edition(topic):
     if list(topic) == ['Ireland', '1847', 'The Great Famine']:
         path = Path(__file__).with_name('editions') / 'ireland1847.json'
@@ -93,6 +101,9 @@ def edition(topic):
         if script.pop('topic') != list(topic):
             raise ValueError('Editorial topic mismatch')
         return script
+    for script in reserve_stories():
+        if script.pop('topic') == list(topic):
+            return script
     return None
 
 
@@ -135,7 +146,8 @@ def refill_topics(client, history, minimum):
             "nonempty English strings: location, period, focus. Existing topics: "
             + json.dumps([*TOPICS, *pool], ensure_ascii=False)
         )
-        budget_check("text")
+        if not can_finish('refill'):
+            break
         response = client.messages.create(
             model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
             max_tokens=12000,
@@ -175,14 +187,19 @@ def select_topics(history, count=2, client=None):
     if count < 1:
         raise ValueError("SCRIPTS_PER_RUN must be positive")
     used = set(history.get("used_topics", []))
-    available = [t for t in [*TOPICS, *history.get("generated_topics", [])]
-                 if topic_id(t) not in used]
+    reserved = {topic_id(s['topic']) for s in reserve_stories()} - used
+    excluded = used | reserved
+
+    def regular_topics():
+        return [t for t in [*TOPICS, *history.get("generated_topics", [])]
+                if topic_id(t) not in excluded]
+
+    available = regular_topics()
     if len(available) < max(20, count) and client is not None:
-        refill_topics(client, history, max(20, count))
-        available = [t for t in [*TOPICS, *history.get("generated_topics", [])]
-                     if topic_id(t) not in used]
+        refill_topics(client, history, max(20, count) + len(reserved))
+        available = regular_topics()
     if len(available) < count:
-        raise RuntimeError("Not enough unused topic candidates after refill")
+        raise InsufficientEvidence("Not enough unused topic candidates after refill")
     categories = {
         "D": r"disaster|eruption|plague|famine|drought|earthquake|fire|flood|starving|shipwreck|titanic|black death",
         "A": r"ancient|pompeii|pyramid|rome|egypt|athens|sparta|bce",
@@ -205,12 +222,27 @@ class InsufficientEvidence(RuntimeError):
     pass
 
 
+def candidates(history, count, index, client):
+    # One local draft can replace a failed first topic without a second
+    # paid search or draft. It enters the very same two independent reviews.
+    if index == 2 and count == 1:
+        used = set(history.get('used_topics', []))
+        fresh = [s['topic'] for s in reserve_stories() if topic_id(s['topic']) not in used]
+        if fresh:
+            budget_check('history')
+            print(f'Using an unused editorial draft. {len(fresh)-1} left after this one.')
+            return fresh[:1]
+    budget_check('draft')
+    return select_topics(history, count=max(count, 6), client=client)
+
+
 def draft(client, topic):
     location, period, focus = topic
 
     data = edition(topic)
     if data:
         return data, data["source_evidence"]
+    budget_check("draft")
     evidence = collect({'historical_location': location,
                         'historical_period': period, 'topic_focus': focus})
     prompt = f"""
@@ -235,6 +267,8 @@ facts and leave room to explain what changed. Use a chronological sequence.
 Avoid unsubstantiated motives, disputed superlatives and blanket claims about
 everyone or every exit. The claim list should only contain facts actually narrated.
 Keep dates, participants, locations and the limits of each claim consistent across fields.
+If two events happened on different dates, do not merge them. Omit disputed
+dates and absolutes. Resolve the opening question with a documented outcome.
 The narration must be suitable for a US audience.
 """ + "\nSOURCE EXCERPTS:\n" + json.dumps(evidence, ensure_ascii=False)
 
@@ -242,7 +276,7 @@ The narration must be suitable for a US audience.
     data = None
     last_error = None
     for attempt in range(1, 3):
-        budget_check("text")
+        budget_check("draft")
         response = client.messages.create(
             model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
             max_tokens=8000,
@@ -269,7 +303,7 @@ The narration must be suitable for a US audience.
             if attempt < 2:
                 time.sleep(attempt * 2)
     if data is None:
-        raise RuntimeError("Claude did not return valid JSON after 2 attempts") from last_error
+        raise InsufficientEvidence("No usable draft after 2 attempts") from last_error
 
     if data.get("insufficient_evidence"):
         raise InsufficientEvidence("Sources do not support the original topic")
@@ -340,7 +374,13 @@ def main():
     history = load_history()
 
     count = int(os.getenv("SCRIPTS_PER_RUN", "2"))
-    selected = select_topics(history, count=max(count, 6), client=client)
+    first_index = int(os.getenv("HISTORY_INDEX", "1"))
+    (OUTPUT / "candidate_path.txt").unlink(missing_ok=True)
+    try:
+        selected = candidates(history, count, first_index, client)
+    except (BudgetStop, InsufficientEvidence) as exc:
+        print(exc, flush=True)
+        selected = []
 
     today = datetime.now(
         timezone.utc
@@ -352,10 +392,13 @@ def main():
     generated = []
 
     for topic in selected[:max(3,count)]:
-        index = int(os.getenv("HISTORY_INDEX","1")) + len(generated)
-        print(f"Generating script {index}/{count}: {topic}")
+        index = first_index + len(generated)
+        print(f"Preparing candidate {index}: {topic}")
         try:
             script = generate_script(client, topic)
+        except BudgetStop as exc:
+            print(exc, flush=True)
+            break
         except (InsufficientEvidence, ValueError) as exc:
             print(f"Skipping candidate: {exc}", flush=True)
             history.setdefault("used_topics", []).append(topic_id(topic))
@@ -388,7 +431,8 @@ def main():
     )
 
     if len(generated) < count:
-        raise RuntimeError("Not enough evidence-supported script candidates")
+        print("No further evidence-supported script within this draft allowance.")
+        raise SystemExit(2)
     print(f"SUCCESS: {len(generated)} historical scripts generated.")
     print("STATUS: PENDING HISTORICAL REVIEW")
     print("No videos have been published.")

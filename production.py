@@ -8,7 +8,7 @@ from pathlib import Path
 
 from editorial import BRAND, PROMPT_VERSION, TEMPLATE, TAGS, describe, issues, validate_file
 import retry_media as cache
-from usage_history import FILE, estimated_total
+from usage_history import FILE, estimated_total, can_finish
 
 OUT = Path('output')
 SCRIPT = OUT/'selected.json'
@@ -32,6 +32,16 @@ def approved(data):
 def call(*args):
     return subprocess.run([sys.executable,*map(str,args)]).returncode
 
+def worth_revising(data, index):
+    # A long first rejection is a poor bet. Warnings never count as blockers.
+    blockers = (data.get('editorial_issues', []) +
+                data.get('automated_validation', {}).get('issues', []) +
+                data.get('auto_verification', {}).get('issues', []))
+    if index == 1 and len(set(blockers)) >= 3:
+        print('Several blocking issues. Switching topics before a costly rewrite.')
+        return False
+    return can_finish('revision')
+
 def prepare():
     OUT.mkdir(exist_ok=True)
     os.environ['SCRIPTS_PER_RUN']='1'
@@ -42,7 +52,13 @@ def prepare():
     if not cache.restore(SCRIPT,[run,PROMPT_VERSION,TEMPLATE]):
         for index in (1,2):
             os.environ['HISTORY_INDEX']=str(index)
-            if call('generate_history.py'):
+            if not can_finish('history'):
+                break
+            rc = call('generate_history.py')
+            if rc == 2:
+                # No viable draft. Never read a previous candidate's path.
+                continue
+            if rc:
                 raise RuntimeError('Could not generate a candidate')
             path = Path((OUT/'candidate_path.txt').read_text().strip())
             for attempt in (1,2):
@@ -57,12 +73,15 @@ def prepare():
                             break
                         if rc!=2:
                             raise RuntimeError('Source review incomplete')
-                if attempt==1 and call('revise_history.py',path):
-                    break
+                if attempt == 1:
+                    if not worth_revising(json.loads(path.read_text()), index):
+                        break
+                    if call('revise_history.py',path):
+                        break
             if SCRIPT.exists():
                 break
         if not SCRIPT.exists():
-            raise RuntimeError('Both candidates failed review. Publishing stopped.')
+            raise RuntimeError('No fully reviewed story within budget. Publishing stopped.')
         cache.save(SCRIPT,[run,PROMPT_VERSION,TEMPLATE])
     data=json.loads(SCRIPT.read_text())
     approved(data)

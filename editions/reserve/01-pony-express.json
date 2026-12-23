@@ -1,0 +1,55 @@
+{
+  "title": "The Leather Shortcut That Kept the Pony Express Moving",
+  "topic": [
+    "Missouri to California",
+    "1860",
+    "The Pony Express riders and stations"
+  ],
+  "narration": "How do you change horses in 2 minutes? On the Pony Express, that was the time allowed for a swap. In 1860, a letter heading west from Missouri had a long way to go.\n\nAt a relay station, the rider had to dismount and move the mail from a tired horse to a fresh one. Unpacking the letters would have cost precious time. The trick was in the leather.\n\nA cover called a mochila lay over the saddle. It held the mail in 4 pockets, one at each corner. The rider could lift the whole thing off and drop it onto the next saddle.\n\nAfter several changes, even the rider got a break. A replacement took the mail onward. With that relay, a letter could travel from St. Joseph to Sacramento in about 10 days.",
+  "historical_claims": [
+    "Pony Express stations allowed 2 minutes for exchanging the horse and mochila.",
+    "The service began in 1860 and carried mail between St. Joseph, Missouri, and Sacramento, California.",
+    "The mochila was a leather saddle cover with 4 mail pockets, one per corner, transferable as a unit.",
+    "Riders changed horses repeatedly before another rider continued. The relay could take about 10 days end to end."
+  ],
+  "dramatized_details": [
+    "People, gestures, clothing and lighting are illustrative. The scenes do not reproduce a specific photograph or depict an identified individual."
+  ],
+  "visual_prompts": [
+    "Ground-level view outside a Missouri mail office in 1860. A young adult courier in a faded blue wool shirt takes a sealed envelope beside a waiting bay horse. Fresh spring morning light.",
+    "Center the courier's fingers around a folded cream envelope seen from its plain reverse side. The bay horse is behind it.",
+    "Side view of an 1860 frontier relay station. The same courier is on the ground between a saddled bay and a fresh chestnut. A stable hand holds the chestnut by its reins, afternoon dust caught in light.",
+    "Frame the two saddle horns close together in the middle with one hand reaching for the old saddle cover.",
+    "High angle at the same station. The courier in blue lifts a broad weathered leather mochila clear of a western saddle, central opening for the horn and four small closed corner pockets.",
+    "Show the raised edge, stitching and a closed corner pocket in sharp focus over the old saddle, no letters spilling out.",
+    "From a shaded timber doorway at a home station, a new adult rider in an ochre shirt rides out on a chestnut as a tired courier in blue watches, low sun on a distant trail.",
+    "Center the dark leather mail cover secured over the departing rider's saddle with the trail winding away in the distance."
+  ],
+  "scene_labels": [
+    "Missouri  /  1860",
+    "Relay station",
+    "The mochila",
+    "West to California"
+  ],
+  "disclaimer": "AI-generated illustrations of historical events. People and settings are dramatized.",
+  "source_evidence": [
+    {
+      "title": "National Park Service — Pony Express Stations",
+      "url": "https://www.nps.gov/articles/000/pony-express-stations.htm",
+      "kind": "editorial_notes",
+      "extract": "The time allowance for exchanging the mount and the mochila at a station was 2 minutes. Riders made several changes at relay stations during a shift. Riders could rest at home stations."
+    },
+    {
+      "title": "National Park Service — Commemoration of the Pony Express",
+      "url": "https://www.nps.gov/articles/000/commemoration-of-the-pony-express.htm",
+      "kind": "editorial_notes",
+      "extract": "The service began in 1860. The mail could go between St. Joseph, Missouri, and Sacramento, California, in about 10 days. Letters traveled in 4 pockets on the corners of a leather saddle cover, the mochila. After dismounting, a rider transferred the loaded cover intact to a fresh mount. After several changes another rider carried on."
+    },
+    {
+      "title": "National Park Service — The First Ride",
+      "url": "https://www.nps.gov/poex/learn/historyculture/the-first-ride.htm",
+      "kind": "editorial_notes",
+      "extract": "The first westbound run left St. Joseph, Missouri, in 1860. Horses were replaced much more often than riders as the mail moved toward Sacramento."
+    }
+  ]
+}
