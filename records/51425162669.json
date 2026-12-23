@@ -1,0 +1,138 @@
+{
+  "run_id": "51425162669",
+  "attempt": "1",
+  "code": "3c4056327ed701cfe19e03f8abdb6d41e6af908f",
+  "template": "human-history-2",
+  "prompt": "evidence-2",
+  "title": "The Leather Shortcut That Kept the Pony Express Moving",
+  "opening": "How do you change horses in 2 minutes? On the Pony Express, that was the time allowed for a swap. In 1860, a letter heading west from Missouri had a l",
+  "script_hash": "4ddda4d48dc430ba630834f513283f9bb1ff2448b3b0fc57816dd8fc8ca07354",
+  "sources": [
+    "https://www.nps.gov/articles/000/pony-express-stations.htm",
+    "https://www.nps.gov/articles/000/commemoration-of-the-pony-express.htm",
+    "https://www.nps.gov/poex/learn/historyculture/the-first-ride.htm"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 46.0,
+  "media_check": "passed",
+  "estimated_usd": 0.25162,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 145,
+      "output_tokens": 114,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00143
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3224,
+      "output_tokens": 219,
+      "audio_seconds": 0,
+      "estimated_usd": 0.008638
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 142,
+      "output_tokens": 115,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001434
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4102,
+      "output_tokens": 5204,
+      "audio_seconds": 0,
+      "estimated_usd": 0.060244
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1330,
+      "output_tokens": 736,
+      "audio_seconds": 0,
+      "estimated_usd": 0.01002
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1003,
+      "output_tokens": 497,
+      "audio_seconds": 0,
+      "estimated_usd": 0.006976
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1850,
+      "output_tokens": 1509,
+      "audio_seconds": 0,
+      "estimated_usd": 0.01879
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 45.983696,
+      "estimated_usd": 0.0045983696
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 182,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03487
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 186,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03489
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 180,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03486
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 182,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03487
+    }
+  ],
+  "publication": {
+    "id": "MFbFOJ5jm8s",
+    "privacy": "public",
+    "uploaded_at": "2026-12-23T20:04:00.014476+00:00",
+    "slot": "2026-12-23-17",
+    "publish_at": null,
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
