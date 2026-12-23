@@ -183,6 +183,26 @@ def refill_topics(client, history, minimum):
         print("Warning: topic reserve remains below target", flush=True)
 
 
+def topic_category(topic):
+    label = " ".join(topic).lower()
+    categories = {
+        "D": r"disaster|eruption|plague|famine|drought|earthquake|fire|flood|starving|shipwreck|titanic|black death|pandemic|outbreak",
+        "A": r"ancient|pompeii|pyramids?|rome|egypt|athens|sparta|bce",
+        "W": r"wars?|wartime|battle|siege|raids?|revolution|invasion|conflict|army|airlift|offensive",
+        "R": r"royal|court|king|queen|emperor|pharaoh|palace",
+        "M": r"mystery|discovery|disappearance|lost|tomb|excavation",
+    }
+    return next((k for k,v in categories.items() if re.search(r"\b(?:"+v+r")\b", label)), "L")
+
+
+# Within a rotation, prefer a specific action that can be shown and explained.
+# This only breaks ties. It never makes a topic eligible for reuse or skips review.
+VISIBLE_ACTION = re.compile(
+    r"\b(?:airlift|railway|flights?|launch|cattle drives?|construction|building|"
+    r"rebuilding|landing|sealing|expeditions?|march(?:es)?|mining|workers|"
+    r"production|migration|rescue|evacuation|hospitals?|invention|creation)\b", re.I)
+
+
 def select_topics(history, count=2, client=None):
     if count < 1:
         raise ValueError("SCRIPTS_PER_RUN must be positive")
@@ -200,21 +220,16 @@ def select_topics(history, count=2, client=None):
         available = regular_topics()
     if len(available) < count:
         raise InsufficientEvidence("Not enough unused topic candidates after refill")
-    categories = {
-        "D": r"disaster|eruption|plague|famine|drought|earthquake|fire|flood|starving|shipwreck|titanic|black death",
-        "A": r"ancient|pompeii|pyramid|rome|egypt|athens|sparta|bce",
-        "W": r"war|battle|siege|raid|revolution|invasion|conflict|army",
-        "R": r"royal|court|king |queen |emperor|pharaoh|palace",
-        "M": r"mystery|discovery|disappearance|lost |tomb|excavation",
-    }
-    def classify(topic):
-        label=" ".join(topic).lower()
-        return next((k for k,v in categories.items() if re.search(v,label)),"L")
     rotation="DALWDRALMDWALDRALWDM"
     index=history.get("rotation_index",0)
     preferred=rotation[index%len(rotation)]
     history["rotation_index"]=index+1
-    available.sort(key=lambda t: classify(t)!=preferred)
+    last = history.get("used_topics", [])[-1:]
+    last_places = {t[0].casefold() for t in [*TOPICS, *history.get("generated_topics", [])]
+                   if topic_id(t) in last}
+    available.sort(key=lambda t: (topic_category(t) != preferred,
+                                  t[0].casefold() in last_places,
+                                  not VISIBLE_ACTION.search(t[2])))
     return available[:count]
 
 
@@ -258,18 +273,15 @@ Location or event: {location}
 Historical period: {period}
 Perspective: {focus}
 
-Write an original 135-150 word narration.
-Provide eight historically plausible visual prompts.
-
-Make the viewer feel present in that period.
-Stay with one action or a single decision. Prefer three to five essential, specific
-facts and leave room to explain what changed. Use a chronological sequence.
-Avoid unsubstantiated motives, disputed superlatives and blanket claims about
-everyone or every exit. The claim list should only contain facts actually narrated.
-Keep dates, participants, locations and the limits of each claim consistent across fields.
-If two events happened on different dates, do not merge them. Omit disputed
-dates and absolutes. Resolve the opening question with a documented outcome.
-The narration must be suitable for a US audience.
+Write for the ear in 11-15 sentences. Show an action in the first 6-9 words.
+Sentence two points to the detail that explains the stakes. Let each short
+sentence land before explaining why. Follow one person or group in time order.
+Use three to five facts. What stood in their way? What did they do about it?
+Show the consequence in the last shot. No list of figures or repeated hook.
+Match each image pair to the words opening its paragraph. Include a physical
+detail a viewer could pick out on a phone. Keep it visible in both framings.
+List only narrated claims. Keep participants, dates, locations, and scope
+consistent. Never merge dates, invent motives or imply unsupported causality.
 """ + "\nSOURCE EXCERPTS:\n" + json.dumps(evidence, ensure_ascii=False)
 
     # Retry truncated or malformed model JSON without losing the first script.

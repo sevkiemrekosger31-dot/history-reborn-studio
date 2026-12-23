@@ -102,6 +102,22 @@ def load_approved():
     return data
 
 
+def paced_duration(words, length):
+    """Keep a naturally delivered read intact. Nudge outliers before alignment."""
+    if words < 1 or length <= 0:
+        raise ValueError('Invalid narration duration or word count.')
+    # Leave room for MP3 encoder padding at the existing 45–90 second limits.
+    if not 45 <= length <= 90:
+        return max(46, min(89, length))
+    wpm = words * 60 / length
+    if 155 <= wpm <= 172:
+        return length
+    ratio = min(1.06, max(.94, 163 / wpm))
+    if wpm < 155:
+        return min(length, max(46, length / ratio))
+    return max(length, min(89, length / ratio))
+
+
 def make_voice(text):
 
     path = OUT / 'voice.mp3'
@@ -144,8 +160,8 @@ def make_voice(text):
     if length <= 0:
         raise ValueError('Invalid audio duration.')
 
-    if not 45 <= length <= 90:
-        target = max(46, min(89, length))
+    target = paced_duration(len(text.split()), length)
+    if abs(target-length) > .01:
         ratio = length / target
         if not 0.5 <= ratio <= 2.0:
             raise ValueError('Fish Audio narration duration too far outside target.')
@@ -161,7 +177,7 @@ def make_voice(text):
     if not 45 <= length <= 90:
         raise ValueError('Voiceover outside 45-90 seconds.')
     retry_media.save(path,key)
-    print(f'Fish Audio voice duration: {length:.1f}s', flush=True)
+    print(f'Fish Audio voice duration: {length:.1f}s, {60*len(text.split())/length:.0f} words/min', flush=True)
     return length
 
 
@@ -310,25 +326,20 @@ def make_images(prompts):
         raise ValueError("Expected four pairs of scene descriptions")
     for i in range(1,5):
         wide,detail=prompts[2*i-2:2*i]
-        prompt=(f"{wide} Include this foreground detail if consistent: {detail}. "
-                "One unified natural photograph, no collage. Keep the subject and detail within "
-                "the central two thirds, with clear foreground and distant context for camera cuts.")
+        prompt=(f"{wide} Foreground detail if consistent: {detail}. "
+                "One photograph, no collage. Show the action in progress. Keep faces, hands "
+                "and key object in the central half, above midline. Leave headroom and a quiet lower third.")
 
         print(f'Generating historical scene {i}/4', flush=True)
 
         path = OUT / f'scene_{i:02}.png'
 
         p = (
-            'Educational historical documentary reconstruction. '
-            'Photorealistic cinematic photography. '
-            'Historically accurate architecture, clothing and materials. '
-            'Natural lighting and realistic atmosphere. '
-            'Peaceful historical imagery only. '
-            'Do not depict violence, combat, injuries, blood or gore. '
-            'Use peaceful surroundings and historical architecture '
-            'instead of any violent action described in the scene. '
-            'No captions, logos, watermarks or text. '
-            'Vertical portrait composition. '
+            'Educational historical reconstruction, photorealistic, natural light. '
+            'Period-accurate clothing, buildings and materials. '
+            'Peaceful imagery only. No violence, combat, injuries, blood or gore. '
+            'Replace violent actions with peaceful surroundings or period architecture. '
+            'Vertical 9:16. No captions, logos, watermarks or text. '
             'Scene context: ' + prompt
         )
 
@@ -436,6 +447,13 @@ def timeline(text,timed,length):
                     clause=idx and timed[idx-1][2].rstrip('”"').endswith(('.',',','?','!'))
                     return abs(frame-target)-(FPS*.56 if clause else 0)
                 stop=min(candidates,key=rank)[0] if candidates else target
+                # Reveal the detail as the second sentence begins. Leave enough
+                # frames for subsequent shots even on a very short first paragraph.
+                if i==0 and j==0:
+                    reveal = next((round(t*FPS) for idx,(t,_,_) in enumerate(timed)
+                                   if idx and timed[idx-1][2].rstrip('”"').endswith(('.', '?', '!'))), None)
+                    if reveal and FPS*1.5 <= reveal <= min(FPS*4, target+FPS*.75, hi-(count-1)*FPS):
+                        stop = reveal
             shots.append((i+1,j,prev,stop))
             prev=stop
     return shots
@@ -478,28 +496,31 @@ def score(text,shots,length):
         f.setparams((1,2,rate,0,'NONE','not compressed'))
         f.writeframes((np.clip(mix,-.7,.7)*32767).astype('<i2').tobytes())
 
+def framing(scene, j, final=False):
+    # Coordinates are fractions of the *cropped margin*. Keep the upper edge
+    # almost fixed to avoid slicing off a face while moving into a detail.
+    moves=[(1.00,1.05,.50,.08,.51,.10),(1.19,1.26,.30,.10,.49,.12),
+           (1.27,1.15,.67,.13,.55,.09),(1.08,1.00,.58,.10,.50,.08),
+           (1.16,1.24,.45,.10,.56,.12)]
+    z,z2,x,y,x2,y2=moves[j]
+    if final:
+        return 1.15,1.0,.5,.10,.5,.08
+    if scene==3 and j==0:
+        z,z2=1.16,1.00
+    if scene%2==0:
+        x,x2=1-x,1-x2
+    return z,z2,x,y,x2,y2
+
+
 def render(length,text,timed):
     shots=timeline(text,timed,length)
     score(text,shots,length)
     (OUT/'shots.json').write_text(json.dumps(shots))
     # Scale before zoompan to reduce pixel stepping. Each cut has its own framing.
-    moves=[(1.0,1.13,.50,.50,.51,.45),(1.36,1.4,.20,.46,.62,.46),
-           (1.62,1.48,.58,.72,.53,.46),(1.23,1.04,.78,.45,.50,.51),
-           (1.12,1.29,.45,.39,.56,.56)]
     clips=[]
     for index,(scene,j,start,stop) in enumerate(shots):
         count=stop-start
-        z,z2,x,y,x2,y2=moves[j]
-        if scene==1 and j==0:
-            z,z2,x,y,x2,y2=1.32,1.05,.49,.54,.50,.47
-        elif scene==2 and j==0:
-            z,z2,x,y,x2,y2=1.06,1.23,.5,.50,.55,.54
-        elif scene==3 and j==0:
-            z,z2,x,y,x2,y2=1.47,1.25,.51,.55,.50,.45
-        if scene%2==0:
-            x,x2=1-x,1-x2
-        if index==len(shots)-1:
-            z,z2,x,y,x2,y2=1.19,1.0,.5,.42,.5,.5
+        z,z2,x,y,x2,y2=framing(scene,j,index==len(shots)-1)
         u=f'(0.5-0.5*cos(PI*on/{max(1,count-1)}))'
         vf=('scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,setsar=1,'
             f"zoompan=z='{z}+({z2-z})*{u}':x='(iw-iw/zoom)*({x}+({x2-x})*{u})':"
