@@ -41,7 +41,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_delayed_probes(self):
         self.assertEqual(CRONS, ['7 11 * * *', '22 14 * * *', '7 17 * * *',
-                                 '47 18 * * *', '19 0 * * *'])
+                                 '47 18 * * *', '3 21 * * *', '19 0 * * *'])
         for delay in (0, 180, 330):
             self.assertTrue(all(self.allowed(c, delay)[0] for c in CRONS))
         self.assertEqual(self.allowed(CRONS[3])[1], '2026-12-22-00')

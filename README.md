@@ -8,7 +8,7 @@ Konu havuzundan tarihî bir olay seçer. Kaynak ve bütçe kontrollerinden sonra
 
 | Hedef (Türkiye) | Hedef (UTC) | Kontroller (UTC) |
 | --- | --- | --- |
-| 03:00 | 00:00 | Önceki gün 18:47 ve aynı gün 00:19 |
+| 03:00 | 00:00 | Önceki gün 18:47, 21:03 ve aynı gün 00:19 |
 | 20:00 | 17:00 | 11:07, 14:22, 17:07 |
 
 Her hedef için tek bir üretim başlar. Manuel başlatma yalnızca içinde bulunulan aralığı kontrol eder. Yedek kontroller başarısız bir üretimi otomatik tekrarlamaz. Üretim başlamışsa aynı hedef için yeni bir çalışmaya izin verilmez. Önceki yükleme girişimi yeniden denemeyi engeller. Onaysız teslimler dahil video kimliği bulunan tüm kayıtlar saklanır.

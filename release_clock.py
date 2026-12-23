@@ -14,6 +14,7 @@ PROBES = {'7 11 * * *': (17, True),
  '22 14 * * *': (17, True),
  '7 17 * * *': (17, False),
  '47 18 * * *': (0, True),
+ '3 21 * * *': (0, True),
  '19 0 * * *': (0, False)}
 HOURS = sorted({hour for hour, lead in PROBES.values()})
 JOB = 'publish'

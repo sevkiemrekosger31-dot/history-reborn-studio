@@ -9,6 +9,7 @@ name: History Reborn - Full Auto Publishing
     - cron: '22 14 * * *'
     - cron: '7 17 * * *'
     - cron: '47 18 * * *'
+    - cron: '3 21 * * *'
     - cron: '19 0 * * *'
 
 permissions:
