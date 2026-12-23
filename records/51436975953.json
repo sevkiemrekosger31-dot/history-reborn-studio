@@ -1,0 +1,123 @@
+{
+  "run_id": "51436975953",
+  "attempt": "1",
+  "code": "7161442165c458f807dd3a1d4aa22f9b929d9f69",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "Why a Korean Letter Looks Like a Mouth",
+  "opening": "Press your lips together and hum. That little square is a Korean letter for the M sound. Its shape stands for the mouth you just used. In Korea, that ",
+  "script_hash": "06449c268fff3f94ea4f128f46022f0d431f9c81dc7f6c56b97e47aa1b684d34",
+  "sources": [
+    "https://www.unesco.org/en/memory-world/hunminjeongum-manuscript",
+    "https://miscredirect-prod.cc.columbia.edu/ps/korea/alphabet.pdf",
+    "https://www.korea.net/AboutKorea/OverviewofKorea",
+    "https://www.korea.net/NewsFocus/Culture/view?articleId=190753"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 52.64,
+  "media_check": "passed",
+  "estimated_usd": 0.231327,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 992,
+      "output_tokens": 621,
+      "audio_seconds": 0,
+      "estimated_usd": 0.008194
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1998,
+      "output_tokens": 1732,
+      "audio_seconds": 0,
+      "estimated_usd": 0.021316
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3526,
+      "output_tokens": 2048,
+      "audio_seconds": 0,
+      "estimated_usd": 0.027532
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1025,
+      "output_tokens": 643,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00848
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 2004,
+      "output_tokens": 1716,
+      "audio_seconds": 0,
+      "estimated_usd": 0.021168
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 52.621859,
+      "estimated_usd": 0.0052621859
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 178,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03485
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 178,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03485
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 175,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034835
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 176,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03484
+    }
+  ],
+  "publication": {
+    "id": "x7oBV1YTYH8",
+    "privacy": "public",
+    "uploaded_at": "2026-12-23T21:04:03.952138+00:00",
+    "slot": "manual-20261223-2056",
+    "publish_at": null,
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
