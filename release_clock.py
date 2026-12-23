@@ -70,17 +70,8 @@ def delivery(privacy, now=None):
     key = os.getenv('PLANNED_RELEASE', '')
     if not key or privacy != 'public':
         return {'privacyStatus': privacy}
-    now = now or datetime.now(UTC)
-    if key == 'manual-20261223-2056':
-        # Separate, time-limited receipt for this single viewer-requested extra.
-        if not (os.getenv('GITHUB_EVENT_NAME') == 'push'
-                and os.getenv('GITHUB_WORKFLOW_REF') == 'sevkiemrekosger31-dot/history-reborn-studio/.github/workflows/extra-20261223-2056.yml@refs/heads/main'
-                and os.getenv('GITHUB_RUN_ATTEMPT') == '1'
-                and os.getenv('GITHUB_REF') == 'refs/heads/main'
-                and parse('2026-12-23T20:56:00Z') <= now < parse('2026-12-23T22:00:00Z')):
-            raise RuntimeError('Invalid or expired one-time publication')
-        return {'privacyStatus': 'public'}
     due = target(key)
+    now = now or datetime.now(UTC)
     if now >= due:
         if current(now) != key:
             raise RuntimeError('Expired release. No YouTube request sent.')
@@ -152,8 +143,7 @@ def decide(env, now):
 def preflight(now=None):
     """A retry of the publish job can bypass the original window job."""
     key = os.environ['PLANNED_RELEASE']
-    if key != 'manual-20261223-2056':
-        target(key)  # Validate regular release keys before checking receipts.
+    target(key)  # Validate format before comparing any saved receipts.
     delivery('public', now)
     for path in Path('records').glob('*.json'):
         receipt = json.loads(path.read_text()).get('publication') or {}
