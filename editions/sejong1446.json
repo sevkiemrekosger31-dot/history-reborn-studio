@@ -1,0 +1,51 @@
+{
+  "topic": ["Joseon Korea", "1446", "King Sejong and the creation of Hangul"],
+  "title": "Why a Korean Letter Looks Like a Mouth",
+  "narration": "Press your lips together and hum. That little square is a Korean letter for the M sound. Its shape stands for the mouth you just used. In Korea, that idea goes back nearly six centuries.\n\nFor centuries, writers in Korea had been using Chinese characters to write Korean. Sometimes a character stood for a meaning. Other times it stood for a sound. Fitting those characters to Korean speech was difficult.\n\nIn 1446, King Sejong published a new alphabet with 28 letters. We know it today as Hangul. Several consonants took their shapes from the parts of the mouth that make the sounds. The square was just one of them.\n\nNow say the word nose. Hold the first sound for a moment. Feel where your tongue touches just behind your upper teeth. The Korean letter for the N sound shows that very bend in your tongue.",
+  "historical_claims": [
+    "Korean writers used Chinese characters for both meanings and sounds, which made writing Korean difficult.",
+    "King Sejong promulgated a 28-letter alphabet in 1446.",
+    "The Korean consonant for M represents the mouth. The one for N represents the tongue touching the upper gums."
+  ],
+  "dramatized_details": [
+    "The speakers and scribes are anonymous illustrations. The letter shapes are separate teaching graphics in modern, simplified strokes."
+  ],
+  "visual_prompts": [
+    "Joseon Korea, mid-fifteenth century. Tight three-quarter profile of an adult Korean speaker with relaxed closed lips in side light, ivory ramie collar. Mouth near upper center. Dim warm wall below.",
+    "Soft rim light along the closed lips above the center of the frame. Leave the lower half quiet.",
+    "Fifteenth-century Joseon Korea. Over one shoulder of a scribe in a pale robe at a low wooden desk, black brush above a folded sheet edge-on to the viewer, ceramic inkstone. Paper markings hidden.",
+    "The wet tip of the brush casts a short shadow above the paper. Center the hand.",
+    "Joseon Korea in the mid-fifteenth century. A reader in indigo lifts a thin thread-bound book with both hands near a lattice window. Blank outer cover faces us, inside pages hidden.",
+    "Emphasize the stitching along the binding and the reader's hands. Soft dark wood below.",
+    "Same anonymous adult Korean speaker in an ivory ramie collar, side view now facing a second adult in a sunlit mid-fifteenth century Joseon courtyard. Speaking naturally, eyes visible at upper center.",
+    "Frame the speaker's profile against the softly lit wall. Leave the area below the chin quiet."
+  ],
+  "scene_labels": ["Joseon Korea", "Writing Korean", "1446", "The N sound"],
+  "disclaimer": "AI-generated historical illustrations with modern letter diagrams.",
+  "source_evidence": [
+    {
+      "title": "UNESCO, Hunminjeongum Manuscript",
+      "url": "https://www.unesco.org/en/memory-world/hunminjeongum-manuscript",
+      "kind": "editorial_notes",
+      "extract": "Sejong of Joseon completed the new Korean writing system in 1443. The 1446 publication formally introduced the alphabet now called Hangul."
+    },
+    {
+      "title": "Columbia University, Asia for Educators, introduction to the 1446 postscript",
+      "url": "https://miscredirect-prod.cc.columbia.edu/ps/korea/alphabet.pdf",
+      "kind": "editorial_notes",
+      "extract": "Before Hangul, writing Korean with borrowed Chinese characters was cumbersome. Earlier systems used characters for both their meanings and their sounds. Under Sejong, a set of 28 symbols was developed and announced in 1446. The shapes of consonants reflect how speech is formed."
+    },
+    {
+      "title": "Korea.net, Overview of Korea, Hangeul",
+      "url": "https://www.korea.net/AboutKorea/OverviewofKorea",
+      "kind": "editorial_notes",
+      "extract": "Hangul originally had 28 letters. Its basic consonants included ㅁ (m) and ㄴ (n), based on the organs used to form the sounds."
+    },
+    {
+      "title": "Korea.net, More Than Letters",
+      "url": "https://www.korea.net/NewsFocus/Culture/view?articleId=190753",
+      "kind": "editorial_notes",
+      "extract": "The basic consonant ㅁ depicts the mouth and corresponds to a lip sound. The bent outline ㄴ represents the tongue meeting the upper gums. King Sejong introduced the alphabet in 1446."
+    }
+  ]
+}

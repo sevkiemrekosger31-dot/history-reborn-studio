@@ -3,7 +3,7 @@
 
 from usage_history import record, budget_check
 from editorial import BRAND, TAGS, describe, issues, spoken_text
-from speech import align, srt
+from speech import align, srt, phrases, boundary
 import retry_media
 import base64
 import json
@@ -234,6 +234,41 @@ def paragraphs(text):
 def direct(text):
     return spoken_text(text.strip())
 
+def letter_graphics(text, timed):
+    """Show the two verified Hangul forms without relying on a generated glyph or CJK font."""
+    if not text or len(text.split()) != len(timed):
+        return []
+    parts = paragraphs(text)
+    if len(parts)!=4 or not parts[0].startswith('Press your lips together and hum.') or 'Hangul' not in parts[2]:
+        return []
+    # Use actual words as cues. A rewrite that no longer mentions the sign must not inherit it.
+    signals = [(0,'That little square','M'), (2,'The square was','M'),
+               (3,'The Korean letter for the N sound','N')]
+    result = []
+    for idx, phrase, letter in signals:
+        fragment = parts[idx]
+        if phrase not in fragment or (idx==0 and 'M sound' not in fragment):
+            continue
+        offset = sum(len(p.split()) for p in parts[:idx])
+        start = timed[offset+len(fragment.split(phrase,1)[0].split())][0]
+        end = min(start+4.4,timed[offset+len(fragment.split())-1][1])
+        if end-start<1:
+            continue
+        # Separate from subtitles, in the quiet area below the speaker's face.
+        def event(level, delay, style, body):
+            return (f'Dialogue: {level},{stamp(start+delay)},{stamp(end)},Default,,0,0,0,,'
+                    r'{\an7\pos(0,0)\bord0\shad0\fad(85,160)\p1' + style + '}' + body + '\n')
+        result.append(event(2,0,r'\1c&H20190F&\1a&H28&','m 357 956 l 683 956 683 1282 357 1282'))
+        paths = ['m 435 1034 l 457 1034 457 1204 435 1204',
+                 'm 435 1182 l 605 1182 605 1204 435 1204']
+        if letter=='M':
+            paths[1:1] = ['m 435 1034 l 605 1034 605 1056 435 1056',
+                          'm 583 1034 l 605 1034 605 1204 583 1204']
+        for j, path in enumerate(paths):
+            result.append(event(3,.08*j,r'\1c&H9FE5FF&',path))
+    return result
+
+
 def captions(timed, length, labels=None, text=None):
     font=ImageFont.truetype(FONT,57)
     header='''[Script Info]
@@ -262,8 +297,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 continue
             style=r'{\an8\pos(515,235)\fs36\fsp2\bord2.5\shad1\1c&H9FE5FF&\fad(140,310)}'
             lines.append(f'Dialogue: 1,{stamp(start/FPS+.08)},{stamp(start/FPS+2.8)},Default,,0,0,0,,{style}{label}\n')
-    chunk=[]
-    def flush():
+    lines.extend(letter_graphics(text,timed))
+    for chunk in phrases(timed, lambda s: font.getlength(s)<=730, 4, 2.1):
         for j,(start,end,_) in enumerate(chunk):
             stop=chunk[j+1][0] if j+1<len(chunk) else end
             if stop-start<.01:
@@ -271,15 +306,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             label=' '.join((r'{\1c&H59D4FF&}' + escape_ass(w) + r'{\1c&HFFFFFF&}')
                            if k==j else escape_ass(w) for k,(_,_,w) in enumerate(chunk))
             lines.append(f'Dialogue: 0,{stamp(start)},{stamp(stop)},Default,,0,0,0,,{label}\n')
-        chunk.clear()
-    for start,end,word in timed:
-        if chunk and (len(chunk)>=4 or font.getlength(' '.join([w for _,_,w in chunk]+[word]))>730
-                      or start-chunk[-1][1]>.35):
-            flush()
-        chunk.append((start,end,word))
-        if word.endswith(('.', '?', '!', ',')):
-            flush()
-    flush()
     if len(lines)<2:
         raise ValueError('Empty subtitles')
     (OUT/'subtitles.ass').write_text(''.join(lines),encoding='utf-8')
@@ -448,12 +474,13 @@ def timeline(text,timed,length):
                     return abs(frame-target)-(FPS*.56 if clause else 0)
                 stop=min(candidates,key=rank)[0] if candidates else target
                 # Reveal the detail as the second sentence begins. Leave enough
-                # frames for subsequent shots even on a very short first paragraph.
-                if i==0 and j==0:
+                # frames for subsequent shots even on a very short paragraph.
+                if j==0:
                     reveal = next((round(t*FPS) for idx,(t,_,_) in enumerate(timed)
-                                   if idx and timed[idx-1][2].rstrip('”"').endswith(('.', '?', '!'))), None)
-                    if reveal and FPS*1.5 <= reveal <= min(FPS*4, target+FPS*.75, hi-(count-1)*FPS):
+                                   if idx and lo < round(t*FPS) < hi and boundary(timed[idx-1][2])), None)
+                    if reveal and lo+FPS*1.5 <= reveal <= min(lo+FPS*4, target+FPS*.75, hi-(count-1)*FPS):
                         stop = reveal
+                stop = max(prev+FPS, min(stop, hi-(count-j-1)*FPS))
             shots.append((i+1,j,prev,stop))
             prev=stop
     return shots

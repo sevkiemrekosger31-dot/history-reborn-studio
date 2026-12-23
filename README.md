@@ -15,7 +15,9 @@ Her hedef için tek bir üretim başlar. Manuel başlatma yalnızca içinde bulu
 
 ## Anlatım
 
-İlk karede olayın ana nesnesi ya da eylemi görünür. İkinci cümle kimin nasıl etkilendiğini açıklar. Dört bölümde olay, karşılaşılan engel, alınan karar ve belgelenmiş sonuç aynı hikâye üzerinden anlatılır. Her bölümün genel görünümü ve yakın planı aynı sahneden üretilir. Ses, ekrana gömülü altyazı ve ayrı İngilizce SRT aynı onaylanmış metni kullanır.
+Başlıktaki nesneyi veya eylemi ilk karede gösterin. İlk 20 kelimede izleyiciye cevabın bir bölümünü verin. Dört bölüm boyunca aynı kişinin veya grubun karşılaştığı engeli, çözümü ve belgelenmiş sonucu izleyin. Son karede açılıştaki ayrıntının nasıl değiştiğini gösterin.
+
+Her bölümün genel görünümü ve yakın planı aynı sahneden üretilir. Konuşma süresi elverdiğinde ikinci cümleyle yakın plana geçilir. Ses, gömülü altyazı ve İngilizce SRT aynı onaylanmış metni kullanır. Altyazı satırları kişi ve yer adlarını birlikte tutacak biçimde bölünür. Hangıl bölümünde iki harfin çizimi de konuşmadaki kelimelerin zamanına bağlıdır. Önceden yazılmış bölümler de kaynak ve onay kontrollerinden geçer.
 
 ## Kurulum
 

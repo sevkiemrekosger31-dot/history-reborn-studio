@@ -1,11 +1,11 @@
 {
-  "title": "Rosa Parks and the Carpool Behind the Montgomery Bus Boycott",
+  "title": "Rosa Parks Helped Run a Carpool During the Bus Boycott",
   "topic": [
     "Montgomery, Alabama",
     "1955",
     "The bus boycott and its organizers"
   ],
-  "narration": "Rosa Parks also helped people find rides. In December 1955, police arrested her in Montgomery, Alabama, after she refused to surrender her seat on a city bus to a white passenger.\n\nBlack residents began boycotting the segregated buses. That left a problem for the next morning, and every morning after that. How would people get to work? Some walked for miles. Others waited for rides at pickup points around the city.\n\nThe Montgomery Improvement Association organized a carpool. Volunteers offered their own cars. Churches supplied station wagons. And for a short time, Parks worked as a dispatcher, matching people who needed a lift with drivers.\n\nAt church meetings, supporters collected donations to keep those cars running. The boycott lasted over a year. In 1956, the Supreme Court upheld a ruling against bus segregation, and Montgomery’s buses were finally integrated.",
+  "narration": "Rosa Parks helped people catch a ride. For a short time during the Montgomery bus boycott, she worked as a dispatcher. Her job was to match passengers with volunteer drivers.\n\nThe boycott began after her arrest in December 1955. In Montgomery, Alabama, Parks had refused to give up her seat on a city bus to a white passenger. Black residents stopped riding the segregated buses.\n\nHow would people get to work? Some walked for miles. The Montgomery Improvement Association organized a carpool. Volunteers offered their own cars, churches supplied station wagons, and riders gathered at pickup points around the city.\n\nDonations at church meetings helped keep the cars running. The boycott lasted over a year. In 1956, after the Supreme Court upheld a ruling against bus segregation, passengers could finally board integrated buses in Montgomery.",
   "historical_claims": [
     "Rosa Parks was arrested in December 1955 for refusing to give up her seat to a white passenger in Montgomery, Alabama.",
     "During the boycott, some residents walked miles to work and others got rides through the Montgomery Improvement Association carpool.",
@@ -16,19 +16,19 @@
     "People, gestures, clothing and lighting are illustrative. The scenes do not reproduce a specific photograph or depict an identified individual."
   ],
   "visual_prompts": [
-    "Montgomery, Alabama, December 1955. View through the open door of a period city bus as a Black adult commuter in a brown wool coat boards. A row of worn bench seats recedes into late afternoon light. Anonymous passengers.",
-    "Center a gloved hand beside the fluted metal rail, upholstery and a window beyond.",
-    "Low sidewalk view at daybreak on a 1950s Alabama residential street. Black workers wearing wool coats and carrying plain lunch bags walk toward town, modest houses and utility poles in the background.",
-    "Leather shoes in midstride beneath a coat hem, winter light across the pavement at center.",
     "Inside a modest midcentury volunteer dispatch room, overhead view of the hands of a Black woman arranging index cards while holding a black telephone. A period station wagon is visible through a window. No faces visible.",
     "A coiled telephone cord curves past a pencil and the blank backs of several cards at center.",
-    "Eye level from a church doorway in Montgomery, a Black volunteer in a charcoal suit passes a collection plate along a pew during a meeting, 1950s station wagon glimpsed outside in the sun.",
-    "The plate at center as a hand places a folded bill among coins, faces softly out of focus."
+    "Montgomery, Alabama, December 1955. View through the open door of a period city bus as a Black adult commuter in a brown wool coat boards. A row of worn bench seats recedes into late afternoon light. Anonymous passengers.",
+    "Center a gloved hand beside the fluted metal rail, upholstery and a window beyond.",
+    "Montgomery, Alabama in the 1950s. Morning. A Black worker carrying a lunch bag steps into a volunteer station wagon at a residential pickup point. Anonymous adults. Passenger-side view from the curb.",
+    "Hand on the station wagon door, lunch bag visible above the center of the frame.",
+    "Montgomery in 1956. View along a row of bus seats as Black and white adult riders sit alongside one another on an integrated bus. Natural daylight through midcentury windows.",
+    "A brown wool coat beside another passenger on the same worn bench. Frame hands and seat rail near center."
   ],
   "scene_labels": [
-    "Montgomery  /  1955",
-    "The walk to work",
     "Carpool dispatch",
+    "Montgomery  /  1955",
+    "The ride to work",
     "Montgomery  /  1956"
   ],
   "disclaimer": "AI-generated illustrations of historical events. People and settings are dramatized.",

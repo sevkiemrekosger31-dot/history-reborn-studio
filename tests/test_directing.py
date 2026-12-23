@@ -58,3 +58,44 @@ class Directing(unittest.TestCase):
             self.assertEqual(gen.select_topics(history,1), [war])
         self.assertEqual(history['rotation_index'], 4)
         self.assertEqual(history['used_topics'], [gen.topic_id(old)])
+
+    def test_hand_written_episode_is_still_pending_and_draws_the_two_letters(self):
+        import editorial
+        import production
+        import speech
+        topic = ['Joseon Korea', '1446', 'King Sejong and the creation of Hangul']
+        with patch.object(gen, 'collect', side_effect=AssertionError):
+            data = gen.generate_script(None, topic)
+        self.assertEqual(data['status'], 'PENDING_FACT_CHECK')
+        self.assertFalse(data['verified_sources'])
+        self.assertEqual(editorial.issues(data), [])
+        self.assertRaises(ValueError, production.approved, data)
+        text = data['narration']
+        words = [(i*.35, (i+1)*.35, w) for i,w in enumerate(text.split())]
+        art = movie.letter_graphics(text, words)
+        self.assertEqual(sum(s.startswith('Dialogue: 2,') for s in art), 3)
+        self.assertEqual(sum(s.startswith('Dialogue: 3,') for s in art), 10)
+        self.assertIn(movie.stamp(words[6][0]), art[0])
+        self.assertFalse(movie.letter_graphics(text.replace('Hangul','another'),words))
+        self.assertEqual([w for group in speech.phrases(words, lambda s: len(s)<20,4,2.1)
+                          for w in group],words)
+
+    def test_clean_names_and_approved_words_in_both_caption_tracks(self):
+        import speech
+        text = 'The rider took the mail from St. Joseph to Sacramento in about 10 days.'
+        words = [(i*.32,(i+1)*.32,w) for i,w in enumerate(text.split())]
+        self.assertIn('St. Joseph', speech.srt(words))
+        groups = list(speech.phrases(words, lambda s: len(s)<=21, 4, 2.1))
+        self.assertIn('St. Joseph', '|'.join(' '.join(w for _,_,w in g) for g in groups))
+        self.assertIn('10 days.', ' '.join(w for _,_,w in groups[-1]))
+        self.assertTrue(all(len(g)<=4 for g in groups))
+
+    def test_detail_cut_and_continuity_in_later_paragraphs(self):
+        paragraph = 'The rider held the bag. ' + 'word '*25
+        text = '\n\n'.join([paragraph]*4)
+        words = [(i*.41,(i+1)*.41,w) for i,w in enumerate(text.split())]
+        shots = movie.timeline(text, words, words[-1][1])
+        self.assertTrue(all(b-a>=movie.FPS for _,_,a,b in shots))
+        for scene in range(1,5):
+            detail = next(a for s,j,a,b in shots if s==scene and j==1)
+            self.assertEqual(detail,round(words[30*(scene-1)+5][0]*movie.FPS))

@@ -95,8 +95,12 @@ def reserve_stories():
 
 
 def edition(topic):
-    if list(topic) == ['Ireland', '1847', 'The Great Famine']:
-        path = Path(__file__).with_name('editions') / 'ireland1847.json'
+    editions = {
+        ('Ireland', '1847', 'The Great Famine'): 'ireland1847.json',
+        ('Joseon Korea', '1446', 'King Sejong and the creation of Hangul'): 'sejong1446.json',
+    }
+    if tuple(topic) in editions:
+        path = Path(__file__).with_name('editions') / editions[tuple(topic)]
         script = json.loads(path.read_text())
         if script.pop('topic') != list(topic):
             raise ValueError('Editorial topic mismatch')
@@ -274,8 +278,10 @@ Historical period: {period}
 Perspective: {focus}
 
 Write for the ear in 11-15 sentences. Show an action in the first 6-9 words.
-Sentence two points to the detail that explains the stakes. Let each short
-sentence land before explaining why. Follow one person or group in time order.
+Sentence two shows the physical clue at work. Stay with one person or group.
+Use a clear link between the object and a human need. No withholding the clue.
+Keep 24-40 words in each paragraph. Verify the order of events before drafting.
+Distinguish an earlier practice from a later law. Do not link them by inference.
 Use three to five facts. What stood in their way? What did they do about it?
 Show the consequence in the last shot. No list of figures or repeated hook.
 Match each image pair to the words opening its paragraph. Include a physical

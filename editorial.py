@@ -6,21 +6,27 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 BRAND = 'HistoryReborn'
-TEMPLATE = 'human-history-2'
-PROMPT_VERSION = 'evidence-2'
+TEMPLATE = 'human-history-3'
+PROMPT_VERSION = 'evidence-3'
 TAGS = ['History', BRAND, 'Shorts']
 PRONUNCIATION = {'Lowell': 'Low-uhl', 'Riis': 'Reese'}
 SOURCES = {'en.wikipedia.org', 'www.nps.gov', 'www.loc.gov', 'www.choctawnation.com',
-           'www.smithsonianmag.com', 'www.irishtimes.com'}
+           'www.smithsonianmag.com', 'www.irishtimes.com', 'www.unesco.org',
+           'www.korea.net', 'miscredirect-prod.cc.columbia.edu'}
 
 STYLE = """Write a 135-150 word historical documentary in natural spoken American English.
 Narration is ONE string of four balanced paragraphs separated with blank lines.
-Open in under ten words on a concrete action or unexpected object. Sentence two
-names who stood to lose what or why that object mattered. No second hook.
-Anchor the place and period quickly. Follow one thread through four beats:
-the problem, the obstacle, the decision, its documented effect on people.
-Each beat adds evidence. Explain how one led to the next only if supported.
-End on a visible consequence resolving the opening. No recap, moral or pitch.
+Choose one documented human task and one physical clue. Start inside the
+action in under ten words. Name the clue in the title and first two sentences.
+In the first 20 words give a real part of the answer and show whose task
+changed. Never echo the question or delay the answer with a date or travelogue.
+Anchor place and period in paragraph one. Trace that same task in four beats:
+what someone did with the object, the constraint, how the solution worked,
+and a documented result. No invented witnesses, inner thoughts or dialogue.
+One surprising contrast is enough. Use restrained irony only if the record
+supports it and nobody's suffering is the joke. Keep time shifts explicit.
+The final image revisits the opening detail after something has changed.
+End on that change. No recap, moral or pitch.
 Use active verbs and fresh phrasing. No imagined people, motives, dialogue,
 directions, generic suspense, Markdown, "imagine", "sources give", "reconstruction"
 or production commentary. Keep illustrative details in dramatized_details and
@@ -29,7 +35,7 @@ Include just 1-3 essential figures in numerals. Use only supported values and un
 Omit disputed amounts, broad claims and unsupported currency conversions.
 Write a plain, specific title naming the action and stakes. No hashtags.
 Supply eight short visual prompts, one pair per paragraph. Each pair describes
-ONE photograph. Show the spoken action, then the telling detail near center for
+ONE photograph. The first frame must show the clue already in use. Center it for
 a close crop. The opening frame shows the opening subject immediately. Vary
 angles between pairs. Preserve identity, light and attire across connected scenes.
 No text in images. Return only JSON with title, narration, historical_claims (list),
