@@ -4,12 +4,12 @@ name: History Reborn - Full Auto Publishing
 "on":
   workflow_dispatch:
   schedule:
-    # Two daily UTC windows. Backups only cover a missed start. All times are UTC.
+    # Independent lead checks stage the video, the on-time check covers late starts.
+    - cron: '7 11 * * *'
+    - cron: '22 14 * * *'
     - cron: '7 17 * * *'
-    - cron: '22 17 * * *'
-    - cron: '52 17 * * *'
+    - cron: '47 18 * * *'
     - cron: '19 0 * * *'
-    - cron: '47 3 * * *'
 
 permissions:
   contents: write
@@ -24,62 +24,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       actions: read
     outputs:
-      due: ${{ steps.check.outputs.due }}
+      proceed: ${{ steps.when.outputs.proceed }}
+      slot: ${{ steps.when.outputs.slot }}
     steps:
-      - name: Avoid duplicate generation and expire late triggers
-        id: check
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: release_clock.py
+          sparse-checkout-cone-mode: false
+      - name: Select the release before any production calls
+        id: when
         env:
           GH_TOKEN: ${{ github.token }}
-          TIMER: ${{ github.event.schedule }}
-        run: |
-          python3 - <<'PY'
-          import json, os, subprocess
-          from datetime import datetime, timezone
-
-          def api(endpoint):
-              path = 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/' + endpoint
-              return json.loads(subprocess.check_output(['gh', 'api', path]))
-
-          def window(stamp):
-              dt = datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone(timezone.utc)
-              return (dt.date(), 17 if dt.hour >= 17 else 0)
-
-          def finish(due, reason):
-              print(reason)
-              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-                  print(reason, file=summary)
-              with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-                  print('due=' + str(due).lower(), file=out)
-              raise SystemExit(0)
-
-          manual = os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch'
-          plans = {'19 0 * * *': 0, '47 3 * * *': 0, '7 17 * * *': 17, '22 17 * * *': 17, '52 17 * * *': 17}
-          run = api('runs/' + os.environ['GITHUB_RUN_ID'])
-          slot = window(run['created_at'])
-          if (not manual and plans.get(os.environ['TIMER']) != slot[1]) or slot != window(datetime.now(timezone.utc).isoformat()):
-              finish(False, 'Outside the intended release window')
-          # Workflow concurrency serializes these checks. A paid attempt, including
-          # one with an uncertain delivery, must never be repeated by a backup.
-          prior_runs = api(f"workflows/{run['workflow_id']}/runs?branch=main&per_page=100")
-          for prior in prior_runs['workflow_runs']:
-              if (prior['workflow_id'] != run['workflow_id'] or prior['head_branch'] != 'main'
-                  or prior['event'] not in ('schedule','workflow_dispatch') or prior['id'] == run['id']
-                  or window(prior['created_at']) != slot):
-                  continue
-              jobs = api(f"runs/{prior['id']}/jobs")['jobs']
-              if any(j['name']=='publish' and j['conclusion']!='skipped' for j in jobs):
-                  finish(False, 'Production already attempted in run ' + str(prior['id']))
-          if len(prior_runs['workflow_runs']) == 100 and all(
-                  window(r['created_at']) >= slot for r in prior_runs['workflow_runs']):
-              finish(False, 'Incomplete window history, check manually')
-          finish(True, f"First valid trigger for {slot[0]} at {slot[1]:02d} UTC")
-          PY
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 release_clock.py
 
   publish:
+    name: "publish / ${{ needs.window.outputs.slot || 'manual' }}"
     needs: window
-    if: needs.window.outputs.due == 'true'
+    if: needs.window.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -93,6 +59,7 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       YOUTUBE_CHANNEL_ID: ${{ vars.YOUTUBE_CHANNEL_ID }}
       YOUTUBE_PRIVACY: public
+      PLANNED_RELEASE: ${{ needs.window.outputs.slot }}
       HISTORY_RETRY: '1'
       HISTORY_SCRIPT_FILE: output/selected.json
       HISTORY_MAX_ESTIMATE_USD: ${{ vars.HISTORY_MAX_ESTIMATE_USD || '0.40' }}
@@ -110,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           for ((i=1; i<GITHUB_RUN_ATTEMPT; i++)); do
-            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$i/jobs" --jq '[.jobs[] | select(.name == "publish") | .steps[] | select((.name | startswith("Upload once")) and .conclusion != "skipped")] | length')
+            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$i/jobs" --jq '[.jobs[] | select((.name == "publish" or (.name | startswith("publish / ")))) | .steps[] | select((.name | startswith("Upload once")) and .conclusion != "skipped")] | length')
             if [[ "$prior" != 0 ]]; then
               echo 'Previous upload attempt found. Check YouTube Studio before retrying.'
               exit 1
@@ -177,6 +144,9 @@ jobs:
           path: .history_retry
           key: history-media-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: history-media-v2-${{ github.run_id }}-
+
+      - name: Check release expiry and saved receipts before generation
+        run: python -c "from release_clock import preflight; preflight()"
 
       - name: Validate OpenAI access before generating scripts
         run: python -c "from make_history_video import preflight; preflight()"

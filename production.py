@@ -152,7 +152,12 @@ def receipt():
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             f.write(f"\n### {BRAND} / {TEMPLATE}\n\n")
             if publication.get('id'):
-                f.write(f"[Video](https://youtu.be/{publication['id']}) · {publication['privacy']}\n\n")
+                status = publication['privacy']
+                if publication.get('confirmed') is False:
+                    status = 'Unconfirmed delivery, check Studio before any retry'
+                elif publication.get('publish_at') and status == 'private':
+                    status = f"Scheduled {publication['publish_at']}"
+                f.write(f"[Video](https://youtu.be/{publication['id']}) · {status}\n\n")
             else:
                 f.write("No upload receipt. Check YouTube before retrying an interrupted upload.\n\n")
             f.write(f"Captions {report['captions']} · Estimated API USD {report['estimated_usd']:.4f} · {len(report['sources'])} sources\n")

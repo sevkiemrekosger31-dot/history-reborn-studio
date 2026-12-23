@@ -13,28 +13,25 @@ PRONUNCIATION = {'Lowell': 'Low-uhl', 'Riis': 'Reese'}
 SOURCES = {'en.wikipedia.org', 'www.nps.gov', 'www.loc.gov', 'www.choctawnation.com',
            'www.smithsonianmag.com', 'www.irishtimes.com'}
 
-STYLE = """Write natural American English for a 135-150 word historical documentary.
-Give narration as ONE string of four balanced paragraphs separated with blank lines.
-Start in under ten words with a specific puzzle, decision or unexpected object.
-Place it in time and space quickly. Build around one human consequence. Let each
-paragraph advance the story. End with a new, documented outcome that answers
-the opening. Never repeat the opening statistic or tack on a generic moral.
-Use specific verbs and concrete details, no imagined people, fake witness,
-unverified motives, dialogue, camera instructions, bracketed cues or Markdown.
-Never say "imagine", "reconstruction", "sources give", "beyond the statistics"
-or other production or research commentary. Identify illustrative material only
-in dramatized_details and disclaimer, which are not spoken. Never pitch to viewers.
-Use fresh wording and a new order, not the sequence of the source introduction.
-Use numerals for dates, measurements and amounts. Prefer 1-3 essential numbers.
-Use only figures and units directly present in the evidence. Omit conflicting
-or ambiguous amounts. No unsupported inflation conversions. Keep all claims
-narrow. Use a direct source or institutional source when supplied. Do not invent
-links or quotations. Use a specific plain title without hashtags or Markdown. When supported, pair a
-place or a person with a documented year and a concrete action. Never force a date.
-Supply eight short English visual prompts in four pairs, one pair per paragraph.
-Each pair describes ONE photograph: a period setting with a person taking action,
-then a foreground detail near center that can be revealed with a closer crop.
-Vary viewpoint between pairs and keep recurring characters, light and attire consistent.
+STYLE = """Write a 135-150 word historical documentary in natural spoken American English.
+Narration is ONE string of four balanced paragraphs separated with blank lines.
+Open in under ten words on a concrete action or unexpected object. Sentence two
+names who stood to lose what or why that object mattered. No second hook.
+Anchor the place and period quickly. Follow one thread through four beats:
+the problem, the obstacle, the decision, its documented effect on people.
+Each beat adds evidence. Explain how one led to the next only if supported.
+End on a visible consequence resolving the opening. No recap, moral or pitch.
+Use active verbs and fresh phrasing. No imagined people, motives, dialogue,
+directions, generic suspense, Markdown, "imagine", "sources give", "reconstruction"
+or production commentary. Keep illustrative details in dramatized_details and
+disclaimer only. No invented quotes or links. Prefer direct or institutional sources.
+Include just 1-3 essential figures in numerals. Use only supported values and units.
+Omit disputed amounts, broad claims and unsupported currency conversions.
+Write a plain, specific title naming the action and stakes. No hashtags.
+Supply eight short visual prompts, one pair per paragraph. Each pair describes
+ONE photograph. Show the spoken action, then the telling detail near center for
+a close crop. The opening frame shows the opening subject immediately. Vary
+angles between pairs. Preserve identity, light and attire across connected scenes.
 No text in images. Return only JSON with title, narration, historical_claims (list),
 dramatized_details (list), visual_prompts (eight strings), disclaimer. If the
 evidence cannot support the original story return {"insufficient_evidence":true}."""

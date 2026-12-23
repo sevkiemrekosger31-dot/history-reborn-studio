@@ -1,5 +1,6 @@
 
 import os
+from release_clock import delivery, verified
 import json
 import sys
 from pathlib import Path
@@ -156,6 +157,11 @@ def upload_video(youtube, video_path, metadata):
             "Invalid YOUTUBE_PRIVACY value."
         )
 
+    if Path('output/publication.json').exists():
+        raise RuntimeError("Existing upload receipt. Review it before another submission.")
+    if privacy == "public" and os.getenv("AUTO_REVIEW_MODE") == "1" and os.getenv("PLANNED_RELEASE") == "":
+        raise RuntimeError("Missing production release key")
+    plan = delivery(privacy)
     body = {
         "snippet": {
             "title": title,
@@ -165,7 +171,7 @@ def upload_video(youtube, video_path, metadata):
             "defaultLanguage": "en",
         },
         "status": {
-            "privacyStatus": privacy,
+            **plan,
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": True,
         },
@@ -204,8 +210,15 @@ def upload_video(youtube, video_path, metadata):
     Path('output').mkdir(exist_ok=True)
     receipt = {'id':video_id, 'privacy':response.get('status',{}).get('privacyStatus','unknown'),
                'uploaded_at':datetime.now(timezone.utc).isoformat()}
+    receipt.update(slot=os.getenv("PLANNED_RELEASE", ""),
+                   publish_at=response.get("status", {}).get("publishAt"),
+                   confirmed=verified(plan, response.get("status", {})))
     Path('output/publication.json').write_text(json.dumps(receipt,indent=2))
-    print("UPLOAD SUCCESSFUL")
+    if not receipt['confirmed']:
+        raise RuntimeError("Check saved video ID. Visibility or publication time unconfirmed.")
+    print('Upload confirmed:', video_id)
+    if receipt['publish_at']:
+        print("Verified YouTube publish time UTC:", receipt['publish_at'])
     print("Video URL:", f"https://youtu.be/{video_id}")
     print(
         "YouTube returned privacy:",
@@ -228,6 +241,8 @@ def attach_captions(video_id):
                             client_secret=os.environ['YOUTUBE_CLIENT_SECRET'])
         creds.refresh(Request())
         scopes = set(creds.granted_scopes or [])
+        if not scopes and not os.getenv('YOUTUBE_CAPTIONS_REFRESH_TOKEN'):
+            return 'missing_scope'
         if scopes and not scopes.intersection({'https://www.googleapis.com/auth/youtube.force-ssl',
                                                'https://www.googleapis.com/auth/youtubepartner'}):
             return 'missing_scope'
@@ -271,7 +286,7 @@ def main():
         Path('output/cc.json').write_text(json.dumps({'status':status}))
         if status!='submitted':
             print(f'::warning::CC status {status}. English SRT preserved in artifacts. Do not upload again.')
-    if receipt['privacy']!='unknown' and receipt['privacy']!=os.getenv('YOUTUBE_PRIVACY','public').lower():
+    if not receipt.get('publish_at') and receipt['privacy']!='unknown' and receipt['privacy']!=os.getenv('YOUTUBE_PRIVACY','public').lower():
         print('::warning::YouTube returned unexpected privacy. Review the receipt before taking any action.')
 
 

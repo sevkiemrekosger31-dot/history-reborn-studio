@@ -4,14 +4,18 @@ Konu havuzundan tarihî bir olay seçer. Kaynak ve bütçe kontrollerinden sonra
 
 ## Otomatik yayın
 
-Aktif iş akışı [`full-auto.yml`](.github/workflows/full-auto.yml). Zamanlar kontrol ve başlangıç hedefleridir. GitHub gecikmesi ve işleme süresi yayını geciktirebilir.
+[Aktif iş akışı](.github/workflows/full-auto.yml) günde iki yayın hedefler. GitHub kontrolleri üretimi erken başlatabilir. Erken biten video YouTube’a gizli yüklenir ve hedef saatte açılmak üzere planlanır. Yükleyici, YouTube'un döndürdüğü görünürlük ve zamanı doğrular. Geciken video yalnızca kendi yayın aralığındaysa herkese açık yüklenir. İşleme süresi ve zamanlayıcı gecikmesi yayın saatini etkileyebilir.
 
-| Pencere (UTC) | Kontroller (UTC) | Kontroller (Türkiye) |
+| Hedef (Türkiye) | Hedef (UTC) | Kontroller (UTC) |
 | --- | --- | --- |
-| 00:00–17:00 | 00:19, 03:47 | 03:19, 06:47 |
-| 17:00–24:00 | 17:07, 17:22, 17:52 | 20:07, 20:22, 20:52 |
+| 03:00 | 00:00 | Önceki gün 18:47 ve aynı gün 00:19 |
+| 20:00 | 17:00 | 11:07, 14:22, 17:07 |
 
-Her pencerede en fazla bir üretim başlar. Önceki üretim başarısız olsa bile yedek kontrol aynı harcamayı otomatik tekrarlamaz. Örneğin 17:52 kontrolü 5 saat 30 dakika gecikirse 23:22 UTC olur ve hâlâ akşam penceresindedir.
+Her hedef için tek bir üretim başlar. Manuel başlatma yalnızca içinde bulunulan aralığı kontrol eder. Yedek kontroller başarısız bir üretimi otomatik tekrarlamaz. Üretim başlamışsa aynı hedef için yeni bir çalışmaya izin verilmez. Önceki yükleme girişimi yeniden denemeyi engeller. Onaysız teslimler dahil video kimliği bulunan tüm kayıtlar saklanır.
+
+## Anlatım
+
+İlk karede olayın ana nesnesi ya da eylemi görünür. İkinci cümle kimin nasıl etkilendiğini açıklar. Dört bölümde olay, karşılaşılan engel, alınan karar ve belgelenmiş sonuç aynı hikâye üzerinden anlatılır. Her bölümün genel görünümü ve yakın planı aynı sahneden üretilir. Ses, ekrana gömülü altyazı ve ayrı İngilizce SRT aynı onaylanmış metni kullanır.
 
 ## Kurulum
 
