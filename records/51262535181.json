@@ -1,0 +1,109 @@
+{
+  "run_id": "51262535181",
+  "attempt": "1",
+  "code": "6c44868ed08e7c05e2a0d7c661def3fc11854ac8",
+  "template": "human-history-2",
+  "prompt": "evidence-2",
+  "title": "The Road Built Around the Columbia",
+  "opening": "As many as sixty families waited at The Dalles in late September 1845 for river transport. Before the road existed, pioneers floated the Columbia to F",
+  "script_hash": "e9387967b8307d5b94fbc3b3a61bc584878e6d606dbecad836d057e07b037808",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Barlow_Road"
+  ],
+  "source_method": "wikipedia_excerpts_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 52.375,
+  "media_check": "passed",
+  "estimated_usd": 0.231678,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 137,
+      "output_tokens": 110,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001374
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4951,
+      "output_tokens": 4014,
+      "audio_seconds": 0,
+      "estimated_usd": 0.050042
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1290,
+      "output_tokens": 491,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00749
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 5522,
+      "output_tokens": 1717,
+      "audio_seconds": 0,
+      "estimated_usd": 0.028214
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 52.3755,
+      "estimated_usd": 0.00523755
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 178,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03485
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 162,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03477
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 178,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03485
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 178,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03485
+    }
+  ],
+  "publication": {
+    "id": "uQdI5rtSTNA",
+    "privacy": "public",
+    "uploaded_at": "2026-12-23T06:11:17.407766+00:00"
+  },
+  "captions": "http_403"
+}
