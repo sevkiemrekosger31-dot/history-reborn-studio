@@ -1,0 +1,130 @@
+{
+  "run_id": "51636153982",
+  "attempt": "1",
+  "code": "14cb118d536a0faf81cf77ea52f385c5e1891a3d",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "Rosa Parks Helped Run a Carpool During the Bus Boycott",
+  "opening": "Rosa Parks helped people catch a ride. For a short time during the Montgomery bus boycott, she worked as a dispatcher. Her job was to match passengers",
+  "script_hash": "ab8751e8456f58e517d9cddf5ce5291a0833cd6d534838a81e627c12c2024c0a",
+  "sources": [
+    "https://www.loc.gov/exhibits/civil-rights-act/civil-rights-era.html",
+    "https://www.nps.gov/articles/montgomery-bus-boycott.htm",
+    "https://www.loc.gov/collections/rosa-parks-papers/articles-and-essays/beyond-the-bus/"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 49.04,
+  "media_check": "passed",
+  "estimated_usd": 0.256086,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 147,
+      "output_tokens": 278,
+      "audio_seconds": 0,
+      "estimated_usd": 0.003074
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 136,
+      "output_tokens": 125,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001522
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4217,
+      "output_tokens": 6254,
+      "audio_seconds": 0,
+      "estimated_usd": 0.070974
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1271,
+      "output_tokens": 902,
+      "audio_seconds": 0,
+      "estimated_usd": 0.011562
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1104,
+      "output_tokens": 422,
+      "audio_seconds": 0,
+      "estimated_usd": 0.006428
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 2104,
+      "output_tokens": 1405,
+      "audio_seconds": 0,
+      "estimated_usd": 0.018258
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 49.031813,
+      "estimated_usd": 0.0049031813
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 177,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034845
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 181,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034865
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 174,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03483
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 173,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034825
+    }
+  ],
+  "publication": {
+    "id": "CD5g_5ck18Y",
+    "privacy": "public",
+    "uploaded_at": "2026-12-24T17:43:00.631858+00:00",
+    "slot": "2026-12-24-17",
+    "publish_at": null,
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
