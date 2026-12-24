@@ -1,0 +1,138 @@
+{
+  "run_id": "51684701623",
+  "attempt": "1",
+  "code": "809f892964bd7af8d74162fcc7d0d34e213c57e6",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "Iron Rail by Iron Rail: Chinese Workers on the Ten-Mile Day",
+  "opening": "An iron rail dropped into place. Irish tracklayers set it, and hundreds of Chinese workers turned that rail into track. This happened in late April 18",
+  "script_hash": "49e05aacbee5f323ea6c8f26a18d6524853247af10f9091826ec11bdeb811c3f",
+  "sources": [
+    "https://www.nps.gov/gosp/learn/historyculture/chinese-labor-and-the-iron-road.htm",
+    "https://www.nps.gov/articles/archeology-of-chinese-laborers-connected-country.htm",
+    "https://www.nps.gov/articles/getaway-gosp.htm"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 54.48,
+  "media_check": "passed",
+  "estimated_usd": 0.304297,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 135,
+      "output_tokens": 118,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00145
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3566,
+      "output_tokens": 4151,
+      "audio_seconds": 0,
+      "estimated_usd": 0.048642
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1298,
+      "output_tokens": 848,
+      "audio_seconds": 0,
+      "estimated_usd": 0.011076
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1061,
+      "output_tokens": 907,
+      "audio_seconds": 0,
+      "estimated_usd": 0.011192
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3342,
+      "output_tokens": 5136,
+      "audio_seconds": 0,
+      "estimated_usd": 0.058044
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1200,
+      "output_tokens": 579,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00819
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 2158,
+      "output_tokens": 1633,
+      "audio_seconds": 0,
+      "estimated_usd": 0.020646
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 54.46525,
+      "estimated_usd": 0.005446525
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 195,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034935
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 186,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03489
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 184,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03488
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 189,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034905
+    }
+  ],
+  "publication": {
+    "id": "jKxOW3P0v7s",
+    "privacy": "private",
+    "uploaded_at": "2026-12-24T23:20:51.891531+00:00",
+    "slot": "2026-12-25-00",
+    "publish_at": "2026-12-25T00:00:00Z",
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
