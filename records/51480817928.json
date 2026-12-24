@@ -1,0 +1,122 @@
+{
+  "run_id": "51480817928",
+  "attempt": "1",
+  "code": "a86dbe2999e90a3de4e4f3012ca8022cb72fd558",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "From Brown Chapel, Selma Marchers Walk for the Vote",
+  "opening": "Marchers filed out of Brown Chapel in Selma. The church's doors became a starting line for voting rights protesters on Sunday, March 7, 1965. They mea",
+  "script_hash": "948a2563aaa0e8a64d1eccaccae8dd13a804e92d5c5d3436866c238eefedc665",
+  "sources": [
+    "https://www.nps.gov/semo/learn/historyculture/index.htm",
+    "https://en.wikipedia.org/wiki/Selma_to_Montgomery_marches",
+    "https://en.wikipedia.org/wiki/Voting_Rights_Act_of_1965"
+  ],
+  "source_method": "mixed_excerpts_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 55.36,
+  "media_check": "passed",
+  "estimated_usd": 0.334969,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 136,
+      "output_tokens": 134,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001612
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3425,
+      "output_tokens": 8000,
+      "audio_seconds": 0,
+      "estimated_usd": 0.08685
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3425,
+      "output_tokens": 6233,
+      "audio_seconds": 0,
+      "estimated_usd": 0.06918
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1288,
+      "output_tokens": 498,
+      "audio_seconds": 0,
+      "estimated_usd": 0.007556
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3818,
+      "output_tokens": 1752,
+      "audio_seconds": 0,
+      "estimated_usd": 0.025156
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 55.353438,
+      "estimated_usd": 0.005535343799999999
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 166,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03479
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 157,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034745
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 164,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03478
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 161,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034765
+    }
+  ],
+  "publication": {
+    "id": "3PKGO-1Vpwk",
+    "privacy": "public",
+    "uploaded_at": "2026-12-24T01:21:17.474611+00:00",
+    "slot": "2026-12-24-00",
+    "publish_at": null,
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
