@@ -1,0 +1,154 @@
+{
+  "run_id": "51823066876",
+  "attempt": "1",
+  "code": "638fa96cb19fe1de0a91b065add6bee4d3864a0d",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "Flat-Top Apartments Housed Willow Run's Bomber Workers in 1943",
+  "opening": "Bomber workers moved into Willow Run's flat-top apartments in 1943. The temporary buildings gave families homes near Ford's plant between Ypsilanti To",
+  "script_hash": "e0f3acd06e3823b5649658ec01743835ee8dde4a3fa3a686571d4edb7948f337",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Willow_Run",
+    "https://en.wikipedia.org/wiki/Willow_Run_Airport",
+    "https://en.wikipedia.org/wiki/Consolidated_B-24_Liberator"
+  ],
+  "source_method": "wikipedia_excerpts_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 53.6,
+  "media_check": "passed",
+  "estimated_usd": 0.348824,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 140,
+      "output_tokens": 133,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00161
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 2691,
+      "output_tokens": 134,
+      "audio_seconds": 0,
+      "estimated_usd": 0.006722
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 139,
+      "output_tokens": 132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001598
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4997,
+      "output_tokens": 5820,
+      "audio_seconds": 0,
+      "estimated_usd": 0.068194
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1317,
+      "output_tokens": 919,
+      "audio_seconds": 0,
+      "estimated_usd": 0.011824
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 143,
+      "output_tokens": 127,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001556
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4244,
+      "output_tokens": 6931,
+      "audio_seconds": 0,
+      "estimated_usd": 0.077798
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1290,
+      "output_tokens": 537,
+      "audio_seconds": 0,
+      "estimated_usd": 0.00795
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4762,
+      "output_tokens": 1722,
+      "audio_seconds": 0,
+      "estimated_usd": 0.026744
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 53.583175,
+      "estimated_usd": 0.0053583175
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 185,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034885
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 177,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034845
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 182,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03487
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 182,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03487
+    }
+  ],
+  "publication": {
+    "id": "jXUJFLgGDwc",
+    "privacy": "public",
+    "uploaded_at": "2026-12-25T17:43:30.554318+00:00",
+    "slot": "2026-12-25-17",
+    "publish_at": null,
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
