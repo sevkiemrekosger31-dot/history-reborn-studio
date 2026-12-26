@@ -1,0 +1,145 @@
+{
+  "run_id": "51862495013",
+  "attempt": "2",
+  "code": "41a1ea35bc925c718d070ca470b0d05086940ada",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "The Falling Weight That Made Point Reyes Flash",
+  "opening": "A lighthouse keeper wound a weight up on a rope. That weight made the light appear to flash. In 1887, off Point Reyes in California, sailors could see",
+  "script_hash": "a274bbe552ffbb5f0b4e1935b269c99b7d7b1a823e99de5cc8068523b3b088d7",
+  "sources": [
+    "https://www.nps.gov/pore/learn/historyculture/stories_maritime_lighthouse.htm",
+    "https://www.nps.gov/pore/learn/historyculture/stories_maritime_sfchroniclearticle.htm"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 46.0,
+  "media_check": "passed",
+  "estimated_usd": 0.341965,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 133,
+      "output_tokens": 119,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001456
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 3964,
+      "output_tokens": 6671,
+      "audio_seconds": 0,
+      "estimated_usd": 0.074638
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1334,
+      "output_tokens": 715,
+      "audio_seconds": 0,
+      "estimated_usd": 0.009818
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 147,
+      "output_tokens": 131,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001604
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4712,
+      "output_tokens": 6094,
+      "audio_seconds": 0,
+      "estimated_usd": 0.070364
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1262,
+      "output_tokens": 869,
+      "audio_seconds": 0,
+      "estimated_usd": 0.011214
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 997,
+      "output_tokens": 536,
+      "audio_seconds": 0,
+      "estimated_usd": 0.007354
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1842,
+      "output_tokens": 1790,
+      "audio_seconds": 0,
+      "estimated_usd": 0.021584
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 45.981655,
+      "estimated_usd": 0.0045981655
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 179,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.034855
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 170,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03481
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 174,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03483
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 176,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03484
+    }
+  ],
+  "publication": {
+    "id": "RWBynFgvKFU",
+    "privacy": "public",
+    "uploaded_at": "2026-12-26T16:11:37.410351+00:00",
+    "slot": "2026-12-26-00",
+    "publish_at": null,
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
