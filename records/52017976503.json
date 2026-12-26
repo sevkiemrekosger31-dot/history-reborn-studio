@@ -1,0 +1,148 @@
+{
+  "run_id": "52017976503",
+  "attempt": "1",
+  "code": "ab8845112d8deafd8eb7d88e20dd1ac0d8a50e1d",
+  "template": "human-history-3",
+  "prompt": "evidence-3",
+  "title": "The Rope That Pulled Canal Boats Up a Mountain",
+  "opening": "Railroad crews hitched sections of canal boats to a rope. That rope hauled them uphill. In the 1840s, this was one way to cross Pennsylvania's Alleghe",
+  "script_hash": "cd57a91cdd7563dc145c319f25f1445c6f15d2cd8bae4ccd9aa1e9a70c4064c7",
+  "sources": [
+    "https://www.nps.gov/places/incline-6-overlook.htm",
+    "https://www.nps.gov/alpo/learn/historyculture/stationary-engine-house.htm",
+    "https://www.nps.gov/places/allegheny-portage-railroad-national-historic-site-flag-pole.htm",
+    "https://www.nps.gov/alpo/learn/historyculture/allegheny-portage-railroad.htm"
+  ],
+  "source_method": "editorial_notes_and_claude_review",
+  "voice_model": "s3-pro-free",
+  "voice_fingerprint": "4e3e25563b87",
+  "duration_s": 46.0,
+  "media_check": "passed",
+  "estimated_usd": 0.226505,
+  "unpriced_responses": 0,
+  "rate_note": "Repository estimates, excluding runner and calls without receipts.",
+  "calls": [
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 153,
+      "output_tokens": 124,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001546
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4586,
+      "output_tokens": 922,
+      "audio_seconds": 0,
+      "estimated_usd": 0.018392
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 139,
+      "output_tokens": 123,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001508
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 5402,
+      "output_tokens": 478,
+      "audio_seconds": 0,
+      "estimated_usd": 0.015584
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 139,
+      "output_tokens": 118,
+      "audio_seconds": 0,
+      "estimated_usd": 0.001458
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 4473,
+      "output_tokens": 606,
+      "audio_seconds": 0,
+      "estimated_usd": 0.015006
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1004,
+      "output_tokens": 723,
+      "audio_seconds": 0,
+      "estimated_usd": 0.009238
+    },
+    {
+      "provider": "Anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 1982,
+      "output_tokens": 1588,
+      "audio_seconds": 0,
+      "estimated_usd": 0.019844
+    },
+    {
+      "provider": "Fish Audio",
+      "model": "s3-pro-free",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 0,
+      "estimated_usd": 0
+    },
+    {
+      "provider": "OpenAI",
+      "model": "whisper-1",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "audio_seconds": 45.985669,
+      "estimated_usd": 0.004598566900000001
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 182,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03487
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 174,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03483
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 170,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03481
+    },
+    {
+      "provider": "OpenAI",
+      "model": "gpt-image-2.6-flare",
+      "input_tokens": 172,
+      "output_tokens": 1132,
+      "audio_seconds": 0,
+      "estimated_usd": 0.03482
+    }
+  ],
+  "publication": {
+    "id": "FYgRTgqoLwM",
+    "privacy": "private",
+    "uploaded_at": "2026-12-26T22:31:35.149046+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-27-00",
+    "publish_at": "2026-12-27T00:00:00Z",
+    "confirmed": true
+  },
+  "captions": "missing_scope"
+}
