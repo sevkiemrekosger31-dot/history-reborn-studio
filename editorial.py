@@ -141,8 +141,14 @@ def validate_file(filename):
 def describe(data):
     location, era = data.get('historical_location',''), data.get('historical_period','')
     focus = data.get('topic_focus','')
-    intro = sentences(data['narration'])[0]
-    lines = [intro if 8 < len(intro) <= 210 else data['title'],
+    # The reviewed opening paragraph contains the physical clue, task and setting.
+    paragraphs = [' '.join(p.split()) for p in data['narration'].splitlines() if p.strip()]
+    if not paragraphs or not content(paragraphs[0]):
+        raise ValueError('Description needs reviewed narration')
+    intro = paragraphs[0]
+    if len(intro.split()) < 12 and len(paragraphs) > 1:
+        intro += ' ' + sentences(paragraphs[1])[0]
+    lines = [intro,
              f'{location} • {era}'.strip(' •'),
              'AI-generated historical scenes illustrate the story.']
     links = list(dict.fromkeys(u for u in data['verified_sources'] if link_ok(u)))

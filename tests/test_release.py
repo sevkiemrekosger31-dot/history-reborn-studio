@@ -104,21 +104,34 @@ class ReleaseTests(unittest.TestCase):
                 try:
                     os.chdir(tmp)
                     service=Mock()
+                    from test_history import approved
+                    from editorial import describe
+                    from production import write, SCRIPT
+                    story = approved()
+                    write(SCRIPT, story)
+                    os.environ['AUTO_REVIEW_MODE'] = '1'
+                    meta = dict(title=story['title'][:95], description=describe(story))
+                    self.assertIn(story['narration'].splitlines()[0], meta['description'])
                     insert=service.videos.return_value.insert
-                    insert.return_value.next_chunk.return_value=(None,dict(id='test',status=actual))
+                    for bad in ('', '  ', None, '#Shorts', 'A different episode about a train.'):
+                        with self.assertRaisesRegex(ValueError,'description|reviewed episode'):
+                            upload.upload_video(service,'sample.mp4',dict(meta,description=bad))
+                    insert.assert_not_called()
+                    insert.return_value.next_chunk.return_value=(None,dict(id='test',status=actual, snippet=meta if actual==plan else {}))
                     if actual==plan:
-                        upload.upload_video(service,'sample.mp4',{})
+                        upload.upload_video(service,'sample.mp4',meta)
                     else:
                         with self.assertRaisesRegex(RuntimeError, 'unconfirmed'):
-                            upload.upload_video(service,'sample.mp4',{})
+                            upload.upload_video(service,'sample.mp4',meta)
                     receipt=json.loads(Path('output/publication.json').read_text())
                     self.assertEqual(receipt['slot'],'2026-12-22-00')
                     self.assertEqual(receipt['confirmed'], actual==plan)
+                    self.assertEqual(receipt['description_confirmed'], actual==plan)
                     self.assertEqual(receipt['id'],'test')
                     self.assertEqual(receipt['publish_at'],actual.get('publishAt'))
                     self.assertEqual(insert.call_args.kwargs['body']['status']['publishAt'],plan['publishAt'])
                     with self.assertRaisesRegex(RuntimeError,'Existing upload'):
-                        upload.upload_video(service,'sample.mp4',{})
+                        upload.upload_video(service,'sample.mp4',meta)
                     insert.assert_called_once()
                 finally:
                     os.chdir(original)

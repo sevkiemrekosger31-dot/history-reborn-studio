@@ -70,8 +70,7 @@ def load_metadata():
     )
 
     if not metadata_path.is_file():
-        print("Metadata not found. Using defaults.")
-        return {}
+        raise FileNotFoundError('Missing episode metadata')
 
     data = json.loads(
         metadata_path.read_text(encoding="utf-8")
@@ -124,21 +123,20 @@ def verify_channel(youtube):
 
 
 def upload_video(youtube, video_path, metadata):
-    title = str(
-        metadata.get(
-            "title",
-            BRAND + " #Shorts"
-        )
-    )[:100]
-
-    description = str(
-        metadata.get(
-            "description",
-            "Explore history through cinematic "
-            "AI reconstructions.\n\n"
-            "#History #HistoryReborn #Shorts"
-        )
-    )[:5000]
+    title = metadata.get("title")
+    description = metadata.get("description")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("Missing episode title")
+    title = title[:100]
+    if not isinstance(description, str) or not description.strip() or len(description.encode()) > 5000:
+        raise ValueError("Missing or invalid episode description")
+    if os.getenv("AUTO_REVIEW_MODE") == "1":
+        from editorial import describe
+        from production import approved, SCRIPT
+        episode = json.loads(SCRIPT.read_text(encoding="utf-8"))
+        approved(episode)
+        if title != episode['title'][:95] or description != describe(episode):
+            raise ValueError("Metadata differs from the reviewed episode")
 
     tags = metadata.get(
         "tags",
@@ -210,10 +208,13 @@ def upload_video(youtube, video_path, metadata):
     Path('output').mkdir(exist_ok=True)
     receipt = {'id':video_id, 'privacy':response.get('status',{}).get('privacyStatus','unknown'),
                'uploaded_at':datetime.now(timezone.utc).isoformat()}
+    receipt['description_confirmed'] = ' '.join(str((response.get('snippet') or {}).get('description') or '').split()) == ' '.join(description.split())
     receipt.update(slot=os.getenv("PLANNED_RELEASE", ""),
                    publish_at=response.get("status", {}).get("publishAt"),
                    confirmed=verified(plan, response.get("status", {})))
     Path('output/publication.json').write_text(json.dumps(receipt,indent=2))
+    if not receipt['description_confirmed']:
+        print('::warning::YouTube did not confirm this description. Check the existing upload in Studio. Do not upload again.')
     if not receipt['confirmed']:
         raise RuntimeError("Check saved video ID. Visibility or publication time unconfirmed.")
     print('Upload confirmed:', video_id)
