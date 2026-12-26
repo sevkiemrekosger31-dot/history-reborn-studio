@@ -47,6 +47,26 @@ def worth_revising(data, index):
         print('No local draft left. Checking the budget for a targeted revision.')
     return can_finish('revision')
 
+class RepeatedStory(ValueError):
+    """Select the existing reserve path without commissioning another review."""
+
+
+def check_original(data, records=Path("records")):
+    """Use local delivery receipts before voice, art or a YouTube API request."""
+    def words(value):
+        return re.findall(r"[^\W_]+", (value or "").casefold())
+    title = words(data["title"][:95])
+    narration = data["narration"]
+    lead = words(narration)[:15]
+    digest = cache.digest(narration)
+    for path in records.glob("*.json"):
+        row = json.loads(path.read_text(encoding="utf-8"))
+        if digest == row.get("script_hash") or title == words((row.get("title") or "")[:95]):
+            raise RepeatedStory("Previously delivered script or title")
+        if len(lead) == 15 and lead == words(row.get("opening"))[:15]:
+            raise RepeatedStory("Repeated opening passage")
+
+
 def prepare(require_prior_usage=False):
     OUT.mkdir(exist_ok=True)
     os.environ['SCRIPTS_PER_RUN']='1'
@@ -72,6 +92,11 @@ def prepare(require_prior_usage=False):
             path = Path((OUT/'candidate_path.txt').read_text().strip())
             for attempt in (1,2):
                 if validate_file(path):
+                    try:
+                        check_original(json.loads(path.read_text()))
+                    except RepeatedStory as error:
+                        print(error)
+                        break
                     if call('verify_history.py',path):
                         raise RuntimeError('Historical review incomplete')
                     if json.loads(path.read_text())['automated_validation']['status']=='AUTO_VERIFIED':
@@ -94,6 +119,7 @@ def prepare(require_prior_usage=False):
         cache.save(SCRIPT,[run,PROMPT_VERSION,TEMPLATE])
     data=json.loads(SCRIPT.read_text())
     approved(data)
+    check_original(data)
     write(OUT/'metadata.json',dict(title=data['title'][:95],description=describe(data),tags=TAGS))
     print('Script and sources approved. Ready for duplicate check.')
 

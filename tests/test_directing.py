@@ -7,6 +7,30 @@ import make_history_video as movie
 
 
 class Directing(unittest.TestCase):
+    def test_previously_delivered_story_is_blocked_even_if_renamed(self):
+        import json, tempfile, production
+        from pathlib import Path
+        text = "Workers carried the boards back to the boats and put them under the narrow deck."
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            row = dict(title="A Different Title", opening=text,
+                       script_hash=production.cache.digest(text))
+            (folder/"1.json").write_text(json.dumps(row))
+            for title, body in [("Fresh", text), ("Fresh",text.upper()+" Again."),
+                                ("A different title!", "New text")]:
+                with self.assertRaises(ValueError):
+                    production.check_original(dict(title=title,narration=body),folder)
+            production.check_original(dict(title="Next",narration="Workers carried a sail."),folder)
+
+    def test_reworded_focus_does_not_reset_event_history(self):
+        old=["Vienna","1840","Building the railway"]
+        repeat=["VIENNA!", "1840", "Railway building"]
+        fresh=["Paris","1850","Building the railway"]
+        with patch.object(gen,"TOPICS",[old,repeat,fresh]):
+            selected=gen.select_topics(dict(used_topics=[gen.topic_id(old)]),1)
+            self.assertEqual(selected,[fresh])
+        self.assertIn("worker", gen.perspective(fresh))
+
     def test_keep_natural_reads_and_limit_tempo_nudges(self):
         # The flight runs naturally. The other reads get a modest lift.
         self.assertEqual(movie.paced_duration(136, 48.32), 48.32)

@@ -132,10 +132,32 @@ def topic_key(topic):
                  for part in topic)
 
 
+def event_key(topic):
+    # Block cosmetic variants even if their original IDs differ. Keep place
+    # and period so genuinely separate events can share a description.
+    place, period, focus = topic_key(topic)
+    words = sorted(set(focus.split()) - {"the", "a", "an", "of", "in", "at", "and"})
+    return place, period, tuple(words)
+
+
+def perspective(topic):
+    # Lead with people and what changed for them, including on engineering topics.
+    options = (
+        "Show a worker's decisive action and who depended on it.",
+        "Follow an object between people. Explain what changed hands.",
+        "Contrast an everyday routine before and after one decision.",
+        "Show a physical obstacle and how people adapted to it.",
+        "Start with a visible consequence, then reconstruct its cause.",
+    )
+    if re.search(r"\b(building|construction|railroad|railway)\b", topic[2], re.I):
+        return options[0]
+    return options[int(topic_id(topic)[:4], 16) % len(options)]
+
+
 def refill_topics(client, history, minimum):
     pool = history.setdefault("generated_topics", [])
     used = set(history.get("used_topics", []))
-    known = {topic_key(t) for t in [*TOPICS, *pool]}
+    known = {event_key(t) for t in [*TOPICS, *pool, *(s["topic"] for s in reserve_stories())]}
     for attempt in range(3):
         available = [t for t in [*TOPICS, *pool] if topic_id(t) not in used]
         if len(available) >= minimum:
@@ -176,7 +198,7 @@ def refill_topics(client, history, minimum):
             ):
                 continue
             t = [x.strip() for x in t]
-            key = topic_key(t)
+            key = event_key(t)
             if key in known or topic_id(t) in used:
                 continue
             pool.append(t)
@@ -215,8 +237,16 @@ def select_topics(history, count=2, client=None):
     excluded = used | reserved
 
     def regular_topics():
-        return [t for t in [*TOPICS, *history.get("generated_topics", [])]
-                if topic_id(t) not in excluded]
+        pool = [*TOPICS, *history.get("generated_topics", [])]
+        blocked = {event_key(t) for t in pool if topic_id(t) in excluded}
+        blocked.update(event_key(s["topic"]) for s in reserve_stories())
+        fresh = []
+        for topic in pool:
+            key = event_key(topic)
+            if key not in blocked:
+                fresh.append(topic)
+                blocked.add(key)
+        return fresh
 
     available = regular_topics()
     if len(available) < max(20, count) and client is not None:
@@ -228,7 +258,7 @@ def select_topics(history, count=2, client=None):
     index=history.get("rotation_index",0)
     preferred=rotation[index%len(rotation)]
     history["rotation_index"]=index+1
-    last = history.get("used_topics", [])[-1:]
+    last = history.get("used_topics", [])[-5:]
     last_places = {t[0].casefold() for t in [*TOPICS, *history.get("generated_topics", [])]
                    if topic_id(t) in last}
     available.sort(key=lambda t: (topic_category(t) != preferred,
@@ -281,9 +311,7 @@ Location or event: {location}
 Historical period: {period}
 Perspective: {focus}
 
-Write for the ear in 11-15 sentences. Show an action in the first 6-9 words.
-Sentence two shows the physical clue at work. Stay with one person or group.
-Use a clear link between the object and a human need. No withholding the clue.
+Write 11-15 spoken sentences. Open with action in 6-9 words, show the clue working in sentence two. Follow one person or group. If supported: {perspective(topic)}
 Keep 24-40 words in each paragraph. Verify the order of events before drafting.
 Distinguish an earlier practice from a later law. Do not link them by inference.
 Use three to five facts. What stood in their way? What did they do about it?
