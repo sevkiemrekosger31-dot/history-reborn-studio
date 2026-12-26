@@ -45,7 +45,10 @@ def worth_revising(data, index):
         # With no reserve, spend on the specific feedback before paying for
         # another search and draft. Both reviews still have to pass again.
         print('No local draft left. Checking the budget for a targeted revision.')
-    return can_finish('revision')
+    if not data.get('source_evidence'):
+        return can_finish('revision')
+    from revise_history import can_revise
+    return can_revise(data)
 
 class RepeatedStory(ValueError):
     """Select the existing reserve path without commissioning another review."""

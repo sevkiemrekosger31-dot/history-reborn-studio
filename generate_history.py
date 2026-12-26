@@ -1,5 +1,5 @@
 
-from usage_history import record, budget_check, can_finish, BudgetStop
+from usage_history import record, budget_check, can_finish, BudgetStop, text_limit, TEXT_MODEL
 from editorial import STYLE, PROMPT_VERSION
 import os
 import re
@@ -174,12 +174,17 @@ def refill_topics(client, history, minimum):
         )
         if not can_finish('refill'):
             break
+        model = os.getenv("ANTHROPIC_MODEL", TEXT_MODEL)
+        try:
+            allowance = text_limit(model, prompt, 'draft', 12000, 4000)
+        except BudgetStop as exc:
+            print(exc, flush=True)
+            break
         response = client.messages.create(
-            model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
-            max_tokens=12000,
+            model=model, max_tokens=allowance,
             messages=[{"role": "user", "content": prompt}],
         )
-        record("Anthropic",os.getenv("ANTHROPIC_MODEL","claude-sonnet-4-6"),response.usage)
+        record("Anthropic", model, response.usage)
         raw = "\n".join(block.text for block in response.content
                         if block.type == "text").strip()
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
@@ -323,23 +328,26 @@ consistent. Never merge dates, invent motives or imply unsupported causality.
 Before returning, compare each sentence with its supporting passage. Keep
 local qualifiers intact. Use an explicit date when the order of events
 matters. Drop unsupported background and retain the physical process.
+Distinguish later traditions from documented events. Omit disputed attributions.
+Do not treat completion of one stage as completion of an entire project.
 Make historical_claims a short checklist of what the listener actually hears.
 """ + "\nSOURCE EXCERPTS:\n" + json.dumps(evidence, ensure_ascii=False)
 
+    prompt += ("\nReturn compact, complete, strictly valid JSON. "
+               "No markdown fences. Keep the 8 visual prompts concise.")
+    model = os.getenv("ANTHROPIC_MODEL", TEXT_MODEL)
     # Retry truncated or malformed model JSON without losing the first script.
     data = None
     last_error = None
     for attempt in range(1, 3):
         budget_check("draft")
         response = client.messages.create(
-            model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6"),
-            max_tokens=8000,
+            model=model,
+            max_tokens=text_limit(model, SYSTEM_PROMPT + prompt, 'history', 8000, 3200),
             system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": prompt +
-                       "\nReturn compact, complete, strictly valid JSON. "
-                       "No markdown fences. Keep the 8 visual prompts concise."}],
+            messages=[{"role": "user", "content": prompt}],
         )
-        record("Anthropic",os.getenv("ANTHROPIC_MODEL","claude-sonnet-4-6"),response.usage)
+        record("Anthropic", model, response.usage)
         raw = "\n".join(
             block.text for block in response.content if block.type == "text"
         ).strip()

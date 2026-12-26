@@ -166,7 +166,7 @@ class CandidateBudget(unittest.TestCase):
         self.spent(.16)
         self.assertRaises(cost.BudgetStop, gen.candidates, history, 1, 2, None)
 
-    def exercise(self, reject_sources=False, missing=False):
+    def exercise(self, reject_sources=False, missing=False, repair=False):
         operations = []
         primary = ['Ireland', '1847', 'The Great Famine']
 
@@ -183,16 +183,29 @@ class CandidateBudget(unittest.TestCase):
                     gen.main()
                 return 0
             path = args[0]
+            if module == 'revise_history.py' and repair:
+                self.assertEqual(operations.count(module), 1)
+                with patch.object(revise_history, 'ask', return_value={
+                        'title': 'How Riders Carried the Mail by Horse'}) as ask:
+                    revise_history.revise(path)
+                self.assertLessEqual(ask.call_args.kwargs['max_tokens'], 4000)
+                self.assertRaises(ValueError, production.approved, json.loads(path.read_text()))
+                self.spent(.151)
+                return 0
             if module == 'verify_history.py':
                 first = os.environ['HISTORY_INDEX'] == '1'
-                self.spent(.06944 if first else .07944)
-                result = dict(approved=not first, confidence='high', warnings=[],
-                              issues=['scope','date','focus'] if first else [], explanation='')
+                corrected = 'revise_history.py' in operations
+                blocked = first or (repair and not reject_sources and not corrected)
+                self.spent(.06944 if first else .160 if corrected else
+                           .123704 if blocked else .07944)
+                result = dict(approved=not blocked, confidence='high', warnings=[],
+                              issues=['scope','date','focus'] if blocked else [], explanation='')
                 with patch.object(verify_history, 'ask_claude', return_value=result):
                     verify_history.verify_history(path)
                 return 0
             if module == 'source_review.py':
-                self.spent(.121)
+                self.spent(.184 if 'revise_history.py' in operations else
+                           .16909 if reject_sources and not repair else .121)
                 urls = [p['url'] for p in json.loads(path.read_text())['source_evidence']]
                 result = dict(approved=not reject_sources, supported_source_urls=urls,
                               issues=['contradiction'] if reject_sources else [], warnings=[])
@@ -215,9 +228,11 @@ class CandidateBudget(unittest.TestCase):
                 self.assertIn(gen.topic_id(self.reserves[0]), gen.load_history()['used_topics'])
             api.return_value.messages.create.assert_not_called()
         self.assertEqual(operations.count('generate_history.py'), 2)
-        self.assertEqual(operations.count('verify_history.py'), 1 if missing else 2)
-        self.assertEqual(operations.count('source_review.py'), 1)
-        self.assertNotIn('revise_history.py', operations)
+        self.assertEqual(operations.count('verify_history.py'), (1 if missing else 2) + int(repair))
+        self.assertEqual(operations.count('source_review.py'), 1 + int(repair and reject_sources))
+        self.assertEqual(operations.count('revise_history.py'), int(repair))
+        if repair:
+            self.assertEqual(operations[-3:], ['revise_history.py','verify_history.py','source_review.py'])
         self.assertFalse(Path('output/publication.json').exists())
 
     def test_rejected_primary_uses_reviewed_reserve(self):
@@ -228,6 +243,60 @@ class CandidateBudget(unittest.TestCase):
 
     def test_rejected_reserve_is_never_approved(self):
         self.exercise(reject_sources=True)
+
+    def test_december_26_rejection_allows_one_correction_and_both_reviews(self):
+        self.exercise(repair=True)
+
+    def test_source_rejection_after_correction_blocks_publication(self):
+        self.exercise(reject_sources=True, repair=True)
+
+    def test_limited_revision_with_no_more_local_stories(self):
+        self.spent(.123704)
+        self.assertFalse(cost.can_finish('revision'))
+        gen.HISTORY_FILE.write_text(json.dumps(dict(used_topics=[gen.topic_id(t) for t in self.reserves])))
+        data = gen.generate_script(None, self.reserves[4])
+        data['automated_validation'] = dict(issues=['scope','date','participants','order'],
+                                            warnings=['later account'])
+        data['verified_sources'] = ['stale']
+        data['auto_verification'] = dict(issues=['wrong attribution'])
+        self.assertTrue(production.worth_revising(data, 1))
+        prompt, model, limit, compact = revise_history.revision_plan(data)
+        self.assertTrue(compact)
+        self.assertIn('wrong attribution', prompt)
+        self.assertIn('later account', prompt)
+        self.assertEqual(model, 'claude-sonnet-5-5')
+        self.assertLessEqual(.123704 + ((len(prompt.encode()) + 1024)*2 + limit*10)/1e6
+                             + .021 + .035 + .009 + 4*.036, .40000001)
+        path = Path('candidate.json')
+        production.write(path, data)
+        for bad in ({'verified_sources':['injected']}, {'status':'AUTO_VERIFIED'}, {},
+                    {'visual_prompts':['one']}, {'historical_claims':[]},
+                    {'title':data['title']}, {'source_evidence':[]}):
+            with patch.object(revise_history, 'ask', return_value=bad), self.assertRaises(ValueError):
+                revise_history.revise(path)
+            self.assertEqual(json.loads(path.read_text()), data)
+        with patch.object(revise_history,'ask',return_value={'title':'How Big Was the Baltimore Flag?'}):
+            revise_history.revise(path)
+        after = json.loads(path.read_text())
+        for field in ('visual_prompts','scene_labels','topic_focus','source_evidence'):
+            self.assertEqual(after[field],data[field])
+        self.assertFalse(after['verified_sources'])
+        self.assertNotIn('auto_verification', after)
+        self.assertNotIn('automated_validation', after)
+        self.assertRaises(ValueError, production.approved, after)
+        self.spent(.16909)
+        with patch.object(revise_history,'ask',side_effect=AssertionError), self.assertRaises(cost.BudgetStop):
+            revise_history.revise(path)
+
+    def test_real_receipts_restrict_all_text_operations(self):
+        for stage, cap in [('draft',12000),('history',8000),('sources',16000),('voice',6500)]:
+            self.spent(0)
+            spare = cost.budget_check(stage)
+            self.spent(spare - .040)
+            self.assertEqual(cost.text_limit(cost.TEXT_MODEL, 'é'*1000, stage, cap, 2000),3395)
+            self.assertRaises(cost.BudgetStop, cost.text_limit, cost.TEXT_MODEL, 'é'*10000, stage, cap, 2000)
+        self.spent(None)
+        self.assertRaisesRegex(RuntimeError,'Unpriced',cost.budget_check,'history')
 
     def test_no_retry_after_infrastructure_failure(self):
         with patch.object(production, 'call', return_value=1) as operation:

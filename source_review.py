@@ -1,5 +1,5 @@
 """Automated source review, not human fact checking."""
-from usage_history import record, budget_check
+from usage_history import record, budget_check, text_limit
 from archives import supplement
 from editorial import issues, evidence_map, content
 import json, os, sys, time, hashlib, re
@@ -90,7 +90,8 @@ def collect(data):
     plan = ask('Return JSON {"queries":[strings],"titles":[strings]} with three concise '
                'English Wikipedia search queries and up to four likely article titles '
                'for this exact historical event and era. Avoid modern namesakes. '
-               'These are search suggestions, not evidence. Topic: '+json.dumps(topic))
+               'These are search suggestions, not evidence. Topic: '+json.dumps(topic),
+               max_tokens=1400, following='draft', minimum=500)
     titles = []
     for title in plan.get('titles', [])[:4]:
         if isinstance(title, str) and title.strip():
@@ -116,8 +117,9 @@ def collect(data):
         raise RuntimeError('No source excerpts')
     return pages
 
-def ask(prompt, model=MODEL, max_tokens=6500):
+def ask(prompt, model=MODEL, max_tokens=6500, *, following='voice', minimum=1800):
     budget_check("text")
+    max_tokens = text_limit(model, prompt, following, max_tokens, minimum)
     res=anthropic.Anthropic(max_retries=0).messages.create(model=model,max_tokens=max_tokens,messages=[{'role':'user','content':prompt}])
     record('Anthropic',model,res.usage)
     if res.stop_reason!='end_turn': raise RuntimeError('Incomplete response')

@@ -1,4 +1,4 @@
-from usage_history import record, budget_check
+from usage_history import record, budget_check, text_limit
 import json, os, sys, time
 from pathlib import Path
 import anthropic
@@ -38,7 +38,8 @@ Do not invent sources or claim independent verification.
 def ask_claude(client, prompt):
     budget_check("history")
     response = client.messages.create(
-        model=MODEL, max_tokens=16000,
+        model=MODEL, max_tokens=text_limit(
+            MODEL, prompt + json.dumps(SCHEMA), 'sources', 16000, 1000),
         output_config={'effort': EFFORT, 'format': {'type': 'json_schema', 'schema': SCHEMA}},
         messages=[{'role': 'user', 'content': prompt}],
     )
