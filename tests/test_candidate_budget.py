@@ -65,6 +65,85 @@ class CandidateBudget(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, 'Invalid estimated'):
                     production.prepare()
 
+    def test_resume_uses_only_unspent_budget_and_keeps_both_reviews(self):
+        # Two rejected drafts in run 51862495013 left room for reviews and
+        # four original images, but not a third search and draft.
+        self.spent(.16909)
+        with patch.dict(os.environ, HISTORY_RETRY='1'):
+            production.cache.save(cost.FILE, 'offline')
+            cost.FILE.unlink()
+            gen.HISTORY_FILE.write_text(json.dumps(dict(
+                used_topics=[gen.topic_id(t) for t in self.reserves[:3]])))
+            def run(module, *args):
+                if module == 'generate_history.py':
+                    with patch('anthropic.Anthropic') as api, patch.object(gen, 'collect', side_effect=AssertionError):
+                        gen.main()
+                        api.return_value.messages.create.assert_not_called()
+                    return 0
+                self.assertEqual(module, 'verify_history.py')
+                self.assertEqual(json.loads(args[0].read_text())['topic_focus'], self.reserves[3][2])
+                return 1
+            with patch.object(production,'call',side_effect=run):
+                with self.assertRaisesRegex(RuntimeError,'Historical review incomplete'):
+                    production.prepare(require_prior_usage=True)
+            self.assertEqual(cost.estimated_total(), .16909)
+            self.assertFalse(production.SCRIPT.exists())
+            self.assertNotIn(self.reserves[3], gen.unused_reserves(gen.load_history()))
+
+    def test_retry_never_resets_a_missing_or_unknown_balance(self):
+        with patch.dict(os.environ, HISTORY_RETRY='1'), patch.object(production,'call',side_effect=AssertionError):
+            with self.assertRaisesRegex(RuntimeError,'Missing prior usage'):
+                production.prepare(require_prior_usage=True)
+            self.spent(None)
+            production.cache.save(cost.FILE, 'offline')
+            with self.assertRaisesRegex(RuntimeError,'Unpriced prior usage'):
+                production.prepare(require_prior_usage=True)
+
+    def test_recovered_candidate_needs_positive_historical_and_source_reviews(self):
+        previous = [gen.topic_id(t) for t in self.reserves[:3]]
+        gen.HISTORY_FILE.write_text(json.dumps(dict(used_topics=previous)))
+        self.spent(.16909)
+        with patch.dict(os.environ, HISTORY_RETRY='1'), patch('anthropic.Anthropic') as api:
+            production.cache.save(cost.FILE,'offline')
+            cost.FILE.unlink()
+            def run(module, *args):
+                if module=='generate_history.py':
+                    gen.main()
+                    return 0
+                path = args[0]
+                if module=='verify_history.py':
+                    self.spent(.18009)
+                    ok=dict(approved=True,confidence='high',issues=[],warnings=[],explanation='simulated')
+                    with patch.object(verify_history,'ask_claude',return_value=ok):
+                        verify_history.verify_history(path)
+                    return 0
+                if module=='source_review.py':
+                    self.spent(.20709)
+                    urls=[s['url'] for s in json.loads(path.read_text())['source_evidence']]
+                    ok=dict(approved=True,supported_source_urls=urls,issues=[],warnings=[])
+                    with patch.object(source_review,'ask',return_value=ok):
+                        return 0 if source_review.review(path) else 2
+                raise AssertionError(module)
+            with patch.object(production,'call',side_effect=run) as calls:
+                production.prepare(require_prior_usage=True)
+            self.assertEqual([c.args[0] for c in calls.call_args_list],
+                             ['generate_history.py','verify_history.py','source_review.py'])
+            production.approved(json.loads(production.SCRIPT.read_text()))
+            self.assertTrue(cost.can_finish('voice'))
+            self.assertEqual(cost.estimated_total(),.20709)
+            self.assertFalse(Path('output/publication.json').exists())
+            api.return_value.messages.create.assert_not_called()
+
+    def test_empty_reserve_uses_feedback_only_if_full_review_fits(self):
+        bad = dict(automated_validation=dict(issues=['chronology', 'date', 'scope']))
+        gen.HISTORY_FILE.write_text(json.dumps(dict(used_topics=[gen.topic_id(t) for t in self.reserves])))
+        self.spent(.08591)
+        self.assertTrue(production.worth_revising(bad, 1))
+        self.spent(.16909)
+        self.assertFalse(production.worth_revising(bad, 1))
+        with self.assertRaises(cost.BudgetStop):
+            gen.candidates(gen.load_history(), 1, 1, None)
+
     def test_unused_reserves_and_exhaustion(self):
         history = dict(used_topics=[], generated_topics=self.reserves.copy())
         self.assertTrue(self.reserves)

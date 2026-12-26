@@ -1,0 +1,38 @@
+{
+  "title": "The Falling Weight That Made Point Reyes Flash",
+  "topic": ["Point Reyes, California", "1887", "Keeping the lighthouse lens turning at night"],
+  "narration": "A lighthouse keeper wound a weight up on a rope. That weight made the light appear to flash. In 1887, off Point Reyes in California, sailors could see a flash every five seconds.\n\nInside the lantern, the oil lamp burned steadily. The keeper even trimmed the wicks to keep it that way. So where did the dark gaps between flashes come from?\n\nAround the flame stood a glass lens divided into panels. Each panel sent a beam out to sea. As the weight sank through a trapdoor, it drove a set of gears that turned the lens.\n\nOne beam swept past a ship, then the next. Sailors could recognize Point Reyes by that rhythm. And every two hours and twenty minutes through the night, the keeper had to wind the weight back up.",
+  "historical_claims": [
+    "The Point Reyes light in California had a five-second flash interval in 1887.",
+    "Keepers trimmed the wicks of an oil lamp for steady light.",
+    "A descending weight powered the clockwork that rotated the paneled lens, sweeping separate beams across the sea.",
+    "Keepers wound the mechanism again every two hours and twenty minutes overnight."
+  ],
+  "dramatized_details": ["The unnamed keeper, gestures, light and vessel are illustrative."],
+  "visual_prompts": [
+    "Inside the Point Reyes lighthouse in 1887, an anonymous keeper in dark navy wool turns a brass winding crank. Thick hemp line winds on a horizontal drum. Warm lamplight, iron framing, dark ocean outside.",
+    "Center his hand gripping the crank and the rough rope coiling onto the drum against polished brass.",
+    "Close side view inside the lantern, 1880s oil burner glowing steadily behind a circular wall of concentric glass prisms. Same navy sleeve at the edge, indigo evening sky.",
+    "Center the small steady glow and the texture of the wick through the lamp chimney.",
+    "From the clockwork room, angled upward view of intermeshed brass gears beneath a towering cylindrical glass lens in a brass frame. A taut rope drops through a narrow floor opening beside the mechanism.",
+    "Center the gear teeth next to the taut rope with glass prisms above, sharp reflected highlights.",
+    "Pacific night seen from the deck of a late nineteenth century sailing ship. One narrow beam from a squat white lighthouse low on the rocky Point Reyes headland sweeps through mist toward the viewer, rigging in silhouette.",
+    "Hold the distant bright lantern just above the center and its line of reflected light below."
+  ],
+  "scene_labels": ["Point Reyes  /  1887", "A steady flame", "Inside the clockwork", "Five seconds apart"],
+  "disclaimer": "AI illustrations depict the mechanism and an unnamed keeper. The scenes are dramatized.",
+  "source_evidence": [
+    {
+      "title": "National Park Service — Lighthouse History at Point Reyes",
+      "url": "https://www.nps.gov/pore/learn/historyculture/stories_maritime_lighthouse.htm",
+      "kind": "editorial_notes",
+      "extract": "The Point Reyes light began operating in 1870. Mariners could identify it by the interval of five seconds between flashes. Keepers lit an oil lamp and tended its wicks to maintain an even flame. The panels of the Fresnel lens each concentrated the light into a separate beam. The keeper wound up a weight on a hemp rope. The weight moved down through a hatch under gravity, powering gears that revolved the lens and swept those beams over the ocean. The keeper rewound this mechanism at intervals of two hours and twenty minutes during the night."
+    },
+    {
+      "title": "San Francisco Chronicle report from Point Reyes, preserved by the National Park Service",
+      "url": "https://www.nps.gov/pore/learn/historyculture/stories_maritime_sfchroniclearticle.htm",
+      "kind": "editorial_notes",
+      "extract": "A September 1887 account of the Point Reyes station on the California coast describes the lamp wicks and lenses rotating around the source of light. The account reports a flash at five-second intervals visible from the sea."
+    }
+  ]
+}

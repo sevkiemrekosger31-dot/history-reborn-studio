@@ -1,0 +1,29 @@
+{
+  "title": "The Rope That Pulled Canal Boats Up a Mountain",
+  "topic": ["Allegheny Mountains, Pennsylvania", "1840s", "Moving sectional canal boats over the Allegheny Portage Railroad"],
+  "narration": "Railroad crews hitched sections of canal boats to a rope. That rope hauled them uphill. In the 1840s, this was one way to cross Pennsylvania's Allegheny Mountains between stretches of canal.\n\nThe railroad had opened in 1834. Locomotives of the time struggled with the steep climb. So engineers broke the route into nearly level stretches connected by a series of steep railway slopes.\n\nLook up the tracks. The steam engine that did the lifting stayed inside a wooden building at the top. It drove the wheels that moved the rope and pulled the load toward it.\n\nWhen possible, railroad crews sent cars down as others climbed. The weight heading downhill helped lift the cars coming up. Across the mountains, the boats could continue by water.",
+  "historical_claims": [
+    "The Allegheny Portage Railroad opened in 1834 and linked canal sections in Pennsylvania during the 1840s.",
+    "Stationary steam engines powered ropes to move rail cars and sections of canal boats on steep inclines.",
+    "Cars moving downhill could help counterbalance ascending cars."
+  ],
+  "dramatized_details": ["Workers and weather are illustrative. Equipment is a reconstruction of the period."],
+  "visual_prompts": [
+    "Low trackside view in 1840s Pennsylvania. At the foot of a railway incline, workmen in cotton shirts and wool vests secure the tow connection on a wheeled cradle carrying a wooden canal boat section. Thick rope leads uphill.",
+    "Center the taut rope and the end of the wheeled timber frame beneath the hull.",
+    "View along a short stretch of nearly level track toward a steep straight incline on a wooded mountainside, timber engine house at its summit. Iron straps over wooden rails, Pennsylvania in the 1840s.",
+    "Lead the eye along the tracks as their slope changes at the base of the hill.",
+    "Interior of a timber engine house at the top of the grade. Large cast iron rope sheave and iron gearing beneath heavy timber beams, a stationary steam engine farther back in soft light.",
+    "Focus on rope seated in the wheel groove and light glancing off worn cast iron.",
+    "Elevated diagonal view down paired inclined tracks. A descending freight car passes an ascending one, both on the same wooded slope. Period railway cars with low wooden sides, soft haze over the valley.",
+    "Keep the cars meeting on parallel rails near center with visible lengths of rope along the grade."
+  ],
+  "scene_labels": ["Pennsylvania  /  1840s", "The climb", "Power at the summit", "A balancing act"],
+  "disclaimer": "AI-generated illustrations of historical equipment. Workers and settings are dramatized.",
+  "source_evidence": [
+    {"title":"National Park Service — Incline No. 6 Overlook","url":"https://www.nps.gov/places/incline-6-overlook.htm","kind":"editorial_notes","extract":"Early locomotives could not manage these steep grades. The Portage linked nearly level stretches by inclined tracks on which ropes pulled rail cars and sectional canal boats. A stationary steam engine operated each incline."},
+    {"title":"National Park Service — Engine Houses on the Portage","url":"https://www.nps.gov/alpo/learn/historyculture/stationary-engine-house.htm","kind":"editorial_notes","extract":"The hoisting engines and wheels ran in timber buildings at the tops of the inclines. The engines drove ropes to raise or lower rail cars and sometimes sectional canal boats. Descending and ascending cars counterbalanced each other whenever feasible."},
+    {"title":"National Park Service — Allegheny Portage Railroad National Historic Site","url":"https://www.nps.gov/places/allegheny-portage-railroad-national-historic-site-flag-pole.htm","kind":"editorial_notes","extract":"From 1834 to 1854, including the 1840s, Pennsylvania's railroad carried boats over the Allegheny Mountains from one part of the canal system to another, enabling the journey to continue by water."},
+    {"title":"National Park Service — Allegheny Portage Railroad","url":"https://www.nps.gov/alpo/learn/historyculture/allegheny-portage-railroad.htm","kind":"editorial_notes","extract":"The railroad officially opened in March 1834. Stationary engines turned continuous ropes along inclined tracks."}
+  ]
+}

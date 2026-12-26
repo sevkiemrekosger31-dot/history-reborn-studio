@@ -38,16 +38,25 @@ def worth_revising(data, index):
                 data.get('automated_validation', {}).get('issues', []) +
                 data.get('auto_verification', {}).get('issues', []))
     if index == 1 and len(set(blockers)) >= 3:
-        print('Several blocking issues. Switching topics before a costly rewrite.')
-        return False
+        from generate_history import load_history, unused_reserves
+        if unused_reserves(load_history()):
+            print('Several blocking issues. Switching to a fresh local draft.')
+            return False
+        # With no reserve, spend on the specific feedback before paying for
+        # another search and draft. Both reviews still have to pass again.
+        print('No local draft left. Checking the budget for a targeted revision.')
     return can_finish('revision')
 
-def prepare():
+def prepare(require_prior_usage=False):
     OUT.mkdir(exist_ok=True)
     os.environ['SCRIPTS_PER_RUN']='1'
     run = os.getenv('GITHUB_RUN_ID','local')
     if cache.restore(FILE,run):
         print('Restored previous estimated charges for this run')
+        if require_prior_usage and any(r.get('estimated_usd') is None for r in json.loads(FILE.read_text())):
+            raise RuntimeError('Unpriced prior usage. Stop before spending again.')
+    elif require_prior_usage:
+        raise RuntimeError('Missing prior usage. Stop before spending again.')
     SCRIPT.unlink(missing_ok=True)
     if not cache.restore(SCRIPT,[run,PROMPT_VERSION,TEMPLATE]):
         for index in (1,2):
@@ -163,4 +172,7 @@ def receipt():
             f.write(f"Captions {report['captions']} · Estimated API USD {report['estimated_usd']:.4f} · {len(report['sources'])} sources\n")
 
 if __name__=='__main__':
-    {'prepare':prepare, 'quality':quality, 'receipt':receipt}[sys.argv[1]]()
+    if sys.argv[1] == 'prepare':
+        prepare(require_prior_usage=int(os.getenv('GITHUB_RUN_ATTEMPT', '1')) > 1)
+    else:
+        {'quality':quality, 'receipt':receipt}[sys.argv[1]]()

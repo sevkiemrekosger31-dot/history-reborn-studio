@@ -241,12 +241,16 @@ class InsufficientEvidence(RuntimeError):
     pass
 
 
+def unused_reserves(history):
+    used = set(history.get('used_topics', []))
+    return [s['topic'] for s in reserve_stories() if topic_id(s['topic']) not in used]
+
+
 def candidates(history, count, index, client):
-    # One local draft can replace a failed first topic without a second
-    # paid search or draft. It enters the very same two independent reviews.
-    if index == 2 and count == 1:
-        used = set(history.get('used_topics', []))
-        fresh = [s['topic'] for s in reserve_stories() if topic_id(s['topic']) not in used]
+    # On a retry the previous costs are already in api_usage.json. A new
+    # draft may be unaffordable even when both reviews and all media fit.
+    if count == 1 and (index == 2 or not can_finish('draft')):
+        fresh = unused_reserves(history)
         if fresh:
             budget_check('history')
             print(f'Using an unused editorial draft. {len(fresh)-1} left after this one.')
@@ -288,6 +292,10 @@ Match each image pair to the words opening its paragraph. Include a physical
 detail a viewer could pick out on a phone. Keep it visible in both framings.
 List only narrated claims. Keep participants, dates, locations, and scope
 consistent. Never merge dates, invent motives or imply unsupported causality.
+Before returning, compare each sentence with its supporting passage. Keep
+local qualifiers intact. Use an explicit date when the order of events
+matters. Drop unsupported background and retain the physical process.
+Make historical_claims a short checklist of what the listener actually hears.
 """ + "\nSOURCE EXCERPTS:\n" + json.dumps(evidence, ensure_ascii=False)
 
     # Retry truncated or malformed model JSON without losing the first script.
