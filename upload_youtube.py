@@ -291,6 +291,11 @@ def main():
         print('::warning::YouTube returned unexpected privacy. Review the receipt before taking any action.')
 
 
+    if os.getenv('YOUTUBE_PRIVACY', 'public').lower() == 'public':
+        from short_cover import attach
+        attach(youtube, 'h', receipt['id'], video_path, metadata['title'])
+
+
 if __name__ == "__main__":
     try:
         main()
