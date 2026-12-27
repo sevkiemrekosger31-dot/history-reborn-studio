@@ -248,8 +248,8 @@ def draw(f):
             p.disc(0, 352, 17 + .8 * math.sin(f.t * 8), None, edge=RED, ew=2.6)
         f.arrow((86, 300), (22, 343), RED, 20)
         if i == 0:
-            f.big(0, 'ONLY THIS', 1180, 190, WHITE, delay=-.3)
-            f.big(0, 'CAME HOME', 1335, 190, GOLD, delay=-.3)
+            f.big(0, 'ONLY THIS', 1085, 190, WHITE, delay=-.3)
+            f.big(0, 'CAME HOME', 1245, 190, GOLD, delay=-.3)
     elif i == 1:
         k = f.k(1, .75, .5)
         f.view(mix(0, 48, k), 178, mix(3.5, 3.2, k))
@@ -290,7 +290,7 @@ def draw(f):
                         gx = (-150 + c * 12 if c < 10 else 42 + (c - 10) * 12)
                         with p.at(gx, 8 + r * 15.5, scale=.92 * k):
                             elephant(p)
-        f.big(3, '6.2 MILLION LB', 1300, 130, GOLD)
+        f.big(3, '6.2 MILLION LB', 1235, 130, GOLD)
     elif i == 4:
         cx, cy, z = f.track([(4, (0, 178, 3.4)), ((4, .5), (0, 341, 62))], 1.3)
         f.view(cx, cy, z)

@@ -312,7 +312,7 @@ def draw(f):
             for n in range(60):
                 k = f.k(7, .1 + .02 * n, .15)
                 c, r = n % 6, n // 6
-                x, y = -37 + c * 14.8, 13 - r * 6.6
+                x, y = -37 + c * 14.8, 17 - r * 6.3
                 late = f.k(8, .1 if n < 40 else 1.0, .25)
                 scenery = n >= 40
                 if k <= 0:

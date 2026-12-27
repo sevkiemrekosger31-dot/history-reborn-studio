@@ -238,6 +238,8 @@ def slits(f, n=6, k=None, pitch=0., sink=0., colour=RED):
 
 def number(f, i, pitch=0., sink=0., colour=WHITE, size=54, k=1., y=-10):
     a, b = T.bow_at(f, i)
+    if f.px(*T.world((a + b) / 2, y, pitch, sink))[1] > 900:   # keep the caption strip free
+        return
     f.label(str(i + 1), *T.world((a + b) / 2, y, pitch, sink), size * k, colour, k, dy=size * .35)
 
 

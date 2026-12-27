@@ -5,6 +5,9 @@ on:
     paths:
       - '*.py'
       - 'editions/**'
+      - 'shorts/**'
+      - 'films/**'
+      - 'studio/**'
       - 'tests/**'
       - '.github/workflows/full-auto.yml'
       - '.github/workflows/history-check.yml'
@@ -20,7 +23,7 @@ permissions:
 jobs:
   editorial:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,7 +33,10 @@ jobs:
           python-version: '3.11'
           cache: pip
       - name: Install library dependencies
-        run: python -m pip install -q -r requirements.txt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2 fontconfig gcc
+          python -m pip install -q -r requirements.txt -r studio/requirements.txt
       - name: Run offline tests without provider keys
         run: |
           python -m py_compile *.py

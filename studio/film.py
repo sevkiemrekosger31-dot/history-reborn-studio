@@ -39,7 +39,7 @@ def out_of(module):
 
 
 def scene_of(module, lengths=None):
-    lines = [(c, s, g) for c, s, g in module.LINES]
+    lines = [(c, s, g * (1.35 if WIDE else 1)) for c, s, g in module.LINES]      # a long film needs room to breathe
     if lengths is None:
         saved = out_of(module) / 'lengths.json'
         key = [plain(s or c) for c, s, _ in lines]
@@ -66,7 +66,7 @@ def picture(scene, t):
     img = f.done()
     left = scene.total - t
     if WIDE:
-        k = min(1., (t + .02) / .4, left / 1.1)
+        k = min(1., left / 1.1)                          # no fade-in: the first frame is also the preview
         return img if k >= 1 else cv2.convertScaleAbs(img, alpha=max(0., k))
     if left < .22:
         if scene.name not in _first:
@@ -126,7 +126,7 @@ def narrate(module):
     from . import voice
     folder = out_of(module) / 'voice'
     texts = [plain(s or c) for c, s, _ in module.LINES]
-    takes = [voice.line(t, folder) for t in texts]
+    takes = [voice.line(t, folder, speed=1.04 if WIDE else voice.SPEED) for t in texts]
     lengths = [len(x) / voice.RATE for x in takes]
     (out_of(module) / 'lengths.json').write_text(json.dumps(dict(lines=texts, lengths=lengths)))
     return takes, lengths
@@ -276,7 +276,12 @@ def make(path):
 if __name__ == '__main__':
     path, what, *rest = [*sys.argv[1:], 'sheet'][:max(2, len(sys.argv) - 1)]
     if what == 'make':
-        make(path)
+        try:
+            make(path)
+        except Exception as problem:                     # one readable line in the Actions summary
+            if os.getenv('GITHUB_ACTIONS'):
+                print(f'::error title={path}::{type(problem).__name__}: ' + str(problem).replace('\n', ' ')[:600], flush=True)
+            raise
     else:
         episode = load(path)
         if what == 'sheet':
