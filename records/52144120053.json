@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "hindenburg",
+  "title": "The Hindenburg Was Gone in 34 Seconds",
+  "run_id": "52144120053",
+  "attempt": "1",
+  "code": "d69d42549ceb9b37aedc9179c53f13d888acccc6",
+  "duration_s": 33.37,
+  "quality": {
+    "id": "hindenburg",
+    "duration": 33.37,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2002,
+    "loudness": -14.3,
+    "peak": -1.0,
+    "moving": 0.968,
+    "darkest_contrast": 29.4,
+    "cover_bytes": 215815,
+    "voice_db": -19.1,
+    "bed_db": -27.1,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "g1W2LYdyXIM",
+    "privacy": "public",
+    "uploaded_at": "2026-12-27T17:25:43.640758+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-27-17",
+    "publish_at": null,
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "thumbnail_set_403"
+  }
+}
