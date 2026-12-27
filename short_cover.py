@@ -11,6 +11,12 @@ RENDERER = Path(__file__).with_name("short_cover.cjs")
 def render(profile, movie, title, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.unlink(missing_ok=True)
+    ready = Path(movie).with_name("cover.jpg")
+    if ready.is_file():                                  # drawn together with the video: use it as it is
+        if not 4 <= ready.stat().st_size < 2_000_000 or ready.read_bytes()[:3] != b'\xff\xd8\xff':
+            raise ValueError("Unexpected cover payload")
+        dest.write_bytes(ready.read_bytes())
+        return
     # The local renderer needs only the executable search path, never provider keys.
     subprocess.run(["node", str(RENDERER), profile, str(Path(movie).resolve()), title, str(dest)],
                    env={"PATH": os.environ["PATH"], "LANG": "C.UTF-8"},

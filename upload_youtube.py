@@ -122,7 +122,7 @@ def verify_channel(youtube):
     print("Channel verification successful.")
 
 
-def upload_video(youtube, video_path, metadata):
+def upload_video(youtube, video_path, metadata, plan=None):
     title = metadata.get("title")
     description = metadata.get("description")
     if not isinstance(title, str) or not title.strip():
@@ -159,7 +159,7 @@ def upload_video(youtube, video_path, metadata):
         raise RuntimeError("Existing upload receipt. Review it before another submission.")
     if privacy == "public" and os.getenv("AUTO_REVIEW_MODE") == "1" and os.getenv("PLANNED_RELEASE") == "":
         raise RuntimeError("Missing production release key")
-    plan = delivery(privacy)
+    plan = plan or delivery(privacy)
     body = {
         "snippet": {
             "title": title,
