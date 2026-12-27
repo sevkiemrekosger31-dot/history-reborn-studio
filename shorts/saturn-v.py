@@ -441,7 +441,7 @@ def cover(f):
     with f.world() as p:
         p.disc(0, 341, 15, None, edge=RED, ew=3)
     f.arrow((92, 268), (20, 330), RED, 30)
-    f.s.text('ONLY THIS', 540, 285, 230, WHITE, outline=.07, fit=1000)
+    f.s.text('ONLY THIS', 540, 378, 230, WHITE, outline=.07, fit=1000)
     f.s.text('CAME HOME', 540, 1700, 260, GOLD, outline=.07, fit=1010)
 
 

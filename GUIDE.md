@@ -45,6 +45,7 @@ Films: Apollo 13, the fall of Constantinople, D-Day in one day, Shackleton, Pear
 - People are plain figures. No realistic faces, no blood, no bodies. Respect the dead: show the event, not suffering.
 - Never copy a film, a game, a logo, a poster or a photograph.
 - The cover is composed on purpose: one huge subject, one arrow or ring at most, two to four words that raise the question. It must be readable at the size of a thumbnail.
+- The channel page cuts 150 px off the top and the bottom of a Short cover. Keep every word of the cover between y 170 and 1750.
 - `sound(m)` places effects on the lines. Give every cut, impact and number a sound, and choose a mood that differs from the last video.
 
 ## 5. Check it

@@ -395,7 +395,7 @@ def draw(f):
 
 
 def cover(f):
-    f.view(.3, 4.2, 64, 1200)
+    f.view(.3, 4.2, 64, 1270)
     room(f)
     for n in range(9):
         f.art(layer(n, n == 8), 0, 0)
@@ -404,8 +404,8 @@ def cover(f):
         face(p, -2.42, BASE + .24, .26)
     f.bloom(.6, 175)
     f.arrow((3.2, -5.0), (.6, 1.4), RED, 34)
-    f.s.text('BURIED IN', 540, 300, 240, WHITE, outline=.07, fit=1000)
-    f.s.text('8 BOXES', 540, 570, 290, GOLD, outline=.07, fit=1000)
+    f.s.text('BURIED IN', 540, 386, 240, WHITE, outline=.07, fit=1000)
+    f.s.text('8 BOXES', 540, 656, 290, GOLD, outline=.07, fit=1000)
 
 
 def sound(m):

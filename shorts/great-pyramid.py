@@ -322,14 +322,14 @@ def draw(f):
 
 
 def cover(f):
-    f.view(-40, 190, 1.75, 1190)
+    f.view(-40, 190, 1.75, 1255)
     desert(f, .75)
     f.art(inside(), 0, 0, tone=(.9, .85, .82))
     ghost(f, 1.)
     f.bloom(.7, 165)
     f.arrow((-300, 300), (-120, 186), RED, 34)
-    f.s.text("WHAT'S IN", 540, 300, 230, WHITE, outline=.07, fit=1000)
-    f.s.text('HERE?', 540, 560, 270, GOLD, outline=.07, fit=1000)
+    f.s.text("WHAT'S IN", 540, 378, 230, WHITE, outline=.07, fit=1000)
+    f.s.text('HERE?', 540, 638, 270, GOLD, outline=.07, fit=1000)
 
 
 def sound(m):

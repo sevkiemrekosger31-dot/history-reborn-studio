@@ -377,14 +377,14 @@ def draw(f):
 
 def cover(f):
     f.t = .4
-    f.view(14, 36, 5.6, 1120)
+    f.view(14, 36, 5.6, 1190)
     bay(f)
     water(f, 0)
     with f.world() as p:
         raft(p, 13, -18, 6.0, f.t)
     f.bloom(.6, 170)
-    f.s.text('RAINCOATS', 540, 300, 230, GOLD, outline=.07, fit=1000)
-    f.s.text('BEAT ALCATRAZ', 540, 500, 220, WHITE, outline=.07, fit=1000)
+    f.s.text('RAINCOATS', 540, 378, 230, GOLD, outline=.07, fit=1000)
+    f.s.text('BEAT ALCATRAZ', 540, 578, 220, WHITE, outline=.07, fit=1000)
 
 
 def sound(m):

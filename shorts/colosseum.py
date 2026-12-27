@@ -354,7 +354,7 @@ def draw(f):
 
 def cover(f):
     f.t = 1.2
-    f.view(16, 3, 25, 1160)
+    f.view(16, 3, 25, 1250)
     sky(f)
     f.art(under(), 0, 0)
     y = machine(f, .9, .93)
@@ -365,8 +365,8 @@ def cover(f):
         lion(p, 10.2, 4.6, 1.55, t=2, leap=.9)
         gladiator(p, 32.6, 7, 1, -1, 1)
     f.bloom(.45, 185)
-    f.s.text('LION', 540, 300, 270, WHITE, outline=.07, fit=1000)
-    f.s.text('ELEVATOR', 540, 560, 270, GOLD, outline=.07, fit=1000)
+    f.s.text('LION', 540, 410, 270, WHITE, outline=.07, fit=1000)
+    f.s.text('ELEVATOR', 540, 670, 270, GOLD, outline=.07, fit=1000)
 
 
 def sound(m):

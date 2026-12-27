@@ -410,14 +410,14 @@ def mix_col(a, b, k):
 
 
 def cover(f):
-    f.view(60, 95, 1.95, 1230)
+    f.view(60, 95, 1.95, 1270)
     field(f)
     wreck(f, 10, 110, 24)
     crew(f, 26, .8)
     f.bloom(.8)
     near(f)
-    f.s.text('GONE IN', 540, 330, 230, WHITE, outline=.07, fit=1000)
-    f.s.text('34 SECONDS', 540, 560, 260, GOLD, outline=.07, fit=1010)
+    f.s.text('GONE IN', 540, 378, 230, WHITE, outline=.07, fit=1000)
+    f.s.text('34 SECONDS', 540, 608, 260, GOLD, outline=.07, fit=1010)
 
 
 def sound(m):

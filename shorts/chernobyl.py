@@ -307,7 +307,7 @@ def cover(f):
     roof(f, .62)
     lid(f, 92, 34, 6)
     f.bloom(.8, 165)
-    f.s.text('THEY HIT STOP', 540, 300, 210, WHITE, outline=.07, fit=1000)
+    f.s.text('THEY HIT STOP', 540, 360, 210, WHITE, outline=.07, fit=1000)
     f.s.text('IT BLEW UP', 540, 1720, 250, RED, outline=.07, fit=1000)
 
 

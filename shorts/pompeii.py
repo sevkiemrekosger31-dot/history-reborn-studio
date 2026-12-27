@@ -398,7 +398,7 @@ def draw(f):
 
 
 def cover(f):
-    f.view(6, 100, 2.75, 1190)
+    f.view(6, 100, 2.75, 1250)
     wide(f, 1.)
     column(f, .9)
     surge(f, 40, h=160)
@@ -406,8 +406,8 @@ def cover(f):
         p.lamp(-20, 10, 150, (1, .36, .10), .5)
     town(f, 0, .45)
     f.bloom(.7, 160)
-    f.s.text('NOT LAVA', 540, 330, 250, RED, outline=.07, fit=1000)
-    f.s.text('WORSE', 540, 590, 280, GOLD, outline=.07, fit=1000)
+    f.s.text('NOT LAVA', 540, 395, 250, RED, outline=.07, fit=1000)
+    f.s.text('WORSE', 540, 655, 280, GOLD, outline=.07, fit=1000)
 
 
 def sound(m):
