@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "saturn-v",
+  "title": "Only This Tiny Piece of the Moon Rocket Came Home",
+  "run_id": "52182547364",
+  "attempt": "1",
+  "code": "9673ad7e1ceb20ffb46b7c823ab2f31a61e8384c",
+  "duration_s": 30.72,
+  "quality": {
+    "id": "saturn-v",
+    "duration": 30.72,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1843,
+    "loudness": -14.1,
+    "peak": -1.4,
+    "moving": 0.93,
+    "darkest_contrast": 30.8,
+    "cover_bytes": 207649,
+    "voice_db": -19.1,
+    "bed_db": -27.1,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "Gz2_7h0_UZg",
+    "privacy": "private",
+    "uploaded_at": "2026-12-27T22:43:30.112277+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-28-00",
+    "publish_at": "2026-12-28T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
