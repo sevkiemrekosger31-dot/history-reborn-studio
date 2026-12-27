@@ -193,6 +193,13 @@ class Mix:
                     self.put(self.music, self.kick(), t0 + k * bar / 4, .42 * energy)
 
 
+def peak_of(path):
+    """Highest peak of the encoded sound, between the samples too."""
+    report = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-vn', '-af', 'ebur128=framelog=quiet:peak=true+sample', '-f', 'null', '-'],
+                            capture_output=True, text=True).stderr
+    return max(float(v) for v in re.findall(r'Peak:\s+(-?[\d.]+) dBFS', report))
+
+
 def finish(m, voices, folder, target, bed_level=.46, fx_level=.42):
     """Narration on top, everything else ducked under it, -14 LUFS."""
     voice = np.zeros(m.n, np.float32)
@@ -225,7 +232,10 @@ def finish(m, voices, folder, target, bed_level=.46, fx_level=.42):
     report = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(folder / 'mix.wav'), '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'],
                             capture_output=True, text=True).stderr
     loudness = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', report)[-1])
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(folder / 'mix.wav'), '-af',
-                    f'volume={-14 - loudness:.2f}dB,alimiter=limit=0.84:attack=3:release=60:level=0,aresample=48000', '-c:a', 'aac', '-b:a', '192k',
-                    str(target)], check=True)
+    for limit in (.84, .74, .65, .56):                     # the encoder adds a little on top of sharp sounds: leave room for it
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(folder / 'mix.wav'), '-af',
+                        f'volume={-14 - loudness:.2f}dB,alimiter=limit={limit}:attack=3:release=60:level=0,aresample=48000', '-c:a', 'aac', '-b:a', '192k',
+                        str(target)], check=True)
+        if peak_of(target) <= -.9:
+            break
     return dict(voice_db=round(float(rms(voice[on])), 1), bed_db=round(float(rms(bed[on])), 1))
