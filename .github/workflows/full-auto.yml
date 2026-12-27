@@ -134,6 +134,16 @@ jobs:
           EPISODE: ${{ steps.pick.outputs.episode }}
         run: python publish.py record shorts
 
+      - name: Set covers that YouTube refused earlier
+        if: steps.pick.outputs.episode != ''
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python publish.py covers shorts
+
       - name: Keep the receipt and the cover for a week
         if: always() && steps.pick.outputs.episode != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

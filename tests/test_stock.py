@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -124,6 +124,37 @@ class Shelf(unittest.TestCase):
         for (kind, name), e in self.all.items():
             for line in e['lines']:
                 self.assertLessEqual(len(line), 165 if kind == 'films' else 95, line)
+
+
+class LateCovers(unittest.TestCase):
+    """A cover that YouTube refused is tried again with the next Short. A video is never touched."""
+    def run_with(self, answers):
+        import json, os, tempfile
+        import publish
+        rows = {'1': 'accepted', '2': 'thumbnail_set_403', '3': 'refused_403', '4': None}
+        here, calls = os.getcwd(), []
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                Path('records').mkdir()
+                for n, state in rows.items():
+                    Path('records', n + '.json').write_text(json.dumps(dict(episode='e' + n, kind='shorts', publication=dict(id='id' + n, uploaded_at='2027-01-0' + n, cover=state))))
+                youtube = Mock()
+                with patch.dict('sys.modules', upload_youtube=Mock()), patch.object(publish.subprocess, 'run') as draw, \
+                        patch.object(publish, 'set_cover', side_effect=lambda y, v, p, w: calls.append(v) or answers.pop(0)), patch.object(publish, 'push') as save:
+                    publish.covers()
+                return calls, draw.call_count, save.call_count, {n: json.loads(Path('records', n + '.json').read_text())['publication']['cover'] for n in rows}
+            finally:
+                os.chdir(here)
+
+    def test_accepted_later(self):
+        calls, drawn, saved, state = self.run_with(['accepted', 'accepted'])
+        self.assertEqual((calls, drawn, saved), (['id2', 'id3'], 2, 2))
+        self.assertEqual(state, {'1': 'accepted', '2': 'accepted', '3': 'accepted', '4': None})
+
+    def test_still_refused(self):
+        calls, drawn, saved, state = self.run_with(['refused_403'])
+        self.assertEqual((calls, saved, state['2']), (['id2'], 0, 'thumbnail_set_403'))
 
 
 class Choice(unittest.TestCase):

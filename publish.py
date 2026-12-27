@@ -4,6 +4,7 @@
     python publish.py reserve films      # write the reservation to main before the first byte leaves
     python publish.py upload shorts      # upload once, then captions and cover
     python publish.py record shorts      # save the receipt to main
+    python publish.py covers shorts      # covers YouTube refused earlier
 """
 from datetime import datetime, timezone
 import json
@@ -104,18 +105,42 @@ def reserve(kind, name):
     push(record(kind, name, day=os.environ['DAY'], status='reserved'), f'Reserve film {name}')
 
 
-def set_cover(youtube, video_id, path):
+def set_cover(youtube, video_id, path, pauses=(0, 10, 30, 60)):
     from googleapiclient.http import MediaFileUpload
     note = ''
-    for pause in (0, 10, 30, 60):
+    for pause in pauses:
         time.sleep(pause)
         try:
             youtube.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(path), mimetype='image/jpeg')).execute(num_retries=2)
             return 'accepted'
         except Exception as exc:
             note = 'refused_' + str(getattr(getattr(exc, 'resp', None), 'status', type(exc).__name__))
-    print(f'::warning::Cover {note}. Set it by hand in Studio. Do not upload again.')
+    print(f'::warning::Cover {note}. The next Short tries again. Do not upload the video again.')
     return note
+
+
+def covers():
+    """Covers YouTube refused earlier, for example before the channel was verified by phone. Only ever sets a cover."""
+    late = []
+    for path in sorted(Path('records').glob('*.json')):
+        row = json.loads(path.read_text(encoding='utf-8'))
+        sent = row.get('publication') or {}
+        if row.get('episode') and sent.get('id') and sent.get('cover') and sent['cover'] != 'accepted':
+            late.append((sent.get('uploaded_at') or '', path, row))
+    if not late:
+        return print('Every cover is in place')
+    import upload_youtube as up
+    youtube = up.get_youtube()
+    up.verify_channel(youtube)
+    for _, path, row in sorted(late, key=lambda x: x[0])[-4:]:
+        name = row['episode']
+        subprocess.run([sys.executable, '-m', 'studio.film', f"{row['kind']}/{name}.py", 'cover'], check=True)
+        if set_cover(youtube, row['publication']['id'], Path('output') / name / 'cover.jpg', (0, 10)) != 'accepted':
+            return                                       # refused for the whole channel: no use asking for the others
+        row['publication']['cover'] = 'accepted'
+        path.write_text(json.dumps(row, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        push(path, f'Cover of {name} is in place')
+        print(f'Cover of {name} is in place')
 
 
 def upload(kind, name):
@@ -160,6 +185,8 @@ def main(what, kind):
         raise SystemExit('shorts or films?')
     if what == 'pick':
         return pick(kind)
+    if what == 'covers':
+        return covers()
     name = os.environ['EPISODE']
     if name not in stock.queue(kind):
         raise RuntimeError('Unknown episode ' + name)
@@ -172,7 +199,7 @@ def main(what, kind):
         if RECEIPT.exists() or kind == 'films':
             push(record(kind, name, **extra), f'Save HistoryReborn delivery record for {name}')
     else:
-        raise SystemExit('pick, reserve, upload or record?')
+        raise SystemExit('pick, reserve, upload, record or covers?')
 
 
 if __name__ == '__main__':
