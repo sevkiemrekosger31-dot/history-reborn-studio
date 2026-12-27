@@ -336,11 +336,12 @@ def door_and_hole(f, pitch, sink, k):
                 p.box(x, .55, x + 1, 2.9, '#7a1a14', k)
                 p.box(x, 3.7, x + 1, 6.0, '#7a1a14', k)
             p.disc(2.7, 3.2, .16, '#ffd166', k)
-    f.label('ALL THE HOLES', hx + 1.7, hy + 6.3, 54, (1, .62, .5), k)
-    f.label('12 SQ FT', hx + 1.7, hy + 4.6, 74, (1, .62, .5), k)
+    small = min(1., f.z / 41)                                  # the two lines of a label never touch while the camera flies in
+    f.label('ALL THE HOLES', hx + 1.7, hy + 6.3, 54 * small, (1, .62, .5), k)
+    f.label('12 SQ FT', hx + 1.7, hy + 4.6, 74 * small, (1, .62, .5), k)
     dx, dy = T.world(673.4, 13.4, pitch, sink)
-    f.label('FRONT DOOR', dx, dy + 1.2, 54, WHITE, k, 'l')
-    f.label('20 SQ FT', dx, dy - .5, 74, WHITE, k, 'l')
+    f.label('FRONT DOOR', dx, dy + 1.2, 54 * small, WHITE, k, 'l')
+    f.label('20 SQ FT', dx, dy - .5, 74 * small, WHITE, k, 'l')
 
 
 def s_six(f, i0):
