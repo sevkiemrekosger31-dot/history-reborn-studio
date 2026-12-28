@@ -1,0 +1,31 @@
+{
+  "kind": "films",
+  "episode": "titanic",
+  "title": "How Titanic REALLY Sank (Inside the Ship, Minute by Minute)",
+  "run_id": "52344227810",
+  "attempt": "1",
+  "code": "48d5623e1f836f643d6f276e7e4c6363d374dc4f",
+  "duration_s": 389.13,
+  "quality": {
+    "id": "titanic",
+    "duration": 389.13,
+    "size": [
+      1920,
+      1080
+    ],
+    "frames": 11674,
+    "loudness": -14.8,
+    "peak": -1.3,
+    "moving": 0.826,
+    "darkest_contrast": 11.3,
+    "cover_bytes": 163096,
+    "voice_db": -19.1,
+    "bed_db": -29.9,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "day": "2026-12-28",
+  "status": "reserved",
+  "publication": null
+}
