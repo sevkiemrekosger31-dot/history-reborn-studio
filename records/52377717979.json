@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "pompeii",
+  "title": "Lava Didn't Kill Pompeii. This Did.",
+  "run_id": "52377717979",
+  "attempt": "1",
+  "code": "423863cd2e45b9fb5a6a294b93c3d3696042eb73",
+  "duration_s": 32.45,
+  "quality": {
+    "id": "pompeii",
+    "duration": 32.45,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1947,
+    "loudness": -14.3,
+    "peak": -1.4,
+    "moving": 0.934,
+    "darkest_contrast": 25.3,
+    "cover_bytes": 180873,
+    "voice_db": -19.1,
+    "bed_db": -27.1,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "qXnp7Yfb590",
+    "privacy": "public",
+    "uploaded_at": "2026-12-28T20:24:56.983093+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-28-17",
+    "publish_at": null,
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
