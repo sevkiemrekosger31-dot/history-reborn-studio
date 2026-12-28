@@ -346,9 +346,11 @@ def lm_inside(p, light=1., crew=True):
         p.box(-6.3, .5, -4.6, 2.2, '#e0b23a', edge='#4a3408', ew=.07, r=.1)
     cabin(p, light)
     p.box(-1.05, 8.4, 1.05, 12.3, p.shade(-1, 0, 1, 0, [(0, '#2a3140'), (.4, tint('#aebccb', light)), (1, '#2a3140')]))
+    if crew == 3:
+        man(p, -.35, .95, 5.6, 0, '#cfd9e6', (40, 60), (-14, 20), face=1, head=1)
     if crew:
-        man(p, 1.1, .95, 5.6, 0, '#e9e6da', (70, 40), (-10, 40), face=1, head=0)
-        man(p, 2.9, .95, 5.6, 0, '#e6d6b4', (60, 60), (10, 60), face=1, head=2)
+        man(p, 1.3, .95, 5.6, 0, '#e9e6da', (70, 40), (-10, 40), face=1, head=0)
+        man(p, 3.0, .95, 5.6, 0, '#e6d6b4', (60, 60), (10, 60), face=1, head=2)
     p.poly(CABIN, None, edge='#dfe5ee', ew=.12)
     p.poly(TOPS, None, edge='#dfe5ee', ew=.20)
 
@@ -359,6 +361,7 @@ PAINT = {
     'cm': (lambda p: cm_skin(p), (-7, -2, 7, 11.2)), 'cm_burnt': (lambda p: cm_skin(p, 1.), (-7, -2, 7, 11.2)), 'cm_in': (lambda p: cm_inside(p), (-7, -2, 7, 11.2)),
     'cm_dark': (lambda p: cm_inside(p, False, .22), (-7, -2, 7, 11.2)), 'cm_empty': (lambda p: cm_inside(p, False), (-7, -2, 7, 11.2)),
     'lm': (lm_skin, (-16.2, -11, 16.2, 12.8)), 'lm_in': (lambda p: lm_inside(p), (-16.2, -11, 16.2, 12.8)), 'lm_dark': (lambda p: lm_inside(p, .30, False), (-16.2, -11, 16.2, 12.8)),
+    'lm_three': (lambda p: lm_inside(p, 1., 3), (-16.2, -11, 16.2, 12.8)),
     'lm_empty': (lambda p: lm_inside(p, 1., False), (-16.2, -11, 16.2, 12.8)),
 }
 
@@ -367,6 +370,13 @@ PAINT = {
 def art(name, ppf=90):
     paint, box = PAINT[name]
     return Art(*box, ppf, paint)
+
+
+@functools.lru_cache(None)
+def torn():
+    """The lander in two pieces, for the end of its story."""
+    r = np.random.default_rng(12)
+    return art('lm').split([(r.uniform(-1.4, 1.6), y) for y in np.linspace(-11, 12.8, 16)])
 
 
 def spot(x, y, turn, u, v):
