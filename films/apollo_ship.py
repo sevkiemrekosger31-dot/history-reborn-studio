@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from studio.cut import Art, Pen, cl, mix, tint
+from studio.cut import Art, mix, tint
 
 R = 6.42                                                       # 12 ft 10 in across
 LM_AT = 22.9                                                   # the lander hangs upside down on the nose: its floor is this far from the seam

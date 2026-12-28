@@ -7,7 +7,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 from films import apollo_ship as A
-from studio.cut import GOLD, GREEN, H, MID, RED, SKY, W, WHITE, Script, cl, cloud_plate, eo, mix, sg, shot_of, ss, star_plate, tint
+from studio.cut import GOLD, GREEN, H, MID, RED, SKY, W, WHITE, Script, cl, cloud_plate, eo, mix, shot_of, ss, star_plate, tint
 
 ID = 'apollo-13'
 TOPIC = 'Apollo 13'
@@ -819,7 +819,6 @@ def s_bang(f, i0):
         for n, name in enumerate(('H2 TANK 1', 'H2 TANK 2', 'OXYGEN FANS', 'O2 TANK 1')):
             f.label(name, -570 + 380 * n, -245, 44, GOLD if n == 2 else (.75, .82, .95))
         f.bloom(.4, 180)
-        f.shake(0)
     elif i == c('bang8'):
         z = mix(420, 900, ss(u / 2.6))
         f.view(mix(.1, .16, ss(u / 2.6)), mix(.2, .60, ss(u / 2.6)), z, 540)
@@ -1236,7 +1235,7 @@ def s_way(f, i0):
     else:
         f.view(mix(2, 6, cl(u / 4)), mix(1, 0, cl(u / 4)), 26, 560)
         space(f, drift=40)
-        ball(f, 'moon', 1720, 230, 210)
+        ball(f, 'moon', 170, 860, 230)
         with f.world() as p:
             q = .6 * math.sin(f.t * 50)
             p.lamp(34, 0, 14, (1, .72, .38), .9)
@@ -1390,7 +1389,7 @@ def s_cold(f, i0):
         for n in range(6):
             f.puffs(150, -150, 4, 60, 260, 40, '#cfe4ff', .10 * k, .2, seed=n + 3)
         f.bloom(.4, 180)
-        f.hud('IN THE CABIN', f'{int(mix(75, 40, k))}\u00b0F', 'LIKE A REFRIGERATOR', SKY if k > .5 else GOLD)
+        f.hud('IN THE CABIN', f'{int(mix(75, 40, k))}\u00b0F', 'LIKE A REFRIGERATOR' if k > .8 else 'AND FALLING', SKY if k > .5 else GOLD)
     elif i == c('cold8'):
         f.view(0, 0, 1)
         room_light(f, '#0b1424', '#1d3048')
@@ -1546,17 +1545,17 @@ def s_air(f, i0):
         big(f, 'air3', 'PACKED FOR TWO', GOLD, 140, delay=1.7, y=190)
     elif i == c('air4'):
         f.view(0, 0, 1)
-        k = ss((u - 1.4) / 1.9)
+        k = part(f, i, .40, 1.5)
         room_light(f, '#0e1626', tuple(mix(a, b, k) for a, b in zip((.11, .16, .26), (.36, .10, .10))))
         v = mix(5, 14.9, k)
         dial(f, 0, -20, 285, v / 20 + .006 * math.sin(f.t * 30), 'CARBON DIOXIDE', (.4, 1), marks=[(q / 20, str(q)) for q in (0, 4, 8, 12, 16, 20)], colour=GOLD if v < 8 else RED)
-        f.arrow((-520, 250), (-190, 150), GOLD, 12, f.k(i, .5, .3))
+        f.arrow((-520, 262), (-150, 238), GOLD, 12, f.k(i, .5, .3))
         f.label('LIMIT', -610, 250, 86, GOLD, f.k(i, .5, .3), dy=30)
         with f.world() as p:
             for n in range(3):
                 A.man(p, (560, 720, 860)[n], -330, 420, 4 * math.sin(f.t + n), ('#e9e6da', '#cfd9e6', '#e6d6b4')[n], (60, 90), (20, 60), face=-1, head=n)
         f.bloom(.4, 180)
-        f.label('ALMOST 15', 0, 400, 96, RED, f.k(i, 3.0, .3))
+        f.label('ALMOST 15', 640, 330, 110, RED, part(f, i, .84, .2))
     elif i == c('air5'):
         f.view(0, 0, 1)
         space(f)
@@ -1658,7 +1657,7 @@ def s_air(f, i0):
     else:
         f.view(0, 0, 1)
         room_light(f, '#1a2434', '#32455c')
-        k = ss((u - 1.9) / 1.4)
+        k = part(f, i, .48, 1.1)
         with f.world() as p:
             plate(p, -930, -350, 930, 430, '#3a485e', 30)
             mailbox(p, -540, -60, 1.0)
@@ -1809,10 +1808,11 @@ def s_aim(f, i0):
         f.label('WRISTWATCH', -5.9, 6.0, 70, GOLD, k, dy=24)
     elif i == c('aim8'):
         f.view(0, 0, 1)
-        n = 14 * cl((u - .1) / 1.5)
+        end = .66 * (f.q[i][1] - f.q[i][0])
+        n = 14 * cl((u - .05) / (end - .05))
         room_light(f, '#1a1410', '#3a2a1c')
         with f.world() as p:
-            glow = 1 if n < 14 else max(0, 1 - (u - 1.6) / .3)
+            glow = 1 if n < 14 else max(0, 1 - (u - end) / .3)
             p.lamp(700, -100, 700, (1, .6, .28), .55 * glow)
             p.line([(-1000, -30), (1000, -30)], '#10131a', 250)
             p.line([(-1000, -30), (1000, -30)], '#23262e', 226)
@@ -1846,7 +1846,7 @@ def s_aim(f, i0):
         k = f.k(i, 1.6, .3)
         f.label('STEAM', 16.5, 9.2, 120, SKY, f.k(i, .9, .3))
         for n in range(3):
-            f.arrow((-9 + 0 * n, 5.4 - 3.4 * n), (-14.5, 5.4 - 3.4 * n), GOLD, 13, k)
+            f.arrow((-9, 5.4 - 3.4 * n), (-14.5, 5.4 - 3.4 * n), GOLD, 13, k)
         f.label('PUSH', -17.8, 2.0, 100, GOLD, k, dy=34)
 
 
@@ -1859,7 +1859,7 @@ def s_loose(f, i0):
         f.view(4.6, 0, 28, 560)
         space(f, haze=(.05, .10, .24))
         ball(f, 'earth', 1330, 1330, 800, .2, .3)
-        d = 9 * ss((u - part(f, i, .5) * 0 - 2.2) / 2.2)
+        d = 9 * ss((u - 2.2) / 2.2)
         A.stack(f, -d, d * .15, -90 + 2 * d * .4, 'sm_hole', None, None)
         A.stack(f, d * .12, 0, -90, None, 'cm', 'lm')
         if 0 < u - 2.2 < 1.4:
@@ -2087,7 +2087,7 @@ def s_why(f, i0):
     elif i == c('why8'):
         f.view(0, 0, 1)
         room_light(f, '#10151f', '#232c3b')
-        a, b = part(f, i, .28, .5), part(f, i, .72, .5)
+        a, b = part(f, i, 0, .8), part(f, i, .66, .5)
         with f.world() as p:
             for x, v, k, tone in ((-430, 28, a, '#49d67c'), (430, 65, b, '#ff5a3c')):
                 h_ = 8.6 * v
@@ -2117,7 +2117,7 @@ def s_why(f, i0):
             p.lamp(.30, 0, 1.3, (1, .36, .12), .55 * k)
         f.bloom(.6, 155)
         f.hud('HEATER ON', f'{8 * k:.0f} HOURS', 'IT NEVER SHUTS OFF', RED)
-        f.label('1,000\u00b0F', -1.52, .55, 96, (1, .55, .3), part(f, i, .72, .3))
+        f.label('1,000\u00b0F', -1.44, .62, 84, (1, .55, .3), part(f, i, .72, .3))
     elif i == c('why11'):
         f.view(0, 0, 1)
         room_light(f, '#10151f', '#232c3b')
@@ -2277,7 +2277,7 @@ def s_fall(f, i0):
         space(f, haze=(.05, .10, .24), drift=60)
         ball(f, 'earth', 960, 2060, 1500, .2, .35, (-.5, .7, .4))
         k = cl(u / 3.6)
-        x, y = mix(-640, 60, ss(k)), mix(400, 60, ss(k))
+        x, y = mix(-540, 60, ss(k)), mix(310, 60, ss(k))
         with f.world() as p:
             for n in range(5):
                 q = R[20 + n]
@@ -2301,8 +2301,7 @@ def s_fall(f, i0):
             if i == c('fall12'):
                 left = max(0, 3 - 3 * cl(f.since(i) / (f.q[c('fall13')][0] - f.q[i][0] - .1)))
                 clockface(p, 0, 0, 180, 11, 57, 60 - left * 6 if left > 0 else 0)
-                a = 0
-                p.poly([(0, 0)] + [(170 * math.sin(v), 170 * math.cos(v)) for v in np.linspace(-left * .628, a, 20)], GREEN, .5)
+                p.poly([(0, 0)] + [(170 * math.sin(v), 170 * math.cos(v)) for v in np.linspace(-left * .628, 0, 20)], GREEN, .5)
             else:
                 wave(p, f.t, live, 960, SKY if live > .2 else RED, 130)
         houston(f, show, 1)
@@ -2329,7 +2328,7 @@ def s_fall(f, i0):
                 p.disc(x, -560 + h_ * .62 + 56, 84, '#05070c')
                 p.line([(x + 88 * math.cos(a), -560 + h_ * .62 + 56 + 88 * math.sin(a)) for a in np.linspace(.05, math.pi - .05, 20)], '#2b3950', 14)
         f.bloom(.4, 160)
-        f.hud('LATE BY', f'0:{int(mix(12, 34, cl(u / 3))):02d}', 'NO ANSWER', RED)
+        f.hud('LATE BY', f'0:{int(mix(12, 34, cl(u / (.75 * (f.q[i][1] - f.q[i][0]))))):02d}', 'NO ANSWER', RED)
     elif i == c('fall15'):
         f.view(0, 0, 1)
         f.sky([(-560, '#0b2038'), (-120, '#1a3350'), (560, '#03050c')])
@@ -2345,7 +2344,8 @@ def s_fall(f, i0):
             p.lamp(x, y, 150, (1, .8, .45), .95)
             p.disc(x, y, 13, '#fffbe8')
         f.bloom(.6, 160)
-        f.hud('LATE BY', f'{int(mix(48, 63, cl(u / 3)) // 60)}:{int(mix(48, 63, cl(u / 3)) % 60):02d}', 'NO ANSWER', RED)
+        late = mix(46, 66, cl(u / (1.3 * (f.q[i][1] - f.q[i][0]))))
+        f.hud('LATE BY', f'{int(late // 60)}:{int(late % 60):02d}', 'NO ANSWER', RED)
     elif i == c('fall16'):
         f.view(0, 0, 1)
         got = part(f, i, .80, .15)
@@ -2486,7 +2486,7 @@ def s_luck(f, i0):
     elif i == c('luck2'):
         hours(f, 5 * cl((u - .3) / 1.7) + .001, 0)
         f.bloom(.3, 190)
-        f.label('ONE STIR A DAY', 0, 290, 110, GOLD, f.k(i, .5, .3), dy=30)
+        f.label('ONE STIR A DAY', 0, 290, 110, GOLD, f.k(i, .1, .3), dy=30)
     elif i == c('luck3'):
         hours(f, 5, 0, (HX(120), 160, eo((u - .60 * (f.q[i][1] - f.q[i][0])) / .3)) if u > .60 * (f.q[i][1] - f.q[i][0]) else None)
         f.bloom(.4, 180)
@@ -2763,17 +2763,17 @@ def sound(m):
         m.fx(m.whoosh(.9, 250, 4200), max(0, at(key) - .45), .30)
 
     def blast(t, k=1.):
-        m.fx(m.explosion(4), t, 1.5 * k)
-        m.fx(m.boom(3.2, 30), t, 1.4 * k)
-        m.fx(m.crack(), t, 1.0 * k)
-        m.fx(m.groan(3, 110, 46), t + .15, 1.2 * k)
+        m.fx(m.explosion(4), t, .85 * k)
+        m.fx(m.boom(3.2, 30), t, .8 * k)
+        m.fx(m.crack(), t, .6 * k)
+        m.fx(m.groan(3, 110, 46), t + .15, .9 * k)
 
     def beeps(t, n, gap=.17, f=1100, k=.4):
         for q in range(n):
             m.fx(m.tick(f), t + q * gap, k)
 
     def burn(t, d, k=.8):
-        m.fx(m.rumble(d, 110), t, 1.3 * k)
+        m.fx(m.rumble(d, 110), t, .45 * k)
         m.fx(m.rush(d, 120, 900), t, .5 * k)
 
     blast(0, .9)
@@ -2794,7 +2794,7 @@ def sound(m):
     m.fx(m.whoosh(1.3, 250, 6000), at('ship2', 2.0), .45)
     for n in range(3):
         m.fx(m.ping(72 + 3 * n), at('ship3', 1.7 + .3 * n), .26)
-    m.fx(m.flames(at('ship5') - at('ship4')), at('ship4'), .8)
+    m.fx(m.flames(at('ship5') - at('ship4')), at('ship4'), .5)
     m.fx(m.whoosh(1.2, 250, 6000), at('ship5', .4), .4)
     m.fx(m.ping(76), at('ship5', 1.5), .22)
     m.fx(m.clank(120), at('ship5', 2.3), .5)
@@ -2803,7 +2803,7 @@ def sound(m):
     for n, x in enumerate((.9, 1.6, 2.6)):
         m.fx(m.ping(67 + 5 * n, 1.5), at('ship7', x), .38)
     m.fx(m.whoosh(1.2, 250, 6000), at('ship8', 2.5), .45)
-    m.fx(m.flames(at('ship10') - at('ship9')), at('ship9'), .8)
+    m.fx(m.flames(at('ship10') - at('ship9')), at('ship9'), .5)
     m.fx(m.boom(2, 40), at('ship9', 1.2), .9)
     m.fx(m.boom(2, 46), at('ship10', .4), .7)
     # the bang
@@ -2828,7 +2828,7 @@ def sound(m):
         m.fx(m.crack(), at('bang8', 1.6) + n * .13, .10 + .03 * n)
     blast(at('bang9', .10), 1.1)
     for n in range(3):
-        m.fx(m.ping(90, .35), at('bang10', -.25 + 0 * n), .3)
+        m.fx(m.ping(90, .35), at('bang10', -.45 + .12 * n), .2)
     m.fx(m.rush(at('bang11') - at('bang10'), 900, 3600), at('bang10'), .07)
     for n in range(7):
         m.fx(m.alarm(.3, 440 if n % 2 else 560), at('bang11', .15 + .42 * n), .55)
@@ -2900,7 +2900,8 @@ def sound(m):
     m.fx(m.ping(79, 1.6), at('air1', 1.9), .4)
     m.fx(m.whoosh(1.7, 250, 1400, False), at('air2', .2), .6)
     m.fx(m.rush(at('air4') - at('air3'), 700, 2600), at('air3'), .16)
-    m.fx(m.whoosh(1.9, 200, 2400), at('air4', 1.4), .4)
+    m.fx(m.whoosh(1.7, 200, 2400), mid('air4', .40), .4)
+    m.fx(m.boom(2, 40), mid('air4', .84), .8)
     for n in range(4):
         m.fx(m.heart(), at('air4', .2 + .95 * n), .5)
     for n in range(6):
@@ -2914,7 +2915,7 @@ def sound(m):
     m.fx(m.rush(at('air10') - at('air9'), 1000, 3600), at('air9'), .06)
     for n in range(4):
         m.fx(m.crack(), at('air9', .4 + .7 * n), .10)
-    m.fx(m.whoosh(1.4, 200, 1800, False), at('air10', 1.9), .4)
+    m.fx(m.whoosh(1.2, 200, 1800, False), mid('air10', .48), .4)
     m.fx(m.bell(2.2, 784), at('air10', 1.0), .5)
     # fourteen seconds
     m.fx(m.groan(3, 58, 74), at('aim1', .6), .8)
@@ -2927,11 +2928,11 @@ def sound(m):
     m.fx(m.ping(67, 2.6), at('aim5', 1.2), .45)
     beeps(at('aim6', 1.2), 9, .2, 1300, .28)
     m.fx(m.ping(81, 1.6), at('aim6', 3.0), .4)
-    d = at('aim8', 1.6) - at('aim7', 1.6)
+    d = mid('aim8', .66) - at('aim7', 1.6)
     for n in range(int(d / .2)):
         m.fx(m.tick(2100 if n % 2 else 2500), at('aim7', 1.6) + n * .2, .4)
-    burn(at('aim8'), 1.7, 1.1)
-    m.fx(m.boom(1.4, 60), at('aim8', 1.6), .6)
+    burn(at('aim8'), mid('aim8', .72) - at('aim8'), 1.1)
+    m.fx(m.boom(1.4, 60), mid('aim8', .66), .6)
     m.fx(m.bell(2.2, 784), at('aim9', .6), .5)
     m.fx(m.rush(at('loose1') - at('aim10') - .8, 900, 6500), at('aim10', .8), .3)
     # what was missing
@@ -2960,12 +2961,12 @@ def sound(m):
     m.fx(m.tick(700), mid('why7', .72), 1.2)
     m.fx(m.knock(260), mid('why7', .72), .9)
     m.fx(m.ping(79), mid('why7', .74), .3)
-    m.fx(m.ping(67, 1.4), mid('why8', .28), .4)
-    m.fx(m.boom(2, 46), mid('why8', .74), .9)
+    m.fx(m.ping(67, 1.4), mid('why8', .06), .4)
+    m.fx(m.boom(2, 46), mid('why8', .68), .9)
     for n in range(4):
         m.fx(m.crack(), at('why9', .42 + .10 * n), .9 - .18 * n)
     m.fx(m.boom(2.2, 38), at('why9', .75), .9)
-    m.fx(m.flames(at('why11') - at('why10')), at('why10'), .8)
+    m.fx(m.flames(at('why11') - at('why10')), at('why10'), .5)
     m.fx(m.whoosh(3, 120, 1800), at('why10', .4), .4)
     m.fx(m.boom(1.8, 40), at('why11', 1.0), .7)
     m.fx(m.crack(), at('why12', .3), .3)
@@ -2989,8 +2990,8 @@ def sound(m):
     m.fx(m.whoosh(1.4, 250, 3000), mid('fall7', .62), .5)
     m.fx(m.ping(62, 3), at('fall8', .3), .4)
     m.fx(m.whoosh(3.2, 150, 4200), at('fall9', .3), .6)
-    m.fx(m.rumble(at('fall11', .8) - at('fall9'), 100), at('fall9'), 1.4)
-    m.fx(m.flames(at('fall11', .7) - at('fall10')), at('fall10'), 1.4)
+    m.fx(m.rumble(at('fall11', .8) - at('fall9'), 100), at('fall9'), .40)
+    m.fx(m.flames(at('fall11', .7) - at('fall10')), at('fall10'), .45)
     m.fx(m.rush(.9, 900, 5000), at('fall11', .1), .5)
     d = at('fall13') - at('fall12')
     for n in range(int(d / .5)):
