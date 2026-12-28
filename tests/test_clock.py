@@ -12,35 +12,53 @@ import release_clock as c
 class ReleaseClock(TestCase):
     def test_all_probes_and_seasons(self):
         source = (Path(__file__).resolve().parents[1] / '.github/workflows/full-auto.yml').read_text()
-        self.assertEqual(set(re.findall("cron: '([^']+)'", source)), set(c.PROBES))
+        self.assertEqual(re.findall("cron: '([^']+)'", source), list(c.PROBES))
         self.assertIn('PLANNED_RELEASE: ${{ needs.window.outputs.slot }}', source)
         for date in ('2026-07-04', '2026-12-24', '2027-03-14', '2027-11-07'):
-            for cron,(hour,lead) in c.PROBES.items():
-                minute,probe = map(int,cron.split()[:2])
-                start = datetime.fromisoformat(date).replace(tzinfo=c.TZ,hour=probe,minute=minute).astimezone(c.UTC)
-                due = start.astimezone(c.TZ).replace(hour=hour,minute=0)
-                if probe > hour:
-                    due += timedelta(days=1)
-                key = due.strftime('%Y-%m-%d-%H')
-                for lag in (0, 45, 180, 330, 360):
-                    t = start + timedelta(minutes=lag)
-                    got = c.choose(cron, t, t)
-                    self.assertEqual(got,key,(t,cron))
+            for hour in range(24):
+                t = datetime.fromisoformat(date).replace(tzinfo=c.TZ, hour=hour, minute=20).astimezone(c.UTC)
+                keys = c.upcoming(t)
+                self.assertEqual(keys, sorted(set(keys)))
+                self.assertEqual(keys[0], c.current(t))
+                self.assertIn(len(keys), (3, 4))          # the open release and at least a full day after it
+                self.assertTrue(all(t < c.target(k) <= t + c.LEAD for k in keys[1:]))
+                for done, key in enumerate(keys):
+                    for cron in c.PROBES:
+                        self.assertEqual(c.choose(cron, t, t, keys[:done].__contains__), key)
                     with patch.dict(os.environ, PLANNED_RELEASE=key, GITHUB_EVENT_NAME='schedule'):
                         plan = c.delivery('public', t)
-                        if c.target(key) > t:
-                            self.assertTrue(lead)
-                            self.assertEqual(plan['privacyStatus'],'private')
+                        if done:
+                            self.assertEqual(plan['privacyStatus'], 'private')
                             self.assertEqual(c.parse(plan['publishAt']), c.target(key))
-                            self.assertFalse(c.verified(plan, {'privacyStatus':'private'},t))
-                            self.assertFalse(c.verified(plan, {'privacyStatus':'public'},t))
-                            self.assertFalse(c.verified(plan, dict(plan,publishAt='2026-01-01T00:00:00Z'),t))
+                            self.assertFalse(c.verified(plan, {'privacyStatus': 'private'}, t))
+                            self.assertFalse(c.verified(plan, {'privacyStatus': 'public'}, t))
+                            self.assertFalse(c.verified(plan, dict(plan, publishAt='2026-01-01T00:00:00Z'), t))
                         else:
-                            self.assertEqual(plan,{'privacyStatus':'public'})
-                        self.assertTrue(c.verified(plan,plan,t))
-                        self.assertFalse(c.verified(plan,dict(plan,uploadStatus='rejected'),t))
-                        self.assertEqual(c.delivery('private',t),{'privacyStatus':'private'})
-                self.assertIsNone(c.choose(cron,start,start+timedelta(days=1)))
+                            self.assertEqual(plan, {'privacyStatus': 'public'})
+                        self.assertTrue(c.verified(plan, plan, t))
+                        self.assertFalse(c.verified(plan, dict(plan, uploadStatus='rejected'), t))
+                        self.assertEqual(c.delivery('private', t), {'privacyStatus': 'private'})
+                self.assertIsNone(c.choose(c.PROBES[0], t, t, keys.__contains__))
+                self.assertIsNone(c.choose(c.PROBES[0], t, t + timedelta(days=1)))
+
+    def test_github_sleeps(self):
+        """The real start times of 22 to 28 December 2026. Every release must be on the channel before its hour."""
+        starts = ['2026-12-22T02:25', '2026-12-22T06:47', '2026-12-22T10:47', '2026-12-22T21:53', '2026-12-22T22:11',
+                  '2026-12-22T22:31', '2026-12-23T06:06', '2026-12-23T10:54', '2026-12-23T21:54', '2026-12-24T01:16',
+                  '2026-12-24T06:13', '2026-12-24T17:38', '2026-12-24T20:02', '2026-12-24T21:57', '2026-12-24T23:15',
+                  '2026-12-25T01:11', '2026-12-25T06:10', '2026-12-25T17:37', '2026-12-25T19:56', '2026-12-25T21:55',
+                  '2026-12-25T23:12', '2026-12-26T00:59', '2026-12-26T05:59', '2026-12-26T16:49', '2026-12-26T18:56',
+                  '2026-12-26T20:48', '2026-12-26T22:26', '2026-12-27T00:29', '2026-12-27T05:51', '2026-12-27T17:20',
+                  '2026-12-27T18:57', '2026-12-27T21:24', '2026-12-27T22:39', '2026-12-28T00:50', '2026-12-28T06:45']
+        sent = {}
+        for start in starts:
+            t = datetime.fromisoformat(start).replace(tzinfo=c.UTC)
+            key = c.choose(c.PROBES[0], t, t, sent.__contains__)
+            if key:
+                sent[key] = t
+        due = [k for k in sent if '2026-12-23-00' <= k <= '2026-12-29-00']
+        self.assertEqual(len(due), 13)                    # two a day, none missing
+        self.assertTrue(all(sent[k] < c.target(k) for k in due), sent)
 
     def test_manual_and_expired(self):
         key='2026-12-24-%02d' % c.HOURS[0]

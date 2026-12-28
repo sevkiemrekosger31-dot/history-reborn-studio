@@ -23,7 +23,7 @@ class ReleaseTests(unittest.TestCase):
         run = dict(id=42, workflow_id=1, created_at=now.isoformat(),
                    head_branch='main', event=event)
         records = [] if prior is None else [dict(run, id=41)]
-        slot = clock.current(now) if manual else clock.choose(cron, now, now)
+        slot = clock.current(now)
         name = 'publish' if legacy else f'publish / {slot}'
 
         def api(endpoint):
@@ -42,23 +42,22 @@ class ReleaseTests(unittest.TestCase):
     def test_delayed_probes(self):
         self.assertEqual(CRONS, ['7 11 * * *', '22 14 * * *', '7 17 * * *',
                                  '47 18 * * *', '3 21 * * *', '19 0 * * *'])
-        for delay in (0, 180, 330):
+        for delay in (0, 180, 330, 600):
             self.assertTrue(all(self.allowed(c, delay)[0] for c in CRONS))
-        self.assertEqual(self.allowed(CRONS[3])[1], '2026-12-22-00')
+        self.assertEqual(self.allowed(CRONS[3])[1], '2026-12-21-17')
+        self.assertEqual(self.allowed(CRONS[3], prior='success')[1], '2026-12-22-00')
         self.assertEqual(self.allowed(CRONS[3],manual=True)[1], '2026-12-21-17')
-        self.assertTrue(self.allowed(CRONS[2], 412)[0])
-        self.assertFalse(self.allowed(CRONS[2], 413)[0])
-        for manual in (True,False):
-            self.assertFalse(self.allowed(CRONS[2], manual=manual, wait=413)[0])
+        self.assertTrue(self.allowed(CRONS[2], wait=412)[0])
+        self.assertFalse(self.allowed(CRONS[2], wait=421)[0])
+        self.assertFalse(self.allowed(CRONS[2], manual=True, wait=413)[0])
 
     def test_one_production_per_window(self):
         for manual in (False, True):
             for legacy in (False,True):
                 self.assertTrue(self.allowed(CRONS[2], prior='skipped', manual=manual, legacy=legacy)[0])
                 for conclusion in ('success', 'failure', 'cancelled', 'in_progress'):
-                    self.assertFalse(self.allowed(CRONS[2], prior=conclusion, manual=manual, legacy=legacy)[0])
-        self.assertFalse(self.allowed(CRONS[0], prior='success')[0])
-        self.assertTrue(self.allowed(CRONS[0], prior='success',legacy=True)[0])
+                    ok, key, _ = self.allowed(CRONS[2], prior=conclusion, manual=manual, legacy=legacy)
+                    self.assertEqual((ok, key), (False, '2026-12-21-17') if manual else (True, '2026-12-22-00'))
         self.assertIn('Refuse retries after any upload attempt', FLOW)
         self.assertIn('attempts/$i/jobs', FLOW)
         self.assertIn('python3 release_clock.py', FLOW)

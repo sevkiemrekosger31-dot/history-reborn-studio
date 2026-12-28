@@ -1,5 +1,6 @@
 """One release key per target hour. UTC instants are compared across DST boundaries."""
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -8,15 +9,12 @@ from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
 TZ = ZoneInfo('UTC')
-# Each independent check is bound to exactly one release. A delayed check cannot
-# migrate into the next slot. Only the lead checks may stage a private video.
-PROBES = {'7 11 * * *': (17, True),
- '22 14 * * *': (17, True),
- '7 17 * * *': (17, False),
- '47 18 * * *': (0, True),
- '3 21 * * *': (0, True),
- '19 0 * * *': (0, False)}
-HOURS = sorted({hour for hour, lead in PROBES.values()})
+# GitHub starts these checks hours late or drops them (28 Dec 2026: none came between 07:00 and 20:00 UTC).
+# So no check belongs to a release any more: each one fills the first empty release from now up to LEAD ahead,
+# uploaded as private with a publish time. YouTube opens it on time even when GitHub sleeps for a day.
+PROBES = ('7 11 * * *', '22 14 * * *', '7 17 * * *', '47 18 * * *', '3 21 * * *', '19 0 * * *')
+HOURS = [0, 17]
+LEAD = timedelta(hours=31)
 JOB = 'publish'
 
 
@@ -43,26 +41,23 @@ def current(instant):
     return f'{day}-{hour:02d}'
 
 
-def choose(cron, created, now):
-    if cron not in PROBES or created > now + timedelta(minutes=1):
+def upcoming(now):
+    """The release that is open now, then the ones that may already be staged, oldest first."""
+    keys = [current(now)]
+    day = now.astimezone(TZ).date()
+    for add in range(LEAD.days + 2):
+        for hour in HOURS:
+            key = f'{day + timedelta(days=add)}-{hour:02d}'
+            if now < target(key) <= now + LEAD:
+                keys.append(key)
+    return keys
+
+
+def choose(cron, created, now, taken=lambda key: None):
+    """First release without an attempt, or None."""
+    if cron not in PROBES or created > now + timedelta(minutes=1) or now - created > timedelta(hours=7):
         return None
-    hour, lead = PROBES[cron]
-    key = current(created)
-    if int(key[-2:]) != hour:
-        if not lead:
-            return None
-        day = created.astimezone(TZ).date()
-        key = f'{day}-{hour:02d}'
-        if target(key) <= created:
-            key = f'{day + timedelta(days=1)}-{hour:02d}'
-        if target(key) - created > timedelta(hours=7):
-            return None
-    due = target(key)
-    if now >= due and current(now) != key:
-        return None
-    if now < due and not lead:
-        return None
-    return key
+    return next((key for key in upcoming(now) if not taken(key)), None)
 
 
 def delivery(privacy, now=None):
@@ -76,7 +71,7 @@ def delivery(privacy, now=None):
         if current(now) != key:
             raise RuntimeError('Expired release. No YouTube request sent.')
         return {'privacyStatus': 'public'}
-    if os.getenv('GITHUB_EVENT_NAME') != 'schedule' or due - now > timedelta(hours=7):
+    if os.getenv('GITHUB_EVENT_NAME') != 'schedule' or due - now > LEAD:
         raise RuntimeError('Early upload requires an authorized schedule')
     return {'privacyStatus': 'private', 'publishAt': due.strftime('%Y-%m-%dT%H:%M:%SZ')}
 
@@ -96,6 +91,7 @@ def verified(plan, actual, now=None):
         return False
 
 
+@lru_cache(maxsize=None)                 # one check asks about several releases
 def api(path):
     base = 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/'
     return json.loads(subprocess.check_output(['gh', 'api', base + path]))
@@ -105,7 +101,7 @@ def previous(run, key):
     # Job names carry the intended release, even if the runner started a day
     # earlier. Also recognize pre-migration jobs by their original window.
     page = api(f"workflows/{run['workflow_id']}/runs?branch=main&per_page=100")['workflow_runs']
-    earliest = target(key) - timedelta(hours=7)
+    earliest = target(key) - LEAD - timedelta(hours=7)
     for other in page:
         if (other['id'] == run['id'] or other['workflow_id'] != run['workflow_id']
                 or other['head_branch'] != 'main' or other['event'] not in ('schedule','workflow_dispatch')
@@ -127,7 +123,9 @@ def decide(env, now):
     run = api('runs/' + env['GITHUB_RUN_ID'])
     created = parse(run['created_at'])
     if event == 'schedule':
-        key = choose(env['SCHEDULE'], created, now)
+        key = choose(env['SCHEDULE'], created, now, lambda k: previous(run, k))
+        if not key:
+            return False, '', 'Every release up to ' + str(LEAD) + ' ahead is already attempted, or this check expired'
     elif event == 'workflow_dispatch' and current(created) == current(now):
         key = current(now)
     else:
