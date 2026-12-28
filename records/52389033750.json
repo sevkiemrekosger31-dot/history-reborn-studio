@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "alcatraz-escape",
+  "title": "They Escaped Alcatraz on a Raft Made of Raincoats",
+  "run_id": "52389033750",
+  "attempt": "1",
+  "code": "21bf8d175088fa2423f66f017d39f204c932f0df",
+  "duration_s": 31.17,
+  "quality": {
+    "id": "alcatraz-escape",
+    "duration": 31.17,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1870,
+    "loudness": -14.2,
+    "peak": -1.1,
+    "moving": 0.931,
+    "darkest_contrast": 22.5,
+    "cover_bytes": 169519,
+    "voice_db": -19.2,
+    "bed_db": -28.7,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "weaXALWe4Ew",
+    "privacy": "private",
+    "uploaded_at": "2026-12-28T21:30:26.737364+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-29-00",
+    "publish_at": "2026-12-29T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
