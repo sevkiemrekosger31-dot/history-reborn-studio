@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "great-pyramid",
+  "title": "The Great Pyramid Is Not Solid",
+  "run_id": "52411925792",
+  "attempt": "1",
+  "code": "5bfac923ac419374d59381f855e5ebc0fce7bdb9",
+  "duration_s": 29.0,
+  "quality": {
+    "id": "great-pyramid",
+    "duration": 29.0,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1740,
+    "loudness": -14.2,
+    "peak": -1.4,
+    "moving": 0.907,
+    "darkest_contrast": 17.9,
+    "cover_bytes": 243585,
+    "voice_db": -19.2,
+    "bed_db": -28.1,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "dYINcPrWB4E",
+    "privacy": "private",
+    "uploaded_at": "2026-12-28T23:56:19.327137+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-29-17",
+    "publish_at": "2026-12-29T17:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
