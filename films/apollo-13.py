@@ -1263,6 +1263,8 @@ def vacuum(p, x, y, s, t):
 
 
 def cup(p, x, y, s, fill=1., a=1.):
+    if s < .01:
+        return
     with p.at(x, y, 0, s):
         p.poly([(-60, 90), (60, 90), (44, -90), (-44, -90)], '#dfe9f5', .16 * a, edge='#dfe9f5', ew=6)
         if fill > 0:
