@@ -26,6 +26,16 @@
   },
   "estimated_usd": 0,
   "day": "2026-12-28",
-  "status": "reserved",
-  "publication": null
+  "status": "uploaded",
+  "publication": {
+    "id": "TfPa7GD1-Ts",
+    "privacy": "private",
+    "uploaded_at": "2026-12-28T17:33:04.082408+00:00",
+    "description_confirmed": true,
+    "slot": "",
+    "publish_at": "2026-12-28T20:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
 }
