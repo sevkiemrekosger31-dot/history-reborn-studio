@@ -2144,7 +2144,7 @@ def s_why(f, i0):
         if u < .4 * (f.q[i][1] - f.q[i][0]):
             f.big(i, 'BURNED WIRES', 190, 140, RED, None, .3)
         else:
-            f.label('PURE OXYGEN', -1.72, .50, 92, SKY, k)
+            f.label('PURE OXYGEN', -1.68, .50, 88, SKY, part(f, i, .80, .25))
     else:
         f.view(0, 0, 1 + .03 * u)
         room_light(f, '#0c0a10', '#1c1420')
@@ -2478,11 +2478,11 @@ def s_luck(f, i0):
     i = f.i
     u = f.since(i)
     if i == i0:
-        hours(f, 0, 0, (HX(55.9), -45, eo((u - .5) / .3)), view=(mix(0, HX(55.9), ss(u / 2)), mix(20, 60, ss(u / 2)), mix(1, 1.2, ss(u / 2))))
+        hours(f, 0, 0, (HX(55.9), -45, eo((u - .15) / .3)), view=(mix(0, HX(55.9), ss(u / 2)), mix(20, 60, ss(u / 2)), mix(1, 1.2, ss(u / 2))))
         A.stack(f, HX(55.9) - 30, 330, -90 + 3 * math.sin(f.t), 'sm_hole', 'cm', 'lm', 7.0)
         gas(f, HX(55.9) - 86, 300, 1, 30, 8, 80, '#c4e8ff', .30, drift=10)
         f.bloom(.35, 185)
-        f.label('HOUR 56', HX(55.9), 118, 110, GOLD, f.k(i, .6, .3))
+        f.label('HOUR 56', HX(55.9), 118, 110, GOLD, f.k(i, .25, .3))
     elif i == c('luck2'):
         hours(f, 5 * cl((u - .3) / 1.7) + .001, 0)
         f.bloom(.3, 190)
@@ -3011,7 +3011,7 @@ def sound(m):
     m.fx(m.horn(2.8, 110), at('fall19', 1.2), .5)
     m.fx(m.crowd(3), at('fall19', 2.2), .8)
     # the gauge
-    m.fx(m.boom(2, 40), at('luck1', .55), .9)
+    m.fx(m.boom(2, 40), at('luck1', .2), .9)
     for n in range(5):
         m.fx(m.ping(70 + 2 * n, .8), at('luck2', .4 + .34 * n), .3)
         m.fx(m.ping(70 + 2 * n, .6), mid('luck3', .30 + .08 * n), .22)
