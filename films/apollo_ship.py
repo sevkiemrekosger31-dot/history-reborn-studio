@@ -364,7 +364,7 @@ PAINT = {
 
 
 @functools.lru_cache(None)
-def art(name, ppf=60):
+def art(name, ppf=90):
     paint, box = PAINT[name]
     return Art(*box, ppf, paint)
 
