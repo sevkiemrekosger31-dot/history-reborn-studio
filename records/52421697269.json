@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "chernobyl",
+  "title": "They Pressed STOP at Chernobyl. Then It Exploded.",
+  "run_id": "52421697269",
+  "attempt": "1",
+  "code": "36bd80c897b8b418452f0d4cd837bcf4e85e01a4",
+  "duration_s": 34.2,
+  "quality": {
+    "id": "chernobyl",
+    "duration": 34.2,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2052,
+    "loudness": -14.2,
+    "peak": -1.1,
+    "moving": 0.938,
+    "darkest_contrast": 25.1,
+    "cover_bytes": 234164,
+    "voice_db": -19.0,
+    "bed_db": -27.0,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "qx0K-L4vtfs",
+    "privacy": "private",
+    "uploaded_at": "2026-12-29T01:06:34.954761+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-30-00",
+    "publish_at": "2026-12-30T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "processing_timeout"
+  }
+}
