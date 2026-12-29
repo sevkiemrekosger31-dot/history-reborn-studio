@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "tutankhamun",
+  "title": "King Tut Was Buried Inside 8 Boxes",
+  "run_id": "52588456508",
+  "attempt": "1",
+  "code": "fa8da6e32b90c02771ca4eb9bb29521a5d56f77b",
+  "duration_s": 26.85,
+  "quality": {
+    "id": "tutankhamun",
+    "duration": 26.85,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1611,
+    "loudness": -14.3,
+    "peak": -1.3,
+    "moving": 1.0,
+    "darkest_contrast": 35.2,
+    "cover_bytes": 237756,
+    "voice_db": -19.0,
+    "bed_db": -27.3,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "kzyVg2y-9ls",
+    "privacy": "private",
+    "uploaded_at": "2026-12-29T18:45:49.915001+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-30-17",
+    "publish_at": "2026-12-30T17:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
