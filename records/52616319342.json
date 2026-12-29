@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "colosseum",
+  "title": "The Colosseum's Hidden Lion Elevator",
+  "run_id": "52616319342",
+  "attempt": "1",
+  "code": "78d2e9e1cba6473ae6496cae80e64b0dbb7e49ac",
+  "duration_s": 26.9,
+  "quality": {
+    "id": "colosseum",
+    "duration": 26.9,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1614,
+    "loudness": -14.2,
+    "peak": -1.2,
+    "moving": 0.96,
+    "darkest_contrast": 22.3,
+    "cover_bytes": 285588,
+    "voice_db": -19.2,
+    "bed_db": -27.9,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "H16J0F5X2uQ",
+    "privacy": "private",
+    "uploaded_at": "2026-12-29T21:23:24.565987+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-31-00",
+    "publish_at": "2026-12-31T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
