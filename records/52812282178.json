@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "molasses-flood",
+  "title": "A 35 MPH Wave of Molasses Once Hit Boston",
+  "run_id": "52812282178",
+  "attempt": "1",
+  "code": "770bf5622f1495fab8743b9f261f073d9362ed5f",
+  "duration_s": 38.6,
+  "quality": {
+    "id": "molasses-flood",
+    "duration": 38.6,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2316,
+    "loudness": -14.2,
+    "peak": -1.2,
+    "moving": 0.945,
+    "darkest_contrast": 23.2,
+    "cover_bytes": 255653,
+    "voice_db": -19.1,
+    "bed_db": -27.1,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "TyeICABtjW4",
+    "privacy": "private",
+    "uploaded_at": "2026-12-30T18:30:29.169350+00:00",
+    "description_confirmed": true,
+    "slot": "2026-12-31-17",
+    "publish_at": "2026-12-31T17:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
