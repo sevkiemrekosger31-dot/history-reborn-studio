@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "berlin-wall",
+  "title": "The Berlin Wall Was Actually Two Walls",
+  "run_id": "52837167517",
+  "attempt": "1",
+  "code": "716235bff12c1f302ff435b3b81dd6c36012232e",
+  "duration_s": 39.5,
+  "quality": {
+    "id": "berlin-wall",
+    "duration": 39.5,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2370,
+    "loudness": -14.3,
+    "peak": -1.1,
+    "moving": 0.987,
+    "darkest_contrast": 19.6,
+    "cover_bytes": 244473,
+    "voice_db": -19.1,
+    "bed_db": -30.5,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "CsiPvdY68Qg",
+    "privacy": "private",
+    "uploaded_at": "2026-12-30T20:53:28.374919+00:00",
+    "description_confirmed": true,
+    "slot": "2027-01-01-00",
+    "publish_at": "2027-01-01T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
