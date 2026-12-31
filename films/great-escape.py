@@ -17,7 +17,7 @@ ABOUT = ('In March 1944, seventy-six Allied airmen crawled out of a German priso
 TAGS = ['The Great Escape', 'Stalag Luft III', 'World War II', 'Tunnel Harry', 'How It Happened', 'Cutaway', 'Prison Escape', '1944', 'Documentary']
 SOURCES = [
     ('Trapdoor closed in 20 seconds, 30-foot shaft, change stations, wire tapped into the camp power, tower 45 ft from the exit, 30 ft short of the trees, the cooler', 'https://www.pbs.org/wgbh/nova/greatescape/harr-nf.html'),
-    ('Bed boards set the size of the tunnel, drain entrance, hockey sticks and ping-pong bats, 38 men out by 2 a.m., rope signals, photographs of Tom, milk cans still in place', 'https://dipsy.pbs.org/wgbh/nova/transcripts/3117_greatesc.html'),
+    ('Bed boards set the size of the tunnel, drain entrance, hockey sticks and ping-pong bats, 38 men out by 2 a.m., rope signals, photographs of Tom, generals and the number 50, the memorial, milk cans still in place', 'https://dipsy.pbs.org/wgbh/nova/transcripts/3117_greatesc.html'),
     ('Microphones nine feet down, about 100 miles from Berlin, stove always lit, over 300 feet to the forest, digging in long johns, guard nearly fell in, 73 caught within two weeks', 'https://history.com/articles/great-escape-wwii-nazi-stalag-luft-iii'),
     ('Huts raised 24 inches, yellow sand, 98th tunnel, 200 men and 25,000 trips, frozen trapdoor, ten men an hour, roof fall around 1 a.m., 4:55 a.m., coldest March in thirty years, station entrance', 'https://en.wikipedia.org/wiki/Stalag_Luft_III'),
     ('Concrete under stoves and washrooms, Tom 260 ft long, trouser bags with a string, guards logged in and out, 87 men, reports of "shot while escaping"', 'https://warfarehistorynetwork.com/article/the-real-great-escape/'),
@@ -34,10 +34,9 @@ SOURCES = [
     ('No Americans took part in the escape itself, many helped to plan and dig', 'https://www.army.mil/article/291351'),
     ('The motorcycle escape was made up for the film', 'https://slashfilm.com/stories/the-true-story-behind-the-great-escape'),
     ('The Statue of Liberty is 305 feet tall from the ground to the torch', 'https://home.nps.gov/stli/learn/historyculture/statue-statistics.htm'),
-    ('Up to eight feet a day', 'https://www.worldhistory.org/article/3044/the-great-escape-from-stalag-luft-iii/'),
+    ('Up to eight feet a day; fifty men shot in small groups', 'https://www.worldhistory.org/article/3044/the-great-escape-from-stalag-luft-iii/'),
     ('Tens of thousands of soldiers and police searched', 'https://www.gov.uk/government/news/raf-officers-make-a-great-escape'),
     ('How the three got away: a Swedish ship, trains, a bicycle, the Pyrenees', 'https://www.pbs.org/wgbh/nova/greatescape/three.html'),
-    ('Fifty murdered in small groups, memorial built by the prisoners', 'https://admin.cwgc.org:443/our-work/blog/legacy-of-liberation-the-true-story-of-the-great-escape/'),
     ('The original memorial still stands', 'https://www.atlasobscura.com/places/great-escape-prisoner-camp-museum-stalag-luft-3'),
 ]
 N = Script([
@@ -733,7 +732,7 @@ def s_door(f, i0):
             E.man(p, -3.6, 2.3, 5.9, 'blue', arm=(44 + 20 * abs(math.sin(t * 2.4)), 14), arm2=(36, 20), lean=26, nod=16, leg=(20, -40), leg2=(-8, -36))
             with p.at(-1.9 + .3 * math.sin(t * 2.4), 3.0 + .5 * abs(math.sin(t * 2.4)), -20):
                 p.poly([(-.35, 0), (.35, 0), (.45, .75), (-.45, .75)], '#8d97a3', edge=E.INK, ew=.05)
-        k = part(f, i, .42)
+        k = part(f, i, .42) * (1 - low)
         f.arrow((5.4, -.6), (1.5, -.3), SKY, 12, k)
         f.label('DIRTY WATER', 5.7, -.9, 74, SKY, k, 'l')
         title(f, i, 'DICK', 'UNDER A DRAIN', delay=.0)
@@ -1160,7 +1159,10 @@ def legs_front(p, fill=0., glow=0., string=0.):
             if fill > .02:
                 p.poly([(s * .25, top), (s * .42, top + .06), (s * .59, top), (s * .57, 1.0), (s * .47, .70), (s * .35, .70), (s * .26, 1.0)], '#f0c450', glow)
             p.line([(s * .42, .66), (s * .72, 1.4), (s * .78, 2.9)], '#ff5c47', .035 * glow)
-    p.poly([(-.82, 3.15), (.82, 3.15), (.80, 3.62), (-.80, 3.62)], '#4b5b78', edge=E.INK, ew=.04)
+    p.poly([(-.80, 3.12), (-.05, 2.70), (.05, 2.70), (.80, 3.12), (.80, 3.62), (-.80, 3.62)], '#4b5b78')
+    p.line([(0, 2.72), (0, 3.5)], '#3a475f', .03)
+    for s in (-1, 1):
+        p.line([(s * .82, 3.1), (s * .80, 3.6)], E.INK, .04)
     p.box(-.84, 3.55, .84, 3.76, '#2a1d14', edge=E.INK, ew=.03)
     p.box(-.13, 3.52, .13, 3.79, '#d9b45a', edge=E.INK, ew=.02)
     p.poly([(-.82, 3.76), (.82, 3.76), (.98, 5.6), (-.98, 5.6)], '#667c9e', edge=E.INK, ew=.04)
@@ -2051,11 +2053,14 @@ def s_night(f, i0):
             for n in range(9):
                 x = 334.75 + n * .31
                 p.poly([(x - .07, -.82), (x + .07, -.82), (x, -.82 - (.35 + .3 * ((n * 7) % 5) / 5) * (1 - .7 * u))], '#cfe6fb', .9, edge='#8fb8dc', ew=.012)
-            with p.at(336.3 + .4 * math.sin(t * 1.3), -1.75 + .55 * hit, 6):   # a hand with a chisel
-                p.box(-.07, 0, .07, .62, '#aab4c0', edge=E.INK, ew=.02)
-                p.box(-.12, -.55, .12, .06, '#a87a45', edge=E.INK, ew=.02)
-                p.box(-.22, -.62, .22, -.12, E.SKIN[0], edge=E.INK, ew=.025, r=.12)
-                p.poly([(-.25, -.6), (.25, -.6), (.36, -2.4), (-.30, -2.4)], '#454a5c', edge=E.INK, ew=.03)
+            with p.at(336.3 + .4 * math.sin(t * 1.3), -1.95 + .55 * hit, 10):  # a fist around an old kitchen knife
+                p.poly([(-.34, -.95), (.34, -.95), (.52, -2.6), (-.52, -2.6)], '#454a5c', edge=E.INK, ew=.03)
+                p.poly([(-.13, .10), (.13, .10), (.13, .70), (-.02, 1.02), (-.13, .84)], '#c9d0da', edge=E.INK, ew=.022)
+                p.line([(.07, .14), (.07, .68)], '#8d97a3', .03)
+                p.box(-.17, -.30, .17, .12, '#6d4524', edge=E.INK, ew=.022)
+                for q in range(4):                              # four fingers, one above the other
+                    p.box(-.36, -.92 + .17 * q, .33, -.76 + .17 * q, E.SKIN[0], edge=E.INK, ew=.022, r=.07)
+                p.box(-.40, -.84, -.24, -.30, E.SKIN[0], edge=E.INK, ew=.022, r=.07)
             for a, b, e, h in R[:40]:
                 v = (a + t * 1.3) % 1
                 p.disc(336.2 + 1.6 * (b - .5), -.9 - 2.4 * v * v, .02 + .035 * h, '#e8f5ff', .9 * (1 - v))
