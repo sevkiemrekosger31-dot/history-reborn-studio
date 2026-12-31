@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "enigma-machine",
+  "title": "The Tiny Flaw That Broke the Enigma Machine",
+  "run_id": "53037167420",
+  "attempt": "1",
+  "code": "c0ee52f1281b5f19b5b092c65998c5e24ba2f8dc",
+  "duration_s": 41.65,
+  "quality": {
+    "id": "enigma-machine",
+    "duration": 41.65,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2499,
+    "loudness": -14.2,
+    "peak": -1.3,
+    "moving": 0.924,
+    "darkest_contrast": 24.6,
+    "cover_bytes": 399733,
+    "voice_db": -18.9,
+    "bed_db": -29.3,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "mSqyOgGcgMs",
+    "privacy": "private",
+    "uploaded_at": "2026-12-31T21:02:27.549114+00:00",
+    "description_confirmed": true,
+    "slot": "2027-01-02-00",
+    "publish_at": "2027-01-02T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
