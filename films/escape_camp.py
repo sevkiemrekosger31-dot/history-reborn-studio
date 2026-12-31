@@ -77,6 +77,8 @@ def man(p, x, y, h=5.8, wear='blue', arm=(14, 16), arm2=(-10, 14), leg=(6, -2), 
                     p.line([(-.055, .365), (.058, .362)], scarf, .045)
             p.line([(0, .36), (.006, .42)], edge, .062 + line)
             p.line([(0, .36), (.006, .42)], SKIN[skin] if not flat else top, .062)
+            if coat:                                           # collar turned up
+                p.poly([(-.072, .335), (-.060, .408), (.052, .402), (.070, .335)], coat, edge=edge, ew=line * .5)
             with p.at(.008, .40, -nod):
                 p.disc(.004, .066, .078, SKIN[skin] if not flat else top, edge=edge, ew=line * .5)
                 if not flat:
@@ -116,7 +118,7 @@ SAND = [(-128, '#1c1108'), (-70, '#3c2510'), (-45, '#5f3d16'), (-30, '#8a5c1e'),
 
 @functools.lru_cache(2)
 def _soil(kind='far'):
-    """A tile of sand that repeats sideways: 160 ft wide and 128 ft deep, or a fine grain for close pictures."""
+    """A tile of sand that repeats sideways: 160 ft wide and 180 ft deep, or a fine grain for close pictures."""
     r = np.random.default_rng(31)
 
     def noise(w, h, size):
@@ -127,7 +129,7 @@ def _soil(kind='far'):
     if kind == 'fine':
         a = noise(1024, 1024, 1.2) * .30 + noise(1024, 1024, 5) * .14 + noise(1024, 1024, 60) * .09
         return np.repeat(np.clip(128 + 128 * a, 0, 255).astype(np.uint8)[..., None], 3, 2)
-    w, h = 1600, 1280
+    w, h = 1600, 1800
     y = -np.arange(h) / 10
     hs, cs = [s[0] for s in SAND], [col(s[1]) for s in SAND]
     warp = noise(w, h, 90) * 5 + noise(w, h, 24) * 1.6
@@ -419,14 +421,31 @@ def camp(season='summer', way='harry'):
         r = rnd(17, 400)
         for k in range(150):                                   # the woods behind the camp
             a, b, c, e = r[k]
-            pine(p, -160 + 670 * (k + a) / 150, 1.5, 36 + 16 * b, 100 + k, snow * .8, .60 - .22 * c)
+            x = -160 + 670 * (k + a) / 150
+            if way == 'harry' and FENCE2 + 8 < x < WOODS - 3:  # the open strip between the fence and the woods
+                pine(p, x, 2.6, 11 + 4 * b, 100 + k, snow * .8, .74)
+                pine(p, x + 2.2, 2.6, 10 + 4 * c, 400 + k, snow * .8, .78)
+                continue
+            pine(p, x, 1.5, 36 + 16 * b, 100 + k, snow * .8, .60 - .22 * c)
         for k in range(230):                                   # bushes at the edge of the woods
             a, b, c, e = r[k % 150]
             x = -168 + 690 * (k + a) / 230
             tone = tuple(mix(u, v, .45 + .2 * c) for u, v in zip(col(('#4d6146', '#5b6d4a', '#43583f')[k % 3])[:3], (.50, .58, .58)))
+            if way == 'harry' and FENCE2 + 8 < x < WOODS - 3:
+                continue
             p.disc(x, .4, 2.0 + 1.8 * b, tone, squash=.8 + .4 * e)
             if snow:
                 p.disc(x - .3, 1.3 + 1.1 * b, 1.4 + 1.1 * b, '#dce6f1', .8, squash=.45)
+        if way == 'harry':                                     # a bare field behind the last fence
+            a, b = FENCE2 + 4, WOODS + 2
+            p.poly([(a, 0), (b, 0), (b, 3.0), ((a + b) / 2, 3.3), (a, 2.9)], '#cbd8e7' if snow else '#8f9a7c')
+            for k in range(26):
+                p.disc(a + 1 + (b - a - 2) * r[k][0], 3.0 + .3 * r[k][1], .5 + .7 * r[k][2], '#7b8a84' if not snow else '#9fb0c2', .8, squash=.7)
+        if way == 'wild':                                      # the same place today
+            for k in range(34):
+                a, b, c, e = r[200 + k]
+                pine(p, -150 + 660 * (k + a) / 34, -.2, 46 + 20 * b, 500 + k, snow, .10 + .2 * (c > .5))
+            return
         tower(p, 108, 2, .62, snow)
         if way == 'harry':
             hut(p, -160, -118, False, snow, 6)
@@ -502,6 +521,7 @@ def tunnel(f, x0, x1, lit=1., pipe=True, rails=True, wire=True, boards=1., lamp=
                     p.box(x + .015, top, x + .485, top + .13, tint('#dcb27a', v), edge='#2a1a0e', ew=.02)
                     p.box(x + .015, low - .13, x + .485, low, tint('#dcb27a', v), edge='#2a1a0e', ew=.02)
         else:
+            p.box(a, low, b, top, tuple(mix(u, v, g) for u, v in zip((.30, .20, .11), (.95, .70, .38))), .9)
             p.line([(a, top + .1), (b, top + .1)], tint('#dcb27a', .4 + .7 * g), .16)
             p.line([(a, low - .1), (b, low - .1)], tint('#dcb27a', .4 + .7 * g), .16)
         if head and abs(b - x1) < .01:
@@ -802,3 +822,171 @@ def camera(p, x, y, s=1., face=1, flash=0.):
             p.lamp(.2, 6.0, 9, (1, 1, .92), flash)
         p.line([(.1, 5.3), (.1, 5.7)], '#8d97a3', .10)
         p.disc(.1, 6.0, .40, '#dfe6ee' if flash <= 0 else '#ffffff', edge=INK, ew=.05)
+
+
+# --- the theater -----------------------------------------------------------------------------
+SEATS = [(-35.2 + k * 3.2, 7.4 - k * .29) for k in range(17)]    # back row first: the floor slopes down to the stage
+
+
+def sitter(p, x, y, wear='blue', face=1, t=0., laugh=0., nod=0., arm=None, h=5.8, **k):
+    """Somebody on a chair whose seat stands on the floor at (x, y)."""
+    b = .06 * abs(math.sin(t * 7)) * laugh
+    a = arm or ((34 + 20 * laugh * abs(math.sin(t * 7)), 70), (30, 60))
+    man(p, x, y + b, h, wear, arm=a[0], arm2=a[1], leg=(82, -82), leg2=(76, -80), face=face, lean=-4 + 10 * laugh * math.sin(t * 7), nod=nod, **k)
+
+
+def chair(p, x, y, face=1, tone='#8a5f36'):
+    p.box(x - .85, y + 1.35, x + .75, y + 1.6, tone, edge=INK, ew=.05)
+    for q in (-.7, .6):
+        p.line([(x + q, y), (x + q, y + 1.4)], INK, .17)
+        p.line([(x + q, y), (x + q, y + 1.4)], tone, .11)
+    p.line([(x - .8 * face, y + 1.5), (x - 1.05 * face, y + 3.1)], INK, .30)
+    p.line([(x - .8 * face, y + 1.5), (x - 1.05 * face, y + 3.1)], tone, .22)
+
+
+@functools.lru_cache(None)
+def theater():
+    """The camp theater cut open: a sloping floor with an empty space under it, and a stage on the right."""
+    def paint(p):
+        p.box(-41, 0, 47, 21, '#2a1f18')
+        planks(p, -40, 3, 46, 21, '#7d5f42', .9, 6)
+        p.box(-40, 3, 46, 21, p.shade(0, 21, 0, 3, [(0, '#1a0f08', .55), (.5, '#1a0f08', .15), (1, '#1a0f08', .40)]))
+        p.poly([(-41, -1), (-41, 7.6), (18.5, 2.3), (18.5, -1)], '#1b130d')                           # the space below the seats
+        for k in range(12):
+            x = -38.5 + k * 5
+            p.line([(x, 0), (x, 7.4 - (x + 38.5) * .091)], '#6d5034', .42)
+        p.poly([(-41, 7.9), (18.5, 2.6), (18.5, 2.1), (-41, 7.4)], '#a5784a', edge=INK, ew=.08)
+        p.box(18.5, -1, 47, 4.6, '#5a4028', edge=INK, ew=.10)                                         # the stage
+        planks(p, 18.6, .2, 46.9, 4.2, '#6d4e30', .5, 8, True)
+        p.box(18, 4.2, 47, 4.8, '#c79a62', edge=INK, ew=.08)
+        p.box(25, 4.8, 44, 16.5, '#c9b68a', edge=INK, ew=.12)                                         # painted scenery
+        p.box(28, 8, 32, 14, '#8fb6cf', edge='#f3ead2', ew=.5)
+        p.line([(30, 8), (30, 14)], '#f3ead2', .3)
+        p.box(37, 4.8, 41, 13.6, '#7a4a34', edge='#f3ead2', ew=.4)
+        p.disc(40.3, 9, .25, '#e9c65a')
+        for n in range(4):
+            p.poly([(20.4 + n * 1.0, 19.5), (21.4 + n * 1.0, 19.5), (21.6 + n * .9, 4.8), (20.4 + n * .9, 4.8)], ('#9c2a2a', '#7d1f22')[n % 2])
+            p.poly([(43.2 + n * .95, 19.5), (44.1 + n * .95, 19.5), (44.1 + n * .95, 4.8), (43.2 + n * .95, 4.8)], ('#9c2a2a', '#7d1f22')[n % 2])
+        p.box(19.6, 17.2, 47, 20.4, '#9c2a2a', edge=INK, ew=.10)
+        for n in range(9):
+            p.disc(21.2 + n * 3.1, 17.3, 1.5, '#8a2426', edge=INK, ew=.08, squash=.7)
+        for n in range(8):
+            p.disc(20 + n * 3.1, 4.75, .32, '#ffe39a')
+        p.lamp(33, 11, 17, (1, .86, .55), .55)
+        for k in range(18):
+            x = -40 + k * 5
+            p.line([(x, 21), (x + 2.5, 21 + min(7, 3 + .5 * (k if k < 9 else 17 - k)))], '#5a4028', .3)
+        p.poly([(-43.5, 20.6), (3, 29.5), (49.5, 20.6), (49.5, 21.4), (3, 31), (-43.5, 21.4)], '#e9f0f8', edge='#9fb1c8', ew=.12)
+        p.poly([(-42, 20.8), (3, 29.2), (48, 20.8)], '#2f2620', edge=INK, ew=.12)
+        for x in (-41, 46.4):
+            p.box(x - .1, -1, x + .7, 21, '#5a4028', edge=INK, ew=.08)
+    return Art(-46, -2, 52, 32, 40, paint)
+
+
+def under_seats(f, k):
+    """Yellow sand in the space under the audience, k from 0 (empty) to 1 (full)."""
+    if k <= 0:
+        return
+    slope = lambda x: 7.35 - (x + 40.8) * .089
+    xs = np.linspace(-40.8, 18.4, 60)
+    with f.world() as p:
+        top = [(x, min(slope(x) - .1, 6.9 * k * (1.15 - .012 * (x + 40)) + .45 * math.sin(x * .9) * k)) for x in xs]
+        p.poly([(-40.8, 0)] + top + [(18.4, 0)], p.shade(0, 7, 0, 0, [(0, '#f7d263'), (1, '#b9842a')]), edge='#8a5a1c', ew=.10)
+        for a, b, c, e in rnd(71, 160):
+            x = -40 + 57 * a
+            p.disc(x, .3 + (max(.2, 6.0 * k * (1.1 - .012 * (x + 40)))) * b * .85, .06 + .10 * c, '#fff0b0' if e > .5 else '#a8721f')
+
+
+def liberty(p, tone='#7fc4a8', a=1.):
+    """The Statue of Liberty standing on y = 0, 305 feet to the torch. A simple outline for comparing sizes."""
+    dark = tint(tone, .55)
+    p.poly([(-46, 0), (46, 0), (46, 12), (-46, 12)], '#b9a98c', a, edge=INK, ew=1.2)
+    p.poly([(-33, 12), (33, 12), (30, 60), (24, 66), (22, 128), (27, 134), (27, 154), (-27, 154), (-27, 134), (-22, 128), (-24, 66), (-30, 60)], '#cdbd9e', a, edge=INK, ew=1.2)
+    for x in (-12, 0, 12):
+        p.box(x - 3.5, 78, x + 3.5, 118, '#93856a', a)
+    p.poly([(-19, 154), (19, 154), (17, 190), (15, 222), (18, 238), (9, 246), (-9, 246), (-16, 236), (-13, 214), (-17, 186)], tone, a, edge=INK, ew=1.2)
+    for x0, x1 in ((-11, -8), (-4, -3), (4, 3), (11, 9)):
+        p.line([(x0, 156), (x1, 226)], dark, 1.6, a)
+    p.poly([(9, 212), (23, 208), (27, 226), (13, 231)], '#a9dcc6', a, edge=INK, ew=1.0)                # the tablet
+    p.line([(13, 238), (22, 224)], INK, 8.4, a)
+    p.line([(13, 238), (22, 224)], tone, 6.6, a)
+    p.line([(-11, 238), (-19, 262), (-17, 286)], INK, 9.0, a)
+    p.line([(-11, 238), (-19, 262), (-17, 286)], tone, 7.2, a)
+    p.box(-22, 286, -12, 291, tone, a, edge=INK, ew=1.0)
+    p.poly([(-21, 291), (-13, 291), (-12, 297), (-17, 305), (-22, 297)], '#ffd23f', a, edge=INK, ew=1.0)
+    p.disc(0, 254, 8.4, tone, a, edge=INK, ew=1.2, squash=1.15)
+    for k in range(7):
+        q = math.radians(30 + 20 * k)
+        p.line([(8 * math.cos(q), 258 + 7 * math.sin(q)), (18 * math.cos(q), 258 + 16 * math.sin(q))], INK, 2.6, a)
+        p.line([(8 * math.cos(q), 258 + 7 * math.sin(q)), (18 * math.cos(q), 258 + 16 * math.sin(q))], tone, 1.5, a)
+
+
+# --- the way home ---------------------------------------------------------------------------------
+LON, LAT, DEG = 5., 46.6, 40.                                   # middle of the map and pixels per degree of latitude
+
+
+def spot(lon, lat):
+    """A place on the map, in pixels from the middle of the picture, y up."""
+    return (lon - LON) * DEG * math.cos(math.radians(LAT)), (lat - LAT) * DEG
+
+
+@functools.lru_cache(None)
+def europe():
+    """Our own flat map, cut out of the shape of land and sea: 2600 x 1500 pixels around (LON, LAT)."""
+    from studio.draw import EARTH
+    a = EARTH[max(EARTH)]
+    h, w = a.shape[:2]
+    xs, ys = np.meshgrid(np.arange(1300, dtype=np.float32), np.arange(750, dtype=np.float32))
+    lon = LON + (xs * 2 - 1300) / (DEG * math.cos(math.radians(LAT)))
+    lat = LAT - (ys * 2 - 750) / DEG
+    q = cv2.remap(cv2.GaussianBlur(a, (0, 0), .8), ((lon + 180) / 360 * w).astype(np.float32), ((90 - lat) / 180 * h).astype(np.float32), cv2.INTER_CUBIC).astype(np.float32)
+    dry = cv2.resize(cv2.GaussianBlur(q[:, :, 2] + q[:, :, 1] * .6 - q[:, :, 0] * 1.05, (0, 0), 2.), (2600, 1500), interpolation=cv2.INTER_CUBIC)
+    k = np.clip((dry - 2) / 9 + .5, 0, 1)[..., None]
+    grain = 1 + (np.resize(_soil('fine')[:, :, :1], (1500, 2600, 1)).astype(np.float32) - 128) / 900
+    land, sea = np.float32([112, 156, 186]) * grain, np.float32([92, 64, 38]) * np.ones_like(grain)
+    shore = np.clip(1 - abs(dry - 2) / 11, 0, 1)[..., None]
+    glow = np.clip((cv2.GaussianBlur(k[..., 0], (0, 0), 16) - .05) * 1.2, 0, 1)[..., None] * (1 - k)
+    img = land * k + (sea + 34 * glow) * (1 - k)
+    img = img * (1 - .72 * shore) + np.float32([30, 34, 40]) * .72 * shore
+    x = object.__new__(Art)
+    x.box, x.ppf = (-1300, -750, 1300, 750), 1
+    x.levels = Art._pyramid(np.ascontiguousarray(np.dstack([np.clip(img, 0, 255), np.full((1500, 2600), 255, np.float32)]).astype(np.uint8)))
+    return x
+
+
+def dry(x, y):
+    """Is this place on the map land?"""
+    b, _, r, _ = europe().levels[0][int(np.clip(750 - y, 0, 1499)), int(np.clip(x + 1300, 0, 2599))]
+    return int(r) > int(b)
+
+
+def freighter(p, x, y, s=1., t=0.):
+    """A small cargo ship cut open amidships, about 230 feet long. y is the waterline."""
+    with p.at(x, y, .8 * math.sin(t * .9), s):
+        hull = [(-112, 22), (-104, -9), (98, -9), (118, 26), (80, 17), (-70, 17)]
+        p.poly(hull, '#20242e', edge=INK, ew=1.2)
+        p.poly([(-107.5, 4), (-104, -9), (98, -9), (105, 4)], '#8a2f26', edge=INK, ew=.8)
+        p.box(-14, -6, 62, 16.6, '#3a2a1c', edge='#c9ced6', ew=1.2)                                   # the hold
+        r = rnd(9, 40)
+        q = -11.
+        for k in range(12):
+            w = 5 + 4 * r[k][0]
+            if q + w > 60 or 18 < q < 30:
+                q += 7
+                continue
+            h = 5 + 7 * r[k][1]
+            p.box(q, -5.4, q + w, -5.4 + h, ('#a5713f', '#8a5a30', '#b98a52')[k % 3], edge=INK, ew=.5)
+            p.line([(q, -5.4), (q + w, -5.4 + h)], '#6d4524', .5)
+            q += w + .8
+        p.box(-86, 17, -34, 30, '#ece6d6', edge=INK, ew=1.0)
+        p.box(-78, 30, -46, 40, '#ece6d6', edge=INK, ew=1.0)
+        for k in range(6):
+            p.disc(-80 + k * 8, 23.5, 1.7, '#ffd98a', edge=INK, ew=.5)
+        p.poly([(-68, 40), (-54, 40), (-55, 62), (-67, 62)], '#d9a53a', edge=INK, ew=1.0)
+        p.box(-67.5, 54, -54.5, 62, '#22242c')
+        for q in (4, 78):
+            p.line([(q, 17), (q, 66)], INK, 2.0)
+            p.line([(q, 17), (q, 66)], '#a87a45', 1.3)
+            p.line([(q, 26), (q + 20, 54)], '#a87a45', .9)
+            p.line([(q, 66), (q + 20, 54)], '#5a5650', .3)
+        p.line([(4, 66), (78, 66)], '#5a5650', .3)

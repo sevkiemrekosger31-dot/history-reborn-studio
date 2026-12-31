@@ -1411,7 +1411,7 @@ def s_tom(f, i0):
             f.veil('#ffffff', .55 * fl)
             return
         u = t - d
-        f.view(mix(70, 90, cl(u / 1.5)), 4, 10, 560)
+        f.view(mix(36, 48, cl(u / 1.5)), 2, 11.5, 520)
         outside(f, 'summer', 'day', 'tom', 'cut')
         f.shake(9 * max(0, 1 - u / 1.1))
         E.shaft(f, lit=.3)
@@ -1548,7 +1548,7 @@ def s_tom(f, i0):
             big(f, 'tom9', 'AMERICANS HELPED', WHITE, 130, y=190)
         else:
             f.big(i, 'MOVED AWAY', 190, 150, RED, 'FALL 1943', when(f, i, .45) - f.q[i][0])
-        f.rain(26, 5, .5, '#c98a3c', 40, 0, -10, 80, .9, 4, .4)
+        f.rain(26, 5, .28, '#c98a3c', 40, 0, -10, 80, .9, 4, .4)
         return
     if i == c('tom10'):
         x = 200 + 3.2 * f.since(i)
@@ -1603,7 +1603,1391 @@ def s_tom(f, i0):
         x.c.restore()
 
 
-SHOTS = [('open1', s_open), ('camp1', s_camp), ('door1', s_door), ('down1', s_down), ('sand1', s_sand), ('tom1', s_tom)]
+
+def theater(f, sand=0., full=True, laugh=0., skip=1, play=True):
+    """The theater with its audience and two actors."""
+    t = f.t
+    f.sky([(0, '#5d7391'), (40, '#3f5474'), (90, '#2a3b58')])
+    E.ground(f, .8, dark=.8, warm=(.92, .96, 1.1))
+    f.art(E.theater())
+    E.under_seats(f, sand)
+    with f.world() as p:
+        for n, (x, y) in enumerate(E.SEATS):
+            if abs(f.px(x, 0)[0] - W / 2) > W / 2 + 90:
+                continue
+            E.chair(p, x, y)
+            if full and n >= skip:
+                E.sitter(p, x - .1, y + .16, 'officer' if n >= 15 else ('blue', 'knit', 'gray', 'greatcoat')[(n * 3) % 4], t=t + n * .7, laugh=laugh, hair=n % 4, skin=n % 4)
+        a = math.sin(t * 2.6)
+        if not play:
+            return
+        E.man(p, 30.5, 4.8, 5.9, 'suit', hat=None, arm=(92 + 24 * a, 20), arm2=(-20, 40), hair=2)
+        E.man(p, 36.5, 4.8, 5.8, 'civil', hat=None, face=-1, arm=(60 - 30 * a, 50), arm2=(100 + 20 * a, 20), hair=1, skin=2, nod=6 * a)
+
+
+def paper(p, x, y, w, h, turn=0., tone='#efe3c4', edge='#8a7448'):
+    with p.at(x, y, turn):
+        p.box(-w / 2 + 8, -h / 2 - 10, w / 2 + 8, h / 2 - 10, '#000000', .28, r=10)
+        p.box(-w / 2, -h / 2, w / 2, h / 2, tone, edge=edge, ew=4, r=10)
+
+
+def desk(f, seed=0):
+    f.view(0, 0, 1)
+    f.sky([(-600, '#22160d'), (600, '#4a3018')])
+    with f.world() as p:
+        for n in range(9):
+            p.line([(-960, -520 + 128 * n + 6 * math.sin(n + seed)), (960, -512 + 128 * n)], '#1a110a', 5, .8)
+        p.lamp(-200, 300, 1100, (1, .80, .46), .24)
+
+
+def head(p, x, y, s, n, tone='#667c9e'):
+    """A passport photo without a face."""
+    p.box(x - s, y - s * 1.25, x + s, y + s * 1.25, '#b9b4a6', edge='#5a4f3c', ew=s * .04)
+    with p.clip([(x - s, y - s * 1.25), (x + s, y - s * 1.25), (x + s, y + s * 1.25), (x - s, y + s * 1.25)]):
+        p.disc(x, y - s * 1.35, s * .92, tone, edge=E.INK, ew=s * .05, squash=.95)
+        p.poly([(x - s * .18, y - s * .55), (x, y - s * 1.0), (x + s * .18, y - s * .55)], '#efe9da')
+        p.disc(x, y + s * .12, s * .50, E.SKIN[n % 4], edge=E.INK, ew=s * .05, squash=1.18)
+        p.poly([(x - s * .54, y + s * .10), (x - s * .50, y + s * .66), (x, y + s * .84), (x + s * .50, y + s * .66), (x + s * .54, y + s * .10), (x + s * .36, y + s * .42), (x, y + s * .50), (x - s * .36, y + s * .42)], E.HAIR[n % 4])
+
+
+def compass(p, x, y, r, turn):
+    p.disc(x + r * .06, y - r * .10, r * 1.02, '#000000', .3)
+    p.disc(x, y, r, '#2a2420', edge=E.INK, ew=r * .06)
+    p.disc(x, y, r * .82, '#efe6cf')
+    for k in range(4):
+        a = k * math.pi / 2
+        p.line([(x + r * .62 * math.cos(a), y + r * .62 * math.sin(a)), (x + r * .76 * math.cos(a), y + r * .76 * math.sin(a))], '#3a2f24', r * .05)
+    a = math.radians(turn)
+    c, s = math.cos(a), math.sin(a)
+    p.poly([(x + r * .62 * c, y + r * .62 * s), (x - r * .12 * s, y + r * .12 * c), (x + r * .12 * s, y - r * .12 * c)], '#c0392b')
+    p.poly([(x - r * .62 * c, y - r * .62 * s), (x - r * .12 * s, y + r * .12 * c), (x + r * .12 * s, y - r * .12 * c)], '#3a4458')
+    p.disc(x, y, r * .08, '#d9b45a')
+
+
+def s_win(f, i0):
+    c, i, t = N, f.i, f.t
+    if i == c('win1'):
+        f.view(mix(72, 92, f.k(i, 0, 5)), 2, 7.2, 520)
+        outside(f, 'winter', 'day', hut='cut')
+        E.ground(f, .8, dark=.72)
+        f.art(E.barrack(True, True))
+        E.shaft(f)
+        E.tunnel(f, 1, 46)
+        with f.world() as p:
+            for n, x in enumerate((26, 40, 52, 118, 140)):
+                E.man(p, x + 5 * math.sin(t * .3 + n), .7, 6, 'greatcoat' if n < 3 else 'guard', **E.walk(t, .6, 4, n))
+            p.lamp(46, -29, 9, (1, .85, .5), .8)
+        f.bloom(.45, 200)
+        snowing(f, 200)
+        big(f, 'win1', 'JANUARY 1944', WHITE, 150)
+        f.label('HARRY', 23, -46, 110, GOLD, f.k(i, .8, .3))
+        return
+    if i == c('win2'):
+        f.view(mix(26, 30, f.k(i, 0, 3)), 3.4, 38, 620)
+        outside(f, 'winter', 'day')
+        u = f.since(i)
+        with f.world() as p:
+            for n in range(3):
+                x = 14 + n * 9.5 + 2.2 * u
+                for m in range(26):
+                    a, b, e, h = R[m + 30 * n]
+                    q = x - .5 - m * .42
+                    p.disc(q, .80 + .10 * b, .34 + .22 * e, '#f0b41e', max(0, 1 - m / 30), squash=.5)
+                E.man(p, x, .75, 6, ('greatcoat', 'blue', 'greatcoat')[n], hair=n, scarf='#8a2f22', **E.walk(t, .8, 5.4, n))
+            E.man(p, 48, .75, 6.2, 'guard', face=-1, rifle=1, arm=(78 * f.k(i, .9, .25), 4), lean=6)
+        snowing(f, 130)
+        big(f, 'win2', 'IMPOSSIBLE', RED, 150, delay=when(f, i, .5) - f.q[i][0], y=195)
+        return
+    if i == c('win3'):
+        f.view(mix(0, 3, f.k(i, 0, 5)), 9.6, 20.5, 520)
+        theater(f, 0.)
+        f.bloom(.45, 185)
+        snowing(f, 60, .6)
+        big(f, 'win3', 'THE THEATER', WHITE, 130, y=150)
+        return
+    if i == c('win4'):
+        f.view(mix(17, 19, f.k(i, 0, 3)), 7.6, 58, 560)
+        theater(f, 0., laugh=1.)
+        f.bloom(.45, 185)
+        k = part(f, i, .62, .3)
+        f.arrow((13.6, 13.6), (13.6, 9.6), GOLD, 13, k)
+        f.label('GERMAN OFFICERS', 13.8, 14.1, 88, GOLD, k)
+        return
+    if i == c('win5'):
+        x0, y0 = E.SEATS[0]
+        d = when(f, i, .58)
+        k = ss((t - d) / .5)
+        f.view(x0 + 2.4, 8.6, mix(68, 78, f.k(i, 0, 3)), 560)
+        theater(f, .32, skip=2)
+        with f.world() as p:
+            p.box(x0 - 1.1, y0 - .5, x0 + 1.0, y0 + .1, '#120c08')
+            with p.at(x0 + .9, y0 - .02, -76 * k):             # the seat and a piece of floor fold up together
+                p.box(-2.0, -.12, 0, .12, '#c79a62', edge=E.INK, ew=.05)
+                with p.at(-.9, .1):
+                    E.chair(p, 0, 0, tone='#e0a92c')
+            E.man(p, x0 - 2.8, y0 + .4, 5.9, 'knit', arm=(60, 10), arm2=(48, 20), lean=16, nod=14, hair=1)
+            if k > .6:
+                for a, b, e, h in R[:60]:
+                    v = (a + t * 1.4) % 1
+                    p.disc(x0 - .4 + .5 * (b - .5), y0 + 2.4 - 7.4 * v * v, .05 + .06 * h, '#ffd75e')
+                p.poly([(x0 - 1.1, y0 + 3.0), (x0 - .2, y0 + 2.9), (x0 - .3, y0 + 2.2), (x0 - .9, y0 + 2.3)], '#e9e0c8', edge=E.INK, ew=.05)
+        f.bloom(.4, 190)
+        f.tag('13', x0 + 1.9, y0 + 4.2, GOLD, f.k(i, .35, .2) * (1 - f.k(i, d - f.q[i][0], .2)), 110, 'c')
+        big(f, 'win5', 'SEAT 13', GOLD, 150, y=180)
+        return
+    if i == c('win6'):
+        f.view(mix(-8, -6, f.k(i, 0, 3)), 7.4, mix(22, 24, f.k(i, 0, 4)), 520)
+        theater(f, .30 + .66 * ss((t - when(f, i, .30)) / 1.8), laugh=1.)
+        f.bloom(.4, 190)
+        big(f, 'win6', 'TONS OF SAND', GOLD, 150, delay=when(f, i, .55) - f.q[i][0], y=165)
+        return
+    if i == c('win7'):
+        f.view(mix(15.4, 16.2, f.k(i, 0, 4)), 7.2, 62, 580)
+        theater(f, 0., full=False)
+        k = part(f, i, .34, .5)
+        fl = max(0, 1 - abs(t - when(f, i, .80)) * 4)
+        with f.world() as p:
+            p.box(4, 2.6, 18.4, 3.2, '#a5784a', edge=E.INK, ew=.06)
+            E.camera(p, 17.0, 3.2, .95, 1, fl)
+            E.man(p, 14.0, 3.2, 5.9, 'blue', face=-1 if k < .95 else 1, arm=(64, 10), arm2=(20, 40))
+            E.man(p, 7.6, 3.2, 6, 'officer', arm=(70 * k, 8), arm2=(-10, 20), skin=1)
+            x = mix(9.7, 11.6, k)
+            p.box(x - .34, 5.9, x + .34, 6.55, '#e0a92c', edge=E.INK, ew=.05)
+            p.box(x - .42, 6.5, x + .42, 6.62, '#22242c')
+            p.box(x - .42, 5.82, x + .42, 5.94, '#22242c')
+        f.bloom(.4, 185)
+        f.veil('#ffffff', .4 * fl)
+        f.arrow((10.8, 9.8), (mix(9.7, 11.6, k), 6.9), GOLD, 12, k)
+        f.label('CAMERA FILM', 10.8, 10.2, 96, GOLD, k)
+        return
+    if i == c('win8'):
+        desk(f)
+        d = [when(f, i, u) for u in (.30, .50, .70)]
+        with f.world() as p:
+            for n, x in enumerate((-560, 0, 560)):
+                k = eo(f.since(i, .1 + .15 * n) / .4)
+                y = mix(-900, -20, k)
+                turn = (-5, 2, 6)[n]
+                with p.at(x, y, turn):
+                    p.box(-232, -300, 248, 300, '#000000', .3, r=16)
+                    p.box(-240, -290, 240, 310, '#7f8f7a', edge=E.INK, ew=6, r=16)
+                    p.box(-215, -268, 215, 288, '#efe7d0', r=8)
+                    head(p, -98, 128, 92, n + 1, ('#6b5140', '#454a5c', '#5d6a55')[n])
+                    for m in range(4):
+                        p.line([(20, 210 - 46 * m), (190 - 30 * (m % 2), 210 - 46 * m)], '#6d6452', 7)
+                    for m in range(5):
+                        p.line([(-190, -44 - 42 * m), (190 - 60 * (m % 3), -44 - 42 * m)], '#8d836c', 5)
+                    q = ss((t - d[n]) / .12)
+                    if q > 0:                                   # the stamp comes down
+                        p.disc(110, -150, 86, None, .9 * q, edge='#7a2f86', ew=9)
+                        p.disc(110, -150, 62, None, .9 * q, edge='#7a2f86', ew=4)
+                        p.line([(52, -176), (168, -124)], '#7a2f86', 12, .9 * q)
+                v = t - d[n]
+                if -.35 < v < .35:
+                    h = 260 * abs(v) / .35
+                    p.box(x + 60, y - 110 + h, x + 175, y - 60 + h, '#3a2618', edge=E.INK, ew=5)
+                    p.disc(x + 118, y + 20 + h, 44, '#8a5a30', edge=E.INK, ew=5)
+                    p.box(x + 98, y - 62 + h, x + 138, y + h, '#8a5a30')
+        big(f, 'win8', 'FAKE PASSPORTS', GOLD, 130, delay=when(f, i, .60) - f.q[i][0], y=150)
+        return
+    if i == c('win8b'):
+        desk(f, 3)
+        k = f.k(i, 0, .5)
+        n = int(500 * eo((t - when(f, i, .42)) / 1.3))
+        with f.world() as p:
+            paper(p, -470, -10, 780, 700, -4 + 4 * (1 - k))
+            with p.at(-470, -10, -4):                           # a hand-drawn map
+                r = [(-340 + 40 * m, 110 + 60 * math.sin(m * .7) + 24 * math.sin(m * 1.9)) for m in range(18)]
+                p.line(r, '#5f8fb0', 16)
+                for q in range(5):
+                    p.line([(-330 + 66 * m, -240 + 110 * q + 36 * math.sin(m * .8 + q * 2)) for m in range(11)], ('#a5713f', '#6d6452')[q % 2], 5, .9, dash=None if q % 2 else [22, 14])
+                g = cl(f.since(i, .2) / 1.5)
+                p.line([(-300 + 580 * g * m / 12, -180 + 420 * g * m / 12 + 40 * math.sin(m * 1.1)) for m in range(13)], (.80, .13, .10), 11, 1, dash=[24, 18])
+                for m, (x, y) in enumerate(((-300, -180), (-90, -40), (110, 40), (280, 250))):
+                    p.disc(x, y, 17, '#efe3c4', edge='#3a2f24', ew=6)
+                for a, b, e, h in R[:22]:
+                    x, y = -330 + 660 * a, -300 + 600 * b
+                    p.poly([(x - 16, y - 12), (x + 16, y - 12), (x, y + 24)], '#7f9468', .8, edge='#3a2f24', ew=2)
+            for m in range(20):
+                q = ss((t - when(f, i, .42) - .05 * m) / .2)
+                if q > 0:
+                    x, y = 200 + (m % 5) * 160, 250 - (m // 5) * 165
+                    compass(p, x, y, 68 * q, 90 + 26 * math.sin(t * 2.2 + m * 1.3) * math.exp(-.2 * f.since(i)) + 8 * m)
+        big(f, 'win8b', f'{n} COMPASSES' if n < 500 else 'ABOUT 500 COMPASSES', GOLD, 120, delay=when(f, i, .42) - f.q[i][0], y=150) if n else None
+        return
+    if i in (c('win9'), c('win10')):
+        jail = i == c('win10')
+        u = f.since(i)
+        x = (177 if jail else 92) + 1.0 * u
+        f.view(mix(176, 182, f.k(i, 0, 4)) if jail else mix(86, 90, f.k(i, 0, 4)), -13.3, 19.5, 560)
+        outside(f, 'winter', 'day', hut=None)
+        E.ground(f, .8, dark=.62)
+        E.tunnel(f, -10, x, 1., head=False)
+        s = math.sin(t * 7)
+        with f.world() as p:
+            E.prone(p, x - 6.8, -29.25, 5.7, 'johns', arm=(166 + 10 * s, 6), arm2=(172 - 8 * s, 6))
+            E.rider(p, x - 17, t=t, wear='johns', bag=False)
+            if jail:
+                for n in range(6):                              # men in the cells
+                    q = 151 + n * 10.33
+                    if n % 2 == 0:
+                        E.man(p, q + 3.4, 1.0, 5.7, ('blue', 'knit', 'gray')[n // 2], leg=(82, -80), leg2=(78, -76), arm=(30, 50), nod=18, hair=n % 4)
+                    else:
+                        E.man(p, q + 5 + 1.4 * math.sin(t + n), 1.0, 5.8, ('blue', 'gray', 'knit')[n // 2], face=1 if math.cos(t + n) > 0 else -1, hair=n % 4, **E.walk(t, .5, 4, n))
+                for n in range(5):
+                    q = 160.3 + n * 10.33
+                    p.box(q - .2, 1, q + .2, 10.4, '#6b4438', edge=E.INK, ew=.08)
+            else:
+                E.man(p, 104 - 1.6 * u, .75, 6.2, 'guard', rifle=1, face=-1, **E.walk(t, .8, 4.6))
+                E.mike(p, 80, -9, t, 1.5, .8, 6)
+        f.bloom(.4, 200)
+        snowing(f, 70, .7)
+        if jail:
+            big(f, 'win10', 'UNDER THE JAIL', RED, 150, delay=.2, y=620)
+        else:
+            big(f, 'win9', 'UNDER THE FENCE', GOLD, 140, delay=.9, y=640)
+        return
+    if i in (c('win11'), c('win12')):
+        f.view(166, 2, mix(4.75, 4.95, f.k(c('win11'), 0, 5)), 430)
+        outside(f, 'winter', 'day', hut='cut')
+        E.ground(f, .8, dark=.72)
+        E.shaft(f)
+        E.tunnel(f, 1, 336)
+        f.bloom(.4, 205)
+        if i == c('win11'):
+            k = part(f, i, .40, .5)
+            with f.world() as p:
+                with p.at(mix(40, 0, eo(k)), -60, -90, .999):
+                    E.liberty(p, a=k)
+            span(f, (0, -20), (336, -20), '', GOLD, f.k(i, .1, .5), w=10)
+            f.label('MORE THAN 330 FEET', 168, -15.5, 90, GOLD, f.k(i, .1, .5))
+            f.label('305 FEET', 322, -84, 84, WHITE, part(f, i, .72))
+            return
+        for n, (x, y) in enumerate(((-18, -8), (36, -8), (87, -14), (228, 26))):
+            badge(f, n + 1, *f.px(x, y), 1, ok=ss((t - when(f, i, .02 + .15 * n)) / .1), r=54)
+        big(f, 'win12', 'ALL FOUR BEATEN', GREEN, 140, delay=when(f, i, .70) - f.q[i][0], y=165)
+        return
+    f.view(mix(334, 342, f.k(i, 0, 2.5)), -13.3, 19, 560)          # the end of the tunnel, and where the trees really are
+    outside(f, 'winter', 'dusk', hut=None)
+    E.ground(f, .8, dark=.55, warm=(.96, .92, 1.0))
+    E.tunnel(f, 200, 335)
+    E.shaft(f, 336, E.FLOOR, -8)
+    with f.world() as p:
+        E.man(p, 335.9, -20 + 3 * f.k(i, 0, 2), 5.4, 'johns', arm=(150, 14), arm2=(146, 20), leg=(30, -50), leg2=(8, -40))
+        for k in range(6):
+            p.disc(336 + .7 * math.sin(k * 5), -8 + .3 * k, .5, '#e6b846')
+    f.bloom(.4, 190)
+    f.arrow((336, 8.4), (336, 2.0), GOLD, 14, 1)
+    f.label('?', 336, 9.2, 160, GOLD, .75 + .25 * math.sin(t * 6))
+
+
+def blueprint(f):
+    f.view(0, 0, 1)
+    f.sky([(-600, '#123a63'), (600, '#1b4f80')])
+    with f.world() as p:
+        for x in range(-960, 961, 60):
+            p.line([(x, -540), (x, 540)], '#3a74a8', 1.4, .45)
+        for y in range(-540, 541, 60):
+            p.line([(-960, y), (960, y)], '#3a74a8', 1.4, .45)
+
+
+def stick(p, x, y, h, tone='#eaf4ff', step=0., w=.10):
+    """A drawn man for plans and counts."""
+    with p.at(x, y, 0, h):
+        for s in (-1, 1):
+            p.line([(0, .46), (s * (.07 + .13 * abs(step)), .02)], tone, w)
+            p.line([(0, .74), (s * .15, .50)], tone, w * .8)
+        p.line([(0, .46), (0, .76)], tone, w * 1.7)
+        p.disc(0, .92, .10, tone)
+
+
+def edge_of_woods(f, time='night', dark=1.):
+    outside(f, 'winter', time, hut=None)
+    E.tunnel(f, 150, 335, .9 * dark)
+    E.shaft(f, 336, E.FLOOR, .8, .9 * dark)
+    with f.world() as p:                                        # sand at the rim of the hole
+        for a, b, e, h in R[:14]:
+            p.disc(336 + (1.2 + 1.1 * b) * (1 if a > .5 else -1), .80 + .06 * e, .16 + .2 * h, '#c9983a', squash=.5)
+
+
+def s_night(f, i0):
+    c, i, t = N, f.i, f.t
+    if i == c('night1'):
+        f.view(mix(150, 172, f.k(i, 0, 6)), 6, mix(5.6, 5.0, f.k(i, 0, 6)), 540)
+        outside(f, 'winter', 'night')
+        E.light(f, 291, 35, 330 + 30 * math.sin(t * .7), 0, half=.09, a=.26)
+        E.light(f, 108, 24, 60 + 24 * math.sin(t * .6 + 1), 0, half=.09, a=.22)
+        f.bloom(.6, 160)
+        snowing(f, 240, .9, 14)
+        f.hud('THE NIGHT', 'MARCH 24', '1944')
+        big(f, 'night1', 'NO MOON', WHITE, 160, delay=when(f, i, .48) - f.q[i][0])
+        return
+    if i == c('night2'):
+        f.view(mix(-44, -36, f.k(i, 0, 3)), 5.4, 25, 560)
+        outside(f, 'winter', 'night', hut='cut')
+        with f.world() as p:
+            for n in range(84):
+                a, b, e, h = R[n]
+                x = -90 + 96.5 * (n + a * .8) / 84
+                if abs(x + 56) > 7.2 or n % 2:
+                    E.man(p, x, 2.3, 5.4 + .7 * b, ('civil', 'suit', 'greatcoat', 'civil', 'suit')[n % 5], face=1 if e > .5 else -1, arm=(16 + 40 * (h > .7), 24), arm2=(-8, 20), hair=n % 4, skin=n % 4, nod=5 * math.sin(t * 1.4 + n))
+        f.bloom(.4, 185)
+        snowing(f, 90)
+        f.hud('HUT 104', '200 MEN')
+        return
+    if i == c('night2b'):
+        desk(f, 5)
+        with f.world() as p:
+            for m in range(13):                                 # the slips
+                a, b, e, h = R[m]
+                u = cl(f.since(i, .12 * m) / .5)
+                q = ss((t - when(f, i, .60)) / .5) if m == 12 else 0
+                x, y = -330 + 660 * a, mix(-170 + 130 * b, 190, q)
+                x = mix(x, 0, q)
+                with p.at(x, mix(-600, y, eo(u)), (e - .5) * 70 * (1 - q), 1 + 1.3 * q):
+                    p.box(-62, -34, 62, 34, '#f6efdc' if m < 12 else '#ffe9a8', edge=E.INK, ew=4)
+                    p.line([(-40, 0), (40, 0)], '#8d836c', 6) if m < 12 else p.line([(-26, -2), (-6, -18), (30, 20)], '#2f9a4c', 10)
+            p.poly([(-470, -60), (470, -60), (390, -330), (-390, -330)], '#5a6d8c', edge=E.INK, ew=8)     # an air force cap, upside down
+            p.poly([(-480, -40), (480, -40), (470, -110), (-470, -110)], '#3f4e66', edge=E.INK, ew=7)
+            p.poly([(-150, -330), (150, -330), (110, -372), (-110, -372)], '#16181d', edge=E.INK, ew=6)
+            p.disc(0, -210, 40, '#d9b45a', edge=E.INK, ew=6)
+        big(f, 'night2b', 'A LOTTERY', GOLD, 150, delay=when(f, i, .60) - f.q[i][0], y=170)
+        return
+    if i == c('night3'):
+        desk(f, 1)
+        d = when(f, i, .66)
+        v = t - d
+        f.shake(7 * max(0, 1 - v / .25) if v > 0 else 0)
+        with f.world() as p:
+            paper(p, 0, -30, 1080, 660, -2)
+            with p.at(0, -30, -2):
+                head(p, -390, 130, 100, 2, '#6b5140')
+                p.box(-520, 262, 520, 312, '#6d6452', .25)
+                for m in range(4):
+                    p.line([(-230, 210 - 56 * m), (460 - 90 * (m % 2), 210 - 56 * m)], '#6d6452', 9)
+                for m in range(4):
+                    p.line([(-490, -70 - 60 * m), (-40 - 60 * (m % 3), -70 - 60 * m)], '#8d836c', 7)
+            h = 640 * cl(-v / .22) if v < 0 else 900 * ss((v - .16) / .5)
+            if h < 880:
+                p.box(-60, -210 + h, 520, -120 + h, '#3a2618', edge=E.INK, ew=6)
+                p.box(170, -120 + h, 290, 10 + h, '#8a5a30', edge=E.INK, ew=6)
+                p.disc(230, 60 + h, 90, '#8a5a30', edge=E.INK, ew=6)
+        if v > .1:
+            x = f.s
+            x.c.save()
+            x.c.translate(W / 2 + 235, 712)
+            x.c.rotate(-.07)
+            x.c.set_source_rgba(.68, .12, .10, .95)
+            x.c.set_line_width(10)
+            x.c.rectangle(-285, -88, 570, 146)
+            x.c.stroke()
+            x.text('24 MAR 1944', 0, 26, 112, (.68, .12, .10), 1, outline=0, shadow=False)
+            x.c.restore()
+        big(f, 'night3', 'TONIGHT OR NEVER', RED, 130, delay=d - f.q[i][0] + .25, y=140)
+        return
+    if i == c('night4'):
+        blueprint(f)
+        u = f.since(i)
+        with f.world() as p:
+            line = '#eaf4ff'
+            p.line([(-960, 40), (960, 40)], line, 5)
+            p.line([(-960, -300), (250, -300), (250, 40)], line, 5)
+            p.line([(-960, -250), (200, -250), (200, 40)], line, 5)
+            for n in range(12):                                 # the trees, as they imagine them
+                x = 40 + n * 86 + 20 * (n % 2)
+                p.line([(x, 40), (x, 130)], line, 5)
+                p.poly([(x - 48, 130), (x + 48, 130), (x, 340)], None, edge=line, ew=5)
+            p.line([(-520, 40), (-520, 190)], line, 6)
+            p.line([(-480, 40), (-480, 190)], line, 6)
+            for n in range(9):
+                v = u * 1.5 - n * .55
+                if v > 0:
+                    x = 225 + 210 * v
+                    stick(p, x, 40, 130, GOLD if n % 3 == 0 else '#ffffff', math.sin(t * 9 + n))
+                x = -900 + (n * 150 + u * 330) % 1100
+                p.poly([(x - 40, -285), (x + 50, -285), (x + 50, -268), (x - 40, -262)], line)
+        f.s.text('THE FENCE', 460, 340, 52, WHITE, 1, outline=.08)
+        f.hud('THE PLAN', '1 MAN', 'EVERY MINUTE', GREEN)
+        return
+    if i == c('night5'):
+        d = when(f, i, .60)
+        push = max(0, math.sin((t - d) * 11)) * (t > d)
+        f.view(337.5, mix(-3.6, -2.8, f.k(i, 0, 3)), 74, 540)
+        outside(f, 'winter', 'night', hut=None)
+        E.shaft(f, 336, E.FLOOR, -.4, .9)
+        with f.world() as p:
+            p.box(334.7, -.75, 337.3, -.05, '#8a5f36', edge=E.INK, ew=.06)
+            for n in range(5):
+                p.line([(334.7 + n * .55, -.75), (334.7 + n * .55, -.05)], '#5a3c20', .05)
+            y = mix(-10.5, -7.15, ss(f.since(i) / 1.4)) + .10 * push
+            E.man(p, 335.95, y, 5.6, 'suit', arm=(164, 6 - 8 * push), arm2=(158, 14 - 8 * push), leg=(36, -58), leg2=(14, -40), hair=2)
+            E.fatlamp(p, 335.4, -11.9, .5, 1, t)
+            for a, b, e, h in R[:26]:
+                v = (t - d - .4 * a) % .6
+                if t > d:
+                    p.disc(335 + 2 * b, -.8 - 5 * v * v * 3, .03 + .05 * h, '#cfe0f2', 1 - v)
+        f.bloom(.45, 180)
+        snowing(f, 60)
+        big(f, 'night5', "WON'T MOVE", RED, 170, delay=d - f.q[i][0] + .1)
+        return
+    if i == c('night6'):
+        f.view(336, -.5, mix(190, 200, f.k(i, 0, 3)), 600)
+        f.sky(NIGHT, 1)
+        E.ground(f, .9, **COLD)
+        u = cl((t - when(f, i, .32)) / (f.q[i][1] - when(f, i, .32)))
+        hit = max(0, math.sin(t * 9))
+        with f.world() as p:
+            p.box(334.6, -3.4, 337.4, -.10, '#24160c')
+            for n in range(6):
+                p.box(334.7 + n * .45, -.80, 334.7 + n * .45 + .42, -.12, E.WOOD[n % 4], edge=E.INK, ew=.03)
+            r = np.random.default_rng(6)                        # ice between the boards
+            for a, b, e, h in r.random((60, 4)):
+                x, y = 334.6 + 2.8 * a, -.84 + .8 * b
+                if a < .92 - .75 * u or b > .7 - .5 * u:
+                    p.poly([(x - .10, y), (x, y + .16 + .1 * e), (x + .12, y + .04), (x + .02, y - .12)], '#dff0ff', .55 + .3 * h, edge='#8fb8dc', ew=.012)
+            for n in range(9):
+                x = 334.75 + n * .31
+                p.poly([(x - .07, -.82), (x + .07, -.82), (x, -.82 - (.35 + .3 * ((n * 7) % 5) / 5) * (1 - .7 * u))], '#cfe6fb', .9, edge='#8fb8dc', ew=.012)
+            with p.at(336.3 + .4 * math.sin(t * 1.3), -1.75 + .55 * hit, 6):   # a hand with a chisel
+                p.box(-.07, 0, .07, .62, '#aab4c0', edge=E.INK, ew=.02)
+                p.box(-.12, -.55, .12, .06, '#a87a45', edge=E.INK, ew=.02)
+                p.box(-.22, -.62, .22, -.12, E.SKIN[0], edge=E.INK, ew=.025, r=.12)
+                p.poly([(-.25, -.6), (.25, -.6), (.36, -2.4), (-.30, -2.4)], '#454a5c', edge=E.INK, ew=.03)
+            for a, b, e, h in R[:40]:
+                v = (a + t * 1.3) % 1
+                p.disc(336.2 + 1.6 * (b - .5), -.9 - 2.4 * v * v, .02 + .035 * h, '#e8f5ff', .9 * (1 - v))
+            p.lamp(336, -2.4, 2.4, (1, .74, .36), .45)
+        f.bloom(.35, 200)
+        m = int(90 * u)
+        f.hud('LOST', f'{m // 60} H {m % 60:02d} MIN', colour=RED)
+        big(f, 'night6', 'FROZEN SOLID', SKY, 140, delay=.05)
+        return
+    if i == c('night7'):
+        f.view(mix(343, 341, f.k(i, 0, 4)), 4.2, mix(40, 44, f.k(i, 0, 4)), 640)
+        edge_of_woods(f)
+        up = ss(f.since(i, .5) / .9)
+        with f.world() as p:
+            E.man(p, 336, mix(-6.4, -3.2, up), 5.9, 'suit', face=1 if math.sin(t * 1.7) > -.2 else -1, arm=(100, 40) if up > .8 else (150, 10), arm2=(104, 36), hair=2, nod=-4)
+            p.lamp(336, .8, 4.5, (1, .8, .46), .35)
+            for n in range(3):                                  # breath
+                u = (t * .5 + n / 3) % 1
+                p.disc(337.2 + 1.8 * u, 3.0 + .7 * u, .2 + .5 * u, '#dfe8f5', .22 * (1 - u) * up)
+        f.bloom(.45, 180)
+        snowing(f, 160)
+        f.hud('MARCH 24', '10:30 PM')
+        big(f, 'night7', 'NO TREES', RED, 160, delay=when(f, i, .60) - f.q[i][0], y=230)
+        return
+    if i == c('night8'):
+        f.view(mix(338, 334, f.k(i, 0, 1.4)), mix(5, 6, f.k(i, 0, 1.2)), mix(30, 11.6, f.k(i, 0, 1.0)), 640)
+        edge_of_woods(f)
+        with f.world() as p:
+            E.man(p, 336, -3.2, 5.9, 'suit', arm=(100, 40), arm2=(104, 36), hair=2)
+            p.lamp(336, .8, 9, (1, .8, .46), .5)
+        E.light(f, 298, 33, 318 + 6 * math.sin(t), 0, half=.12, a=.26)
+        f.bloom(.5, 170)
+        snowing(f, 120)
+        big(f, 'night8', 'TOO SHORT', RED, 220, delay=.45, y=290)
+        return
+    if i == c('night9'):
+        f.view(332, 11, mix(16.4, 17.2, f.k(i, 0, 5)), 640)
+        edge_of_woods(f)
+        with f.world() as p:
+            E.man(p, 336, -3.6, 5.9, 'suit', arm=(100, 40), arm2=(104, 36), hair=2, face=-1)
+            E.man(p, 292, 29.0, 5.6, 'shadeguard', hat='cap', face=1)
+        E.light(f, 298, 33.4, 322 + 7 * math.sin(t * .9), 0, half=.12, a=.30)
+        f.bloom(.5, 170)
+        snowing(f, 120)
+        k, m = part(f, i, .05, .3), part(f, i, .52, .3)
+        span(f, (338, 9), (364.5, 9), '', RED, k, w=12)
+        f.label('ABOUT 30 FEET', 351, 10.8, 84, RED, k)
+        span(f, (297.5, 3.6), (334.4, 3.6), '', GOLD, m, w=12)
+        f.label('45 FEET', 315, 5.2, 84, GOLD, m)
+        return
+    if i == c('night10'):
+        f.view(351, 4.6, mix(30, 32, f.k(i, 0, 4)), 640)
+        edge_of_woods(f)
+        k = f.k(i, .15, .9)
+        d = [when(f, i, .60), when(f, i, .60) + .38]
+        tug = sum(max(0, 1 - abs(t - q - .12) * 6) for q in d)
+        with f.world() as p:
+            p.box(367.4, .6, 369.0, 26, '#4a3a30', edge=E.INK, ew=.12)
+            E.man(p, 370.6, .8, 6, 'civil', face=-1, arm=(70, 10 + 30 * tug), arm2=(60, 20 + 30 * tug), lean=-8 * tug, hair=1)
+            pts = [(mix(336.6, 368.4, u * k), .95 + (.22 * math.sin(u * 17 + t * 2) * (1 - tug) + .5 * u * u)) for u in np.linspace(0, 1, 50)]
+            p.line(pts, E.INK, .30)
+            p.line(pts, GOLD if tug > .2 else '#f0dfb0', .20)
+            E.man(p, 335.9, -3.6, 5.9, 'suit', arm=(96, 30), arm2=(100, 34), hair=2)
+            for n in range(2):
+                if t > d[1] + .3 + .5 * n:
+                    v = t - d[1] - .3 - .5 * n
+                    E.man(p, 338 + 11 * v, .8, 5.9, ('suit', 'greatcoat')[n], lean=22, **E.walk(t, 1.1, 10, n))
+            p.lamp(336, .8, 5, (1, .8, .46), .4)
+        f.bloom(.45, 180)
+        snowing(f, 130)
+        for n in range(2):
+            f.label('TUG', 361 + 4 * n, 6.4 + 1.5 * n, 100, GOLD, ss((t - d[n]) / .1) * (1 - ss((t - d[n] - .9) / .3)))
+        big(f, 'night10', '2 TUGS = GO', GOLD, 150, delay=d[1] + .1 - f.q[i][0], y=210)
+        return
+    if i == c('night10b'):
+        u = f.since(i)
+        x = 206 + 9 * u
+        f.view(x + 1, -28.3, 64, 520)
+        deep(f, .5)
+        E.tunnel(f, 0, 336, 1.)
+        with f.world() as p:
+            E.room(p, 220.6, 227.4, -30, -26.2, 5, 1.)
+            p.line([(220.6, -29.9), (227.4, -29.9)], '#7a4e28', .10)
+            E.man(p, 225.9, -30, 5.0, 'suit', face=-1, leg=(84, -76), leg2=(70, -96), arm=(66 + 16 * math.sin(t * 5), 10), arm2=(60 - 16 * math.sin(t * 5), 14), lean=10)
+            E.rider(p, x, t=t, wear='greatcoat', hair=1)
+            p.line([(x + 1.8, -29.56), (min(x + 30, 224.6), -28.4)], '#f0dfb0', .09)
+        f.bloom(.5, 170)
+        f.hud('THE RIDE', '3 MIN', 'UNDER THE FENCE')
+        return
+    if i == c('night11'):
+        f.view(0, 0, 1)
+        f.sky([(-600, '#070c18'), (600, '#16243f')], .5)
+        a, b = part(f, i, .06, .3), part(f, i, .60, .3)
+        with f.world() as p:
+            for n in range(60):
+                r, q = divmod(n, 20)
+                k = ss((f.since(i) - .1 - .008 * n) / .2)
+                stick(p, -640 + q * 78, 250 - r * 118, 104, tuple(mix(u, v, b) for u, v in zip((.92, .95, 1), (.30, .34, .42))), w=.11) if k > .5 else None
+            for n in range(10):
+                if t > when(f, i, .58) + .07 * n:
+                    stick(p, -610 + n * 136, -345, 210, GOLD, w=.11)
+        f.s.text('THE PLAN: 60 AN HOUR', 130, 130, 76, WHITE, a, align='l')
+        f.s.text('THE NIGHT: 10', 130, 650, 96, GOLD, b, align='l')
+        return
+    if i in (c('night12'), c('night13')):
+        d = when(f, c('night12'), .74)
+        off = ss((t - d) / .10)
+        if i == c('night13'):
+            f.view(170, mix(46, 52, f.k(i, 0, 4)), 4.4, 620)
+        else:
+            f.view(166, 4, 4.9, 540)
+        live = 1 - off * (1 if t > d + .16 or int((t - d) * 22) % 2 else .3)
+        outside(f, 'winter', 'night', hut='cut' if live > .5 else 'skin')
+        E.shaft(f, lit=.2 + .7 * live)
+        E.tunnel(f, 1, 336, live)
+        E.shaft(f, 336, E.FLOOR, .8, .2 + .7 * live)
+        if live > .05:
+            E.light(f, 291, 35, 322 + 10 * math.sin(t * .7), 0, half=.09, a=.26 * live)
+            E.light(f, 108, 24, 70 + 20 * math.sin(t * .6 + 1), 0, half=.09, a=.22 * live)
+        f.veil('#02040a', .26 * (1 - live))
+        if i == c('night13'):
+            u = f.since(i)
+            with f.world() as p:
+                for n in range(3):                              # far away, over Berlin
+                    k = .35 + .65 * max(0, math.sin(t * 2.3 + n * 2.1)) ** 6
+                    p.lamp(300 + 44 * n, 34, 84, (1, .58, .28), .42 * k)
+                for n in range(8):                              # bombers, high up
+                    x, y = -10 + 24 * u + n * 38 - 18 * (n % 3), 92 + 21 * (n % 3) + 5 * math.sin(n * 3)
+                    with p.at(x, y, 2, 1.75):
+                        p.poly([(-1.6, .4), (3.4, .4), (.4, 8.4), (-1.4, 8.4)], '#1d2a48', edge='#0a1020', ew=.2)
+                        p.poly([(-9, -.2), (-7, 1.3), (8, 1.0), (9.8, .1), (8, -.9), (-6, -.8)], '#2a3a60', edge='#0a1020', ew=.25)
+                        p.poly([(-9.2, .4), (-7, .8), (-9.0, 4.2), (-10.4, 4.2)], '#2a3a60', edge='#0a1020', ew=.2)
+                        p.poly([(-1.6, 0), (3.6, 0), (-.8, -7.6), (-2.8, -7.6)], '#34466f', edge='#0a1020', ew=.2)
+                        for q in (-2.6, -5.0):
+                            p.box(-.8 + q * .1, q - .5, 2.8 + q * .3, q + .4, '#1a2440')
+        f.bloom(.55, 165)
+        snowing(f, 120, .5)
+        if i == c('night12'):
+            f.hud('MARCH 24', 'MIDNIGHT', colour=GOLD if live > .5 else RED)
+            big(f, 'night12', 'LIGHTS OUT', RED, 170, delay=d - f.q[i][0] + .12)
+        else:
+            big(f, 'night13', 'AIR RAID', RED, 180, y=200)
+        return
+    if i == c('night14'):
+        f.view(mix(14, 20, f.k(i, 0, 3)), -13.3, 19.5, 560)
+        outside(f, 'winter', 'night', hut='skin')
+        E.shaft(f, 0, -30, 2, .22)
+        E.tunnel(f, 1, 150, .06)
+        with f.world() as p:
+            pts = [(-30, 13), (-3.2, 12.6), (-3.0, 2.2), (-1.7, -2), (-1.6, -27.6), (0, -28.2), (150, -28.2)]
+            E.prone(p, 20, -29.25, 5.7, 'civil', arm=(150, 20), nod=-60, hat=None)
+        f.veil('#02040a', .22)
+        with f.world() as p:
+            p.line(pts, '#14110f', .95)
+            p.line(pts, RED, .55, .72 + .28 * math.sin(t * 9))
+        f.bloom(.6, 150)
+        snowing(f, 60, .5)
+        big(f, 'night14', 'THEIR POWER', RED, 180, delay=when(f, i, .45) - f.q[i][0], y=620)
+        return
+    if i == c('night15'):
+        f.view(mix(276, 280, f.k(i, 0, 4)), -28.6, 74, 520)
+        deep(f, .26)
+        k = f.k(i, .5, .6)
+        E.tunnel(f, 0, 336, .10 + .16 * k, lamp='none')
+        with f.world() as p:
+            for n in range(4):
+                E.rider(p, 262 + n * 9.3, t=0, wear=('suit', 'greatcoat', 'civil', 'suit')[n], hair=n, skin=n)
+            for n in range(4):
+                E.fatlamp(p, 257.4 + n * 9.3, -30, .55, k, t + n)
+        f.bloom(.7, 150)
+        f.hud('MIDNIGHT TO 1', '0 OUT', colour=RED)
+        return
+    if i == c('night16'):
+        d = when(f, i, .44)
+        fall, clear = cl((t - d) / .5), ss((t - when(f, i, .74)) / .9)
+        f.view(300, -28.5, 88, 520)
+        f.shake(6 * max(0, 1 - (t - d) / .7) if t > d else 0)
+        deep(f, .34)
+        E.tunnel(f, 0, 336, .42)
+        with f.world() as p:
+            if fall > 0:
+                p.poly([(297.4, -28.0), (298.4, -26.4), (300.2, -25.6), (302, -26.5), (303, -28.0)], '#1c1008', edge='#5f3d16', ew=.1)
+                E.heap(p, 300.2, -30, 7.4 * (.4 + .6 * fall), 2.3 * fall * (1 - .72 * clear), tone='#d9a53a', seed=6)
+                for n in range(4):
+                    a, b, e, h = R[n]
+                    E.board(p, 298.6 + n * 1.1, -28.3 - 1.0 * fall + .3 * e, 1.6, .22, 70 * (a - .5), E.WOOD[n])
+            for a, b, e, h in R[:90]:
+                v = (t - d) * 1.6 - .9 * a
+                if 0 < v < 1:
+                    p.disc(298 + 4.4 * b, -26.8 - 3.0 * v * v, .05 + .13 * h, '#f0c450')
+            s = math.sin(t * 8) * (clear > 0)
+            E.prone(p, 289.6, -29.25, 5.7, 'suit', arm=(164 + 12 * s, 8), arm2=(172 - 10 * s, 6), hat=None, hair=2)
+            E.fatlamp(p, 294.0, -30, .5, 1., t)
+            E.fatlamp(p, 306.0, -30, .5, 1. - .7 * cl(fall * 2 - clear * 2), t + 2)
+        f.bloom(.6, 160)
+        f.hud('MARCH 25', '1:00 AM', colour=RED)
+        big(f, 'night16', 'CAVE-IN', RED, 180, delay=d - f.q[i][0], y=230)
+        return
+    if i == c('night17'):
+        f.view(0, 0, 1)
+        f.sky([(-600, '#070c18'), (600, '#16243f')], .5)
+        u = f.since(i, .1)
+        with f.world() as p:
+            for n in range(200):
+                r, q = divmod(n, 40)
+                on = n < 38 * eo(u / 1.2)
+                stick(p, -860 + q * 44, 130 - r * 122, 104, GOLD if on else '#3f4a60', w=.115)
+        f.hud('MARCH 25', '2:00 AM')
+        big(f, 'night17', '38 OF 200', GOLD, 170, delay=.3, y=230)
+        return
+    if i == c('night18'):
+        u = f.since(i)
+        f.view(mix(346, 342, f.k(i, 0, 4)), 6.4, 27, 640)
+        edge_of_woods(f, 'dawn', .5)
+        with f.world() as p:
+            x = 366 - 3.6 * u
+            E.man(p, x, .8, 6.3, 'guard', rifle=1, face=-1, **E.walk(t, .85, 4.8))
+            for n in range(4):
+                v = (t * .5 + n / 4) % 1
+                p.disc(x - 1.0 - 1.6 * v, 6.5 + .8 * v, .15 + .5 * v, '#e8eef8', .25 * (1 - v))
+            E.man(p, 336, -4.6, 5.9, 'suit', arm=(120, 40), arm2=(120, 36), hair=1)
+        f.puffs(336, 1.2, 12, 7, 1.6, 1.2, '#e8eef8', .30, .25, seed=3)
+        f.bloom(.4, 190)
+        snowing(f, 70, .6)
+        f.hud('MARCH 25', '4:55 AM', colour=RED)
+        f.arrow((336, 10.5), (336, 4.2), RED, 13, part(f, i, .60))
+        f.label('HOLE', 336, 11.2, 86, RED, part(f, i, .60))
+        return
+    if i == c('night19'):
+        f.view(mix(337.4, 336.8, f.k(i, 0, 2)), -.6, mix(100, 112, f.k(i, 0, 2.4)), 520)
+        edge_of_woods(f, 'dawn', .55)
+        step = ss(f.since(i, .35) / .7)
+        with f.world() as p:
+            E.man(p, 335.75, -6.75, 5.9, 'suit', arm=(24, 60), arm2=(-10, 40), hair=1, nod=-30)
+            for x, lift in ((mix(341.4, 337.9, step), .7 * math.sin(math.pi * step)), (341.8, 0)):      # boots, coat and nothing else
+                y = .78 + lift
+                p.poly([(x - .62, y), (x + .45, y), (x + .45, y + .30), (x + .32, y + .52), (x + .36, y + 2.4), (x - .22, y + 2.4), (x - .24, y + .55), (x - .60, y + .36)], '#17140f', edge=E.INK, ew=.05)
+                p.line([(x - .60, y + .07), (x + .44, y + .07)], '#3a2f24', .09)
+                p.poly([(x - .30, y + 2.2), (x + .42, y + 2.2), (x + .60, y + 6), (x - .40, y + 6)], '#5c6758', edge=E.INK, ew=.05)
+            q = mix(341.6, 340.4, step)
+            p.poly([(q - 1.5, 3.7), (q + 1.6, 3.7), (q + 1.3, 9), (q - 1.1, 9)], '#73806c', edge=E.INK, ew=.06)
+        f.bloom(.35, 195)
+        snowing(f, 70, .7)
+        title(f, i, 'ONE', '', 150, 640, 170, RED, .7)
+        title(f, i, 'STEP', '', 150, 810, 170, RED, .7)
+        return
+    if i == c('night20'):
+        d = when(f, i, .22)
+        v = t - d
+        f.view(343, 7.4, mix(23, 21, f.k(i, 0, 2)), 640)
+        f.shake(8 * max(0, 1 - v / .4) if v > 0 else 0)
+        edge_of_woods(f, 'dawn', .5)
+        with f.world() as p:
+            up = ss((v + .25) / .2)
+            E.man(p, 343.6, .8, 6.3, 'guard', face=-1, arm=(20 + 130 * up, 0), arm2=(10 + 130 * up, 10), lean=-6 * up)
+            with p.at(342.1, 5.6 + 1.6 * up, 40 + 28 * up):
+                p.line([(-1.6, 0), (2.2, 0)], '#1a1512', .20)
+                p.line([(-1.8, 0), (.2, 0)], '#5a3a22', .30)
+            E.man(p, 336, -3.4, 5.9, 'suit', arm=(168, 6), arm2=(-168, -6), hair=1)
+            if 0 < v < .35:
+                p.lamp(341.4, 10.8, 13, (1, .92, .6), 1 - v / .35)
+            for n in range(16):                                 # crows leave the trees
+                a, b, e, h = R[n]
+                if v > 0:
+                    x, y = 360 - 34 * v * (.5 + a) + 14 * b, 27 + 12 * e + 9 * v * (.4 + h)
+                    w = .9 * math.sin(t * 16 + n)
+                    p.line([(x - 1.3, y + w), (x, y), (x + 1.3, y + w)], '#0c0e14', .26)
+        f.bloom(.5, 175)
+        snowing(f, 60, .6)
+        f.veil('#fff4d8', .85 * max(0, 1 - v * 6) if v > 0 else 0)
+        big(f, 'night20', "IT'S OVER", RED, 190, delay=when(f, i, .60) - f.q[i][0], y=230)
+        return
+    f.view(0, 0, 1)                                             # from above: tracks in the snow
+    f.sky([(-600, '#8fa2c4'), (600, '#b9c7de')])
+    f.img = cv2.multiply(f.img, cv2.resize(E._soil('fine'), (W, H)), scale=1 / 128)
+    g = eo(f.since(i, .1) / 1.8)
+    with f.world() as p:
+        for n in range(19):
+            a, b, e, h = R[n]
+            an = math.radians(-46 + 92 * n / 18)
+            for m in range(int(46 * g)):
+                d = 60 + m * 30
+                x, y = -640 + d * math.cos(an + .10 * math.sin(m * .25 + n)), -20 + d * math.sin(an + .10 * math.sin(m * .25 + n)) * .9
+                p.disc(x, y + (7 if m % 2 else -7), 6.5, '#5d7196', .85, squash=.62)
+        p.disc(-640, -20, 74, '#cdb27a')
+        p.disc(-640, -20, 56, '#1c130c', edge='#6d5a34', ew=8)
+        p.lamp(-640, -20, 120, (1, .8, .46), .35)
+        for n in range(44):                                     # tree tops
+            a, b, e, h = R[100 + n]
+            x, y = 330 + 660 * a, -520 + 1080 * (n + b) / 44
+            s = 62 + 46 * e
+            p.disc(x + 16, y - 18, s, '#3c4d6d', .45)
+            for q, tone, z in ((1., '#1f3a29', .80), (.80, '#2f573a', .82), (.58, '#477a4e', .84), (.40, '#dfe8f4', .80)):
+                p.poly([(x + s * q * (1 if m % 2 else z) * math.cos(m * .2244 + n + q), y + s * q * (1 if m % 2 else z) * math.sin(m * .2244 + n + q)) for m in range(28)], tone)
+    f.hud('GONE', '76 MEN', colour=GREEN)
+
+
+
+def atlas(f, x, y, z):
+    """The map of the escape."""
+    f.view(x, y, z)
+    f.sky([(-900, '#26405c'), (900, '#26405c')])
+    f.art(E.europe())
+
+
+CAMP = E.spot(15.32, 51.62)
+
+
+def pin(p, x, y, s=1., tone=RED):
+    p.poly([(x, y), (x - 13 * s, y + 26 * s), (x + 13 * s, y + 26 * s)], tone, edge=E.INK, ew=3 * s)
+    p.disc(x, y + 34 * s, 17 * s, tone, edge=E.INK, ew=3 * s)
+    p.disc(x, y + 34 * s, 7 * s, '#ffffff')
+
+
+def route(p, places, k, colour=GOLD, w=9):
+    """A dashed way through places on the map; returns where its head is."""
+    pts = [E.spot(*q) for q in places]
+    d = np.concatenate([[0], np.cumsum([math.dist(a, b) for a, b in zip(pts, pts[1:])])])
+    now = d[-1] * cl(k)
+    line = [q for q, v in zip(pts, d) if v <= now]
+    at = (float(np.interp(now, d, [q[0] for q in pts])), float(np.interp(now, d, [q[1] for q in pts])))
+    line.append(at)
+    p.line(line, E.INK, w + 7, .8)
+    p.line(line, colour, w, 1, dash=[24, 17])
+    return at
+
+
+def lantern(p, x, y, s, k):
+    """A small light standing in the snow. k is how much of it still burns."""
+    p.box(x - .42 * s, y, x + .42 * s, y + 1.25 * s, '#20222a', edge=E.INK, ew=.06 * s)
+    p.box(x - .30 * s, y + .14 * s, x + .30 * s, y + 1.08 * s, tuple(mix(a, b, k) for a, b in zip((.12, .13, .17), (1, .82, .42))))
+    p.poly([(x - .50 * s, y + 1.25 * s), (x + .50 * s, y + 1.25 * s), (x, y + 1.72 * s)], '#20222a', edge=E.INK, ew=.05 * s)
+    if k > .02:
+        p.lamp(x, y + .6 * s, 3.4 * s, (1, .72, .34), .62 * k)
+
+
+@functools.lru_cache(None)
+def _searched(n):
+    """Searchers stand on land, and not in England."""
+    a, b, e, h = R[n]
+    d = 30 + 470 * b ** .6
+    x, y = CAMP[0] + d * math.cos(a * 6.283) * 1.1 - 60, CAMP[1] + d * math.sin(a * 6.283) * .62 - 20
+    return E.dry(x, y) and E.dry(x, y + 18) and not (x < E.spot(2.2, 0)[0] and y > E.spot(0, 49.9)[1])
+
+
+def s_run(f, i0):
+    c, i, t = N, f.i, f.t
+    u = f.since(i)
+    if i == c('run1'):
+        atlas(f, mix(120, 60, f.k(i, 0, 4)), mix(140, 110, f.k(i, 0, 4)), mix(1.9, 1.5, f.k(i, 0, 4)))
+        with f.world() as p:
+            for n in range(4):
+                v = (u * .34 + n / 4) % 1
+                p.disc(*CAMP, 560 * v, None, .9 * (1 - v), edge=RED, ew=7)
+            for n in range(330):                                # searchers everywhere
+                a, b, e, h = R[n]
+                d = 30 + 470 * b ** .6
+                x, y = CAMP[0] + d * math.cos(a * 6.283) * 1.1 - 60, CAMP[1] + d * math.sin(a * 6.283) * .62 - 20
+                k = ss((u - .15 - d / 420) / .25)
+                if k > 0 and _searched(n):
+                    q = 3 * math.sin(t * 3 + n)
+                    stick(p, x + q, y, 21, '#2f3a2c', .8 * math.sin(t * 7 + n), .16)
+            pin(p, *CAMP, 1.1)
+        f.label('CAMP', CAMP[0], CAMP[1] + 74, 58, WHITE)
+        big(f, 'run1', 'TENS OF THOUSANDS', RED, 130, delay=when(f, i, .42) - f.q[i][0], y=170, back=True)
+        return
+    if i == c('run2'):                                          # the pedestrian tunnel under the station
+        f.view(mix(-3, 2, f.k(i, 0, 5)), 3.6, 39, 600)
+        f.sky([(8, '#0c1220'), (20, '#1c2a4a')], .6)
+        with f.world() as p:
+            p.box(-30, -14, 30, 11.6, '#1d1a1b')
+            p.box(-30, 0, 30, 9.4, '#3c3a42')
+            for a in range(17):
+                for b in range(10):
+                    p.box(-29 + a * 3.5 + (1.75 if b % 2 else 0) + .05, .1 + b * .94, -29 + a * 3.5 + (1.75 if b % 2 else 0) + 3.42, .1 + b * .94 + .84, tint('#4b4852', .8 + .3 * R[(a * 10 + b) % 400][0]))
+            p.box(-30, -.9, 30, 0, '#55525c', edge=E.INK, ew=.08)
+            p.box(-30, 9.4, 30, 10.4, '#2a282d', edge=E.INK, ew=.08)
+            p.box(12.0, 0, 17.4, 8.6, '#0d0c10', edge=E.INK, ew=.10)       # a dark recess with the door
+            p.box(13.0, 0, 16.4, 7.6, '#4a3a2c', part(f, i, .62, .6) * .9 + .1, edge=E.INK, ew=.08)
+            p.disc(15.8, 3.6, .22, '#d9b45a', part(f, i, .62, .6))
+            p.line([(-30, 11.9), (30, 11.9)], '#7d8590', .24)
+            x = -46 + 26 * max(0, u - .2)                       # their train leaves above them
+            for n in range(4):
+                p.box(x + n * 15.4, 12.7, x + n * 15.4 + 14.6, 19.0, '#3f2a26', edge=E.INK, ew=.14)
+                for m in range(5):
+                    p.box(x + n * 15.4 + 1.0 + m * 2.7, 15.0, x + n * 15.4 + 3.0 + m * 2.7, 17.4, '#ffd98a')
+                for m in (2.2, 12.2):
+                    p.disc(x + n * 15.4 + m, 12.6, .8, '#17181c', edge=E.INK, ew=.1)
+            for n, q in enumerate((-9.5, -4.4, 1.2, 6.0)):
+                s = math.sin(t * 2.6 + n * 2)
+                E.man(p, q + .7 * s, 0, 5.9, ('civil', 'suit', 'greatcoat', 'civil')[n], face=1 if n % 2 else -1, arm=(92 + 16 * s, 6), arm2=(104 - 14 * s, 4), leg=(10, -4), leg2=(-12, -4), hair=n, skin=n, lean=5)
+        f.veil('#05070f', .22)
+        f.bloom(.6, 160)
+        k = part(f, i, .64, .3)
+        f.arrow((21.0, 9.0), (17.0, 6.0), GOLD, 13, k)
+        f.label('THE DOOR', 20.6, 9.5, 84, GOLD, k)
+        big(f, 'run2', 'TOO DARK', WHITE, 130, delay=.6, y=150) if k <= 0 else None
+        return
+    if i == c('run3'):
+        f.view(0, 0, 1)
+        f.sky([(-600, '#160a0a'), (600, '#2c1414')])
+        m = int(73 * cl((t - when(f, i, .30)) / 1.1))
+        with f.world() as p:
+            for n in range(76):
+                r, q = divmod(n, 19)
+                x, y = -828 + q * 92, 140 - r * 160
+                got = (n * 31) % 76 < m
+                stick(p, x, y, 140, '#ff5c47' if got else GOLD, w=.115)
+        f.hud('CAUGHT', f'{m}', 'OF 76', RED)
+        big(f, 'run3', 'TWO WEEKS', WHITE, 150, y=190)
+        return
+    if i == c('run4'):
+        f.view(mix(12, 20, f.k(i, 0, 4)), 13, 12.4, 560)
+        f.sky([(-60, '#10273c'), (0, '#1c4562'), (.01, '#8a93a8'), (40, '#5d6d90'), (110, '#2f3c60')])
+        with f.world() as p:
+            p.poly([(-120, 0), (-60, 9), (-10, 3), (40, 11), (90, 4), (130, 8), (130, 0)], '#4a5a78')
+            xs = np.linspace(-120, 140, 90)
+            sea = lambda lo, k: [(x, lo + 1.2 * math.sin(x * .16 + t * 1.6 + lo) + .7 * math.sin(x * .33 - t * 2 * k)) for x in xs]
+            p.poly(sea(1, 1) + [(140, -60), (-120, -60)], '#215573')
+            E.freighter(p, 6, 2, 1., t)
+            for n, x in enumerate((26.0, 31.0)):
+                E.man(p, x, -3.4, 10.5, ('civil', 'suit')[n], leg=(84, -84), leg2=(76, -80), arm=(40, 60), arm2=(30, 60), hair=n + 1, face=1 if n else -1, nod=10)
+            p.lamp(28.5, 5, 15, (1, .78, .42), .62)
+            p.line(sea(1, 1), '#bfe0f0', .5, .45)
+            for lo, tone, a in ((-7.5, '#1c4a66', .85), (-13, '#143a52', .9)):
+                p.poly(sea(lo, -1) + [(140, -60), (-120, -60)], tone, a)
+                p.line(sea(lo, -1), '#8fc0d8', .5, .7)
+        f.puffs(-55, 66, 14, 34, 7, 8, '#3a3a44', .4, .2, drift=-60, seed=4)
+        f.bloom(.4, 185)
+        k = part(f, i, .20, .3)
+        f.arrow((33, 33), (30, 9.5), GOLD, 13, k)
+        f.label('2 NORWEGIANS', 34, 35, 100, GOLD, k)
+        f.hud('1 AND 2', 'SWEDEN', 'FREE', GREEN, a=part(f, i, .62))
+        return
+    if i == c('run5'):
+        atlas(f, *f.track([(i, (150, 150, 1.45)), ((i, 1.0), (-60, 0, 1.12))], 2.6))
+        way = [(15.32, 51.62), (17.03, 51.1), (13.74, 51.05), (7.16, 52.3), (5.12, 52.09), (4.35, 50.85), (2.35, 48.86), (1.44, 43.6), (.63, 41.62)]
+        k = cl((u - .3) / (.80 * (f.q[i][1] - f.q[i][0])))
+        with f.world() as p:
+            x, y = route(p, way, k)
+            pin(p, *CAMP, 1.)
+            a, b = E.spot(-1.6, 43.1), E.spot(3.0, 42.4)         # the mountains
+            for n in range(7):
+                q = mix(a[0], b[0], n / 6), mix(a[1], b[1], n / 6)
+                p.poly([(q[0] - 26, q[1] - 12), (q[0], q[1] + 32 + 8 * (n % 2)), (q[0] + 26, q[1] - 12)], '#6d6a72', edge=E.INK, ew=3)
+                p.poly([(q[0] - 9, q[1] + 16 + 8 * (n % 2)), (q[0], q[1] + 32 + 8 * (n % 2)), (q[0] + 9, q[1] + 16 + 8 * (n % 2))], '#f4f8fc')
+            p.disc(x, y, 21, GOLD, edge=E.INK, ew=5)
+            p.lamp(x, y, 80, (1, .8, .4), .5)
+        for (lon, lat, word, al), q in zip(((11.0, 53.6, 'TRAINS', 'c'), (1.9, 50.55, 'BICYCLE', 'r'), (-3.4, 43.6, 'MOUNTAINS', 'r')), (.18, .60, .86)):
+            f.tag(word, *E.spot(lon, lat), WHITE, ss((k - q) / .06), 60, al)
+        f.label('SPAIN', *E.spot(-3.6, 39.6), 110, WHITE, ss((k - .92) / .08))
+        f.hud('NUMBER 3', '3 1/2', 'MONTHS TO FREEDOM', GREEN, a=part(f, i, .30))
+        return
+    if i == c('run6'):
+        f.view(0, 4.4, mix(64, 70, f.k(i, 0, 3)), 600)
+        f.sky([(0, '#f0b070'), (4, '#d98a62'), (9, '#8a6a8a'), (16, '#3f4a78')])
+        with f.world() as p:
+            p.lamp(0, 1.4, 12, (1, .86, .5), .8)
+            p.disc(0, .9, 1.7, '#ffe9b0')
+            p.poly([(-16, .7), (-9, 1.5), (-3, .8), (4, 1.4), (10, .7), (16, 1.2), (16, -8), (-16, -8)], '#2c2a40')
+            p.poly([(-16, 0), (16, 0), (16, -8), (-16, -8)], '#1c1a28')
+            for n, (x, wear) in enumerate(((-4.6, 'civil'), (0, 'suit'), (4.6, 'greatcoat'))):
+                q = ss((u - .15 - .22 * n) / .3)
+                E.man(p, x, -5.4 * (1 - q), 6, wear, hair=n + 1, skin=n, arm=(150, 10) if n == 1 else (24, 20), arm2=(-20, 14)) if q > 0 else None
+        f.bloom(.4, 195)
+        big(f, 'run6', '3 OF 76', GREEN, 200, delay=when(f, i, .30) - f.q[i][0], y=230)
+        return
+    if i in (c('run7'), c('run7b')):                            # an order comes out of a typewriter
+        f.view(0, 0, mix(1.0, 1.10, f.k(c('run7'), 0, 6)))
+        f.sky([(-600, '#070506'), (600, '#191113')])
+        with f.world() as p:
+            p.lamp(-60, 210, 900, (1, .74, .42), .42)
+            p.box(-960, -600, 960, -330, '#2a1a10', edge='#120a06', ew=6)
+            up = 60 * f.k(c('run7b'), 0, .5)
+            p.box(-330, -40, 330, 330 + up, '#ece2c8', edge='#6d6048', ew=4)
+            k = cl(u / 1.7) if i == c('run7') else 1.
+            for n in range(3 if i == c('run7') else 2):
+                q = cl(k * 3 - n)
+                p.line([(-270, 262 + up - 56 * n), (-270 + 530 * q * (1 if n < 2 else .6), 262 + up - 56 * n)], '#2a2622', 15, 1, False, dash=[30, 9, 52, 12, 18, 9]) if q > 0 else None
+            for s in (-1, 1):
+                p.disc(s * 420, -30, 44, '#17181c', edge='#5a5f6a', ew=5)
+            p.box(-420, -62, 420, 6, '#22242a', edge='#5a5f6a', ew=5, r=20)
+            p.poly([(-440, -60), (440, -60), (500, -340), (-500, -340)], '#2a2d34', edge=E.INK, ew=7)
+            for r in range(3):
+                for q in range(10):
+                    x, y = -330 + q * 73 + 14 * r, -150 - r * 62
+                    d = 9 * max(0, math.sin(t * 31 + q * 7 + r * 3)) ** 8 * (k < 1)
+                    p.disc(x, y - 6, 25, '#0e0f12')
+                    p.disc(x, y - d, 24, '#e9e2d2', edge='#0e0f12', ew=5)
+        f.bloom(.3, 200)
+        if i == c('run7'):
+            big(f, 'run7', 'AN ORDER', RED, 170, delay=when(f, i, .35) - f.q[i][0], y=170)
+        else:
+            d, d2 = when(f, i, .06), when(f, i, .62)
+            x = f.s
+            a, b = ss((t - d) / .15), ss((t - d2) / .15)
+            x.text('73', 830, 478, 170, (.16, .14, .12), a, outline=0, shadow=False)
+            if b > 0:
+                x.c.set_source_rgba(.78, .10, .08, 1)
+                x.c.set_line_width(18)
+                x.c.move_to(730, 453)
+                x.c.line_to(730 + 205 * b, 388)
+                x.c.stroke()
+                x.text('50', 1090, 478, 170, (.78, .10, .08), b, outline=0, shadow=False)
+        return
+    if i == c('run8'):
+        f.view(0, 4.2, 34 + .5 * u, 560)
+        f.sky(NIGHT, 1.)
+        f.art(E.fronttrees(True), -31, 1.4, tone=(.30, .36, .56), scale=.6)
+        f.art(E.fronttrees(True), 4, 1.4, tone=(.30, .36, .56), scale=.6)
+        with f.world() as p:
+            p.poly([(-40, 1.8), (-10, 2.4), (15, 1.7), (40, 2.2), (40, -14), (-40, -14)], p.shade(0, 2, 0, -8, [(0, '#3f5078'), (1, '#1c2744')]))
+            left = 0
+            for n in range(50):
+                r, q = divmod(n, 10)
+                g = (n * 17) % 50 // 4                          # small groups go dark together
+                k = 1 - ss((t - when(f, i, .24) - g * .20) / .35)
+                left += k > .5
+                x = -21.5 + q * 4.7 + (1.6 if r % 2 else 0)
+                lantern(p, x, 1.0 - r * 2.05, .74 + .13 * r, k)
+        f.bloom(.6, 150)
+        snowing(f, 70, .5, 2, H)
+        big(f, 'run8', '50 MEN', WHITE, 170, y=200)
+        return
+    if i == c('run9'):
+        f.view(0, 6.4, mix(76, 82, f.k(i, 0, 3)), 590)
+        room(f, 'plain', 'night')
+        k = ss((u - .35) / 1.0)
+        with f.world() as p:
+            p.box(-14, 2.3, 14, 10.4, '#05040a', .40)
+            p.lamp(0, 8.4, 8.5, (1, .82, .46), .62 * (1 - .55 * k))
+            for x, wear, face, sk in ((-4.3, 'knit', 1, 1), (4.4, 'gray', -1, 0)):
+                E.man(p, x, 2.3, 5.9, wear, face=face, arm=(14, 20), arm2=(-6, 20), nod=26 * k, skin=sk, hair=sk + 1)
+            if k < 1:
+                E.man(p, -.6, 2.3, 6.3, 'blue', arm=(52, 34), arm2=(-44, -20), hair=0, nod=8)
+        if k > 0:                                               # he fades: the empty room comes over him
+            ghost = type(f)(f.scene, f.t, 30)
+            ghost.clean = f.clean
+            ghost.view(f.cx, f.cy, f.z, f.mid)
+            room(ghost, 'plain', 'night')
+            with ghost.world() as p:
+                p.box(-14, 2.3, 14, 10.4, '#05040a', .40)
+                p.lamp(0, 8.4, 8.5, (1, .82, .46), .62 * (1 - .55 * k))
+                for x, wear, face, sk in ((-4.3, 'knit', 1, 1), (4.4, 'gray', -1, 0)):
+                    E.man(p, x, 2.3, 5.9, wear, face=face, arm=(14, 20), arm2=(-6, 20), nod=26 * k, skin=sk, hair=sk + 1)
+            ghost._bake()
+            f._bake()
+            f.img = cv2.addWeighted(f.img, 1 - k, ghost.img, k, 0)
+        with f.world() as p:
+            table(p, 0, 2.3)
+            p.line([(0, 10.4), (0, 9.3)], '#17130f', .05)
+            p.poly([(-.7, 9.0), (.7, 9.0), (.25, 9.4), (-.25, 9.4)], '#3b4a3f', edge=E.INK, ew=.05)
+            p.disc(0, 8.95, .2, '#fff4cf')
+            p.lamp(0, 8.8, 2.4, (1, .82, .46), .7 * (1 - .5 * k))
+        f.bloom(.5, 175)
+        big(f, 'run9', 'ROGER BUSHELL', WHITE, 130, delay=.2, y=165)
+        return
+    desk(f, 2)                                                  # the reports
+    with f.world() as p:
+        for n in range(6):
+            k = eo((u - .10 * n) / .35)
+            paper(p, -30 + 26 * n, mix(900, 10 - 8 * n, k), 1060, 610, -7 + 2.6 * n)
+        with p.at(100, -30, 6):
+            for m in range(4):
+                p.line([(-450, 210 - 54 * m), (420 - 110 * (m % 3), 210 - 54 * m)], '#8d836c', 9)
+            for m in range(2):
+                p.line([(-450, -190 - 54 * m), (260 - 110 * m, -190 - 54 * m)], '#8d836c', 9)
+    x = f.s
+    x.c.save()
+    x.c.translate(W / 2 + 100, 610)
+    x.c.rotate(-.105)
+    x.text('SHOT WHILE ESCAPING', 0, 20, 92, (.18, .15, .13), part(f, i, .24), outline=0, shadow=False)
+    x.c.restore()
+    k = part(f, i, .76, .14)
+    if k > 0:
+        q = 1 + .6 * (1 - k)
+        x.c.save()
+        x.c.translate(W / 2, 560)
+        x.c.rotate(-.20)
+        x.c.scale(q, q)
+        w = x.width('MURDER', 330) + 90
+        x.c.set_source_rgba(.80, .08, .06, .95 * k)
+        x.c.set_line_width(20)
+        x.c.rectangle(-w / 2, -210, w, 380)
+        x.c.stroke()
+        x.text('MURDER', 0, 118, 330, (.86, .10, .08), k, outline=.04)
+        x.c.restore()
+
+
+def monument(p, k=1.):
+    """Three upright stones on a stepped base, simplified. k builds it up."""
+    for n, (w, h) in enumerate(((9.5, 1.1), (8.0, 1.0), (6.6, .9))):
+        q = ss(k * 3 - n * .5)
+        y = (0, 1.1, 2.1)[n]
+        if q > 0:
+            p.box(-w, y, w, y + h * q, p.shade(-w, 0, w, 0, [(0, '#b9b3a4'), (1, '#8d887b')]), edge=E.INK, ew=.08)
+            for m in range(int(w * 2 / 2.2)):
+                x = -w + (m + .5) * 2.2 + (.9 if n % 2 else 0)
+                p.line([(x, y), (x, y + h * q)], '#6d685c', .05)
+    for x, w, h, lag in ((0, 1.9, 7.6, 1.6), (-4.0, 1.5, 5.6, 1.9), (4.0, 1.5, 5.6, 2.1)):
+        q = ss((k * 3 - lag) / .9)
+        if q > 0:
+            p.poly([(x - w, 3.0), (x + w, 3.0), (x + w * .92, 3.0 + h * q), (x - w * .92, 3.0 + h * q)], p.shade(x - w, 0, x + w, 0, [(0, '#cfc9ba'), (1, '#9a9486')]), edge=E.INK, ew=.09)
+            for m in range(int(h * q / .62) - 1):               # rows of names, too small to read
+                p.line([(x - w * .66, 3.0 + h * q - .75 - m * .62), (x + w * .66 - .3 * (m % 3), 3.0 + h * q - .75 - m * .62)], '#5a564c', .14, .7)
+
+
+def rust(p, x, y, s=1.):
+    """A milk can after sixty years in the sand, lying on its side."""
+    with p.at(x, y, -90, s):
+        p.box(-.34, 0, .34, 1, p.shade(-.34, 0, .34, 0, [(0, '#4a2c1c'), (.35, '#b0683a'), (1, '#3a2216')]), edge=E.INK, ew=.03)
+        for q in (.08, .14, .86, .92):
+            p.line([(-.34, q), (.34, q)], '#3a2216', .022)
+        for a, b, e, h in R[20:44]:
+            p.disc(-.30 + .6 * a, .06 + .88 * b, .02 + .05 * e, ('#d98f55', '#5a321e')[int(h * 2)], .8)
+
+
+def digger(p, x, y, n=0, **k):
+    E.man(p, x, y, 5.9, ('dig', 'dig2')[n % 2], hair=n % 4, skin=n % 4, **k)
+
+
+def s_after(f, i0):
+    c, i, t = N, f.i, f.t
+    u = f.since(i)
+    if i in (c('after1'), c('after2')):
+        new = ss((t - f.q[c('after2')][0] + .1) / .9)
+        f.view(0, 6.0, mix(46, 50, f.k(i0, 0, 6)), 640)
+        f.sky([(0, tuple(mix(a, b, new) for a, b in zip((.62, .62, .66), (.80, .90, .92)))), (20, tuple(mix(a, b, new) for a, b in zip((.36, .40, .50), (.40, .66, .82))))])
+        f.art(E.camp('summer', 'wild'), -180, 0, tone=tuple(mix(a, b, new) for a, b in zip((.55, .58, .66), (1., 1.04, .96))))
+        E.ground(f, dark=mix(.66, 1, new))
+        with f.world() as p:
+            if new > 0:
+                p.poly([(-24, .9), (24, .9), (24, -.5), (-24, -.5)], '#6d8f4a', new)
+                for n in range(120):
+                    a, b, e, h = R[n]
+                    q = -23 + 46 * a
+                    p.line([(q, .5), (q + .3 * math.sin(t + n), 1.1 + .6 * b)], ('#7fa35a', '#5d7f3e')[n % 2], .08, new)
+            k = cl((t - f.q[c('after1')][0] - .1) / (f.q[c('after1')][1] - f.q[c('after1')][0]))
+            monument(p, k)
+            if new < .5:
+                for n, x in enumerate((-15.5, -12.0, 12.4, 16.0)):
+                    s = math.sin(t * 4 + n)
+                    face = 1 if x < 0 else -1
+                    E.man(p, x + face * 1.2 * abs(math.sin(t * .8 + n)), 0, 6, ('blue', 'knit', 'gray', 'greatcoat')[n], face=face, arm=(70 + 8 * s, 10), arm2=(60, 20), lean=6, hair=n, skin=n)
+                    if n % 2 == 0:
+                        q = x + face * (1.2 * abs(math.sin(t * .8 + n)) + 2.4)
+                        p.box(q - .9, 3.2, q + .9, 4.4, '#b9b3a4', edge=E.INK, ew=.07)
+            else:
+                for n in range(9):                              # flowers
+                    a, b, e, h = R[60 + n]
+                    q = -6.2 + n * 1.5
+                    p.line([(q, .9), (q, 1.9)], '#4d7a3a', .10)
+                    p.disc(q, 2.0, .34, ('#d9414a', '#f4f1e8', '#e9b93a')[n % 3], edge=E.INK, ew=.04)
+                for n, (x, wear) in enumerate(((-13.6, 'civil'), (-11.0, 'knit'), (13.4, 'gray'))):
+                    E.man(p, x, .5, (5.9, 5.4, 6)[n], wear, hat=None, face=1 if x < 0 else -1, arm=(24, 30), arm2=(10, 30), nod=16, hair=n + 1, skin=n)
+        f.bloom(.25, 215)
+        big(f, 'after1', 'FOR THE FIFTY', WHITE, 140, delay=when(f, i, .55) - f.q[i][0] if i == c('after1') else 0, y=165)
+        big(f, 'after2', 'STILL THERE', GOLD, 150, delay=.35, y=165)
+        return
+    if i == c('after3'):
+        x0, y0 = E.SEATS[0]
+        f.view(x0 + 3.4, 8.2, mix(62, 70, f.k(i, 0, 3)), 560)
+        theater(f, .0, full=False, play=False)
+        f.veil('#04050c', .55)
+        k = ss((t - when(f, i, .45)) / .5)
+        with f.world() as p:
+            p.box(x0 - 1.1, y0 - .5, x0 + 1.0, y0 + .1, '#120c08')
+            with p.at(x0 + .9, y0 - .02, -62 * k):
+                p.box(-2.0, -.12, 0, .12, '#c79a62', edge=E.INK, ew=.05)
+                with p.at(-.9, .1):
+                    E.chair(p, 0, 0, tone='#e0a92c')
+            q = ss((t - when(f, i, .70)) / .8)
+            with p.clip([(x0 - 6, y0 + .1), (x0 + 6, y0 - .3), (x0 + 6, 30), (x0 - 6, 30)]):
+                E.man(p, x0 - 2.4 + 2.3 * q, y0 + .3 - 2.6 * q, 5.9, 'knit', arm=(50, 30), arm2=(30, 40), lean=12, nod=14, hair=1)
+            E.fatlamp(p, x0 - 4.2, y0 + .6, .8, 1., t)
+            p.lamp(x0 - 1.5, y0 + 2.6, 6, (1, .74, .36), .5)
+        f.bloom(.5, 165)
+        big(f, 'after3', 'SEAT 13', GOLD, 160, delay=.4, y=190)
+        return
+    if i == c('after4'):
+        f.view(mix(-6, 8, f.k(i, 0, 5)), -1.6, 16.4, 560)
+        theater(f, .55, full=False, play=False)
+        f.veil('#04050c', .42)
+        g = ss((t - when(f, i, .20)) / 2.4)
+        with f.world() as p:
+            p.box(-37.4, -20, -35.0, 5, '#24160c')
+            for n in range(48):
+                p.box(-37.2, -20 + n * .5, -35.2, -19.55 + n * .5, tint(E.WOOD[n % 4], .8))
+        E.tunnel(f, -35.0, mix(-34, 44, g), .85, y=10)
+        with f.world() as p:
+            E.prone(p, mix(-34, 44, g) - 6.9, -19.25, 5.7, 'johns', arm=(166 + 10 * math.sin(t * 7), 6), arm2=(172, 6))
+            for q in np.arange(-32, mix(-34, 44, g), 9):
+                p.lamp(q, -19, 6, (1, .8, .44), .5)
+        f.bloom(.5, 165)
+        f.label('GEORGE', 12, -13.4, 190, GOLD, part(f, i, .74))
+        return
+    if i == c('after5'):
+        f.view(mix(-2, 2, f.k(i, 0, 5)), 4.2, 40, 640)
+        f.sky(DAY)
+        f.art(E.camp('summer', 'wild'), -60, 0)
+        E.ground(f)
+        with f.world() as p:
+            for n in range(5):                                  # what is left of the hut: its piers
+                p.box(-19 + n * 8.4, -.6, -17.4 + n * 8.4, .9 + .5 * (n % 2), '#a8a49a', edge=E.INK, ew=.08)
+            for n in range(140):
+                a, b, e, h = R[n]
+                q = -25 + 50 * a
+                p.line([(q, 0), (q + .3 * math.sin(t + n), .5 + .7 * b)], ('#7fa35a', '#5d7f3e', '#a3a05a')[n % 3], .08)
+            x = -9 + 2.3 * u                                    # the radar cart looks into the ground
+            for s in (-.7, .7):
+                p.disc(x + s, .55, .5, '#1c1e24', edge=E.INK, ew=.07)
+            p.box(x - 1.2, .8, x + 1.2, 1.7, '#e0a92c', edge=E.INK, ew=.07, r=.2)
+            p.line([(x - 1.1, 1.6), (x - 2.6, 3.8)], '#3b3f48', .16)
+            p.box(x - 2.5, 3.6, x - 1.5, 4.5, '#22242c', edge=E.INK, ew=.06)
+            p.box(x - 2.4, 3.7, x - 1.6, 4.4, '#7fe0a0')
+            digger(p, x - 4.2, 0, 0, **{**E.walk(t, .7, 4.6), 'arm': (62, 10), 'arm2': (56, 14)})
+            digger(p, 13.6, 0, 1, face=-1, arm=(30, 60), arm2=(50, 40), nod=12)
+            digger(p, 17.4, 0, 2, face=-1, arm=(16, 20))
+            for n in range(5):
+                v = (t * .7 + n / 5) % 1
+                p.line([(x + 5.5 * v * math.sin(q), .4 - 6.5 * v * math.cos(q)) for q in np.linspace(-.7, .7, 12)], SKY, .10, .8 * (1 - v))
+        f.bloom(.25, 215)
+        f.hud('ARCHAEOLOGISTS', '2003', 'LOOKING FOR DICK')
+        return
+    if i == c('after6'):
+        f.view(0, mix(-4.6, -5.6, f.k(i, 0, 3)), mix(30, 26.5, f.k(i, 0, 3)), 520)
+        room(f, 'drain')
+        E.ground(f, dark=.7)
+        f.art(E.door('drain'))
+        E.shaft(f, 2.2, -30, -1.2, .55 + .15 * math.sin(t * 3))
+        with f.world() as p:
+            sump(p, 1., 0., t)
+            for n, x in enumerate((-4.6, 1.2, 6.2)):
+                E.man(p, x, 2.4, 6.1, ('guard', 'officer', 'guard')[n], face=(1, -1, -1)[n], rifle=1 if n != 1 else None, arm=(30 + 10 * math.sin(t * 2 + n), 40), arm2=(-10, 20), skin=n)
+            for n in range(4):
+                p.lamp(2.2, -5 - 7 * n, 4.6, (1, .8, .44), .4)
+            p.box(1.0, -2.7, 3.4, -1.0, '#77746c')
+        f.bloom(.4, 185)
+        k = part(f, i, .30, .3)
+        f.arrow((9.5, -10.5), (3.6, -7.6), GOLD, 14, k)
+        f.label('DICK', 11.8, -12.2, 150, GOLD, k)
+        title(f, i, 'NEVER', '', 150, 670, 190, GREEN, when(f, i, .60) - f.q[i][0])
+        title(f, i, 'FOUND', '', 150, 860, 190, GREEN, when(f, i, .66) - f.q[i][0])
+        return
+    if i == c('after7'):
+        f.view(mix(-.5, .5, f.k(i, 0, 3)), .1, 140, 560)
+        f.sky([(-5, '#a8761f'), (5, '#d9a53a')])
+        f.img = cv2.multiply(f.img, cv2.resize(E._soil('fine'), (W, H)), scale=1 / 128)
+        with f.world() as p:
+            p.poly([(-8, 1.05), (-4, 1.25), (0, 1.0), (4, 1.3), (8, 1.05), (8, -1.1), (4, -1.3), (0, -1.05), (-4, -1.25), (-8, -1.1)], '#8a5a1c')
+            clean = -6 + 12.5 * cl((u - .2) / 2.4)
+            for n in range(8):
+                x = -7.2 + n * 1.86
+                rust(p, x, .05 * math.sin(n * 3), 1.84)
+                q = cl((x + 1.6 - clean) / 1.2)
+                if q > 0:                                       # sand that has not been brushed away yet
+                    p.poly([(x - .1, -.72), (x + .3, .42), (x + 1.0, .66), (x + 1.7, .40), (x + 1.95, -.72)], '#d9a53a', q)
+            for a, b, e, h in R[:50]:
+                v = (a + t * 1.1) % 1
+                p.disc(clean + 1.0 * v + .4 * b, .3 + .9 * (e - .4) - .5 * v * v, .02 + .05 * h, '#f7d263', 1 - v)
+            with p.at(clean + .1, .9 + .16 * math.sin(t * 13), 24 + 9 * math.sin(t * 13)):              # a brush
+                p.poly([(-.42, -.75), (.42, -.75), (.30, 0), (-.30, 0)], '#e9dcb8', edge=E.INK, ew=.04)
+                for n in range(6):
+                    p.line([(-.34 + n * .136, -.72), (-.24 + n * .1, -.05)], '#b9a878', .02)
+                p.box(-.32, 0, .32, .28, '#8d97a3', edge=E.INK, ew=.04)
+                p.poly([(-.2, .28), (.2, .28), (.13, 2.6), (-.13, 2.6)], '#c0392b', edge=E.INK, ew=.04)
+        big(f, 'after7', 'STILL IN LINE', GOLD, 140, delay=when(f, i, .50) - f.q[i][0], y=190)
+        return
+    desk(f, 4)                                                  # the heel of a boot becomes a stamp
+    d = when(f, i, .58)
+    k = ss((t - when(f, i, .22)) / .7)
+    with f.world() as p:
+        paper(p, 420, -30, 780, 640, 3)
+
+        def eagle(x, y, s, tone, a=1.):
+            """A plain bird, wings open."""
+            p.poly([(x - .16 * s, y - .30 * s), (x + .16 * s, y - .30 * s), (x + .20 * s, y + .22 * s), (x, y + .36 * s), (x - .20 * s, y + .22 * s)], tone, a)
+            p.disc(x, y + .42 * s, .12 * s, tone, a)
+            p.poly([(x + .06 * s, y + .48 * s), (x + .26 * s, y + .42 * s), (x + .06 * s, y + .38 * s)], tone, a)
+            for q in (-1, 1):
+                for m in range(4):
+                    p.poly([(x + q * .14 * s, y + (.26 - .11 * m) * s), (x + q * (1.0 - .13 * m) * s, y + (.40 - .20 * m) * s), (x + q * (.92 - .13 * m) * s, y + (.26 - .20 * m) * s), (x + q * .14 * s, y + (.16 - .11 * m) * s)], tone, a)
+        with p.at(420, -30, 3):
+            for m in range(3):
+                p.line([(-320, 240 - 60 * m), (300 - 80 * m, 240 - 60 * m)], '#8d836c', 9)
+            q = ss((t - d) / .08)
+            if q > 0:
+                p.disc(0, -90, 170, None, q, edge='#7a2f86', ew=11)
+                p.disc(0, -90, 146, None, q, edge='#7a2f86', ew=4)
+                eagle(0, -100, 118, '#7a2f86', q)
+        v = t - d
+        lift = 0 if v < 0 else ss((v - .12) / .5)
+        near = ss((v + .45) / .4)
+        x, y = mix(mix(-470, 420, near), -470, lift), mix(mix(10, -110, near), 10, lift)
+        flip = 1 - 2 * k if v < 0 else -1
+        s = 210
+        heel = [(-.78, .62), (.78, .62), (.80, -.10), (.62, -.62), (.0, -.86), (-.62, -.62), (-.80, -.10)]
+        p.poly([(x + a * s + 14, y + b * s - 22) for a, b in heel], '#000000', .35)
+        p.poly([(x + a * s, y + b * s - 16) for a, b in heel], '#17140f')
+        p.poly([(x + a * s, y + b * s) for a, b in heel], '#4a423a', edge=E.INK, ew=7)
+        if k < .5:
+            for a in range(5):                                  # the outside: treads and nails
+                p.line([(x - .6 * s, y + (.42 - .24 * a) * s), (x + .6 * s, y + (.42 - .24 * a) * s)], '#2a241e', 13)
+            for a in range(8):
+                p.disc(x + .62 * s * math.cos(a * .785), y - .04 * s + .56 * s * math.sin(a * .785), 9, '#aab4c0', edge=E.INK, ew=3)
+        else:
+            p.disc(x, y - .06 * s, .60 * s, '#332c25', edge='#6d6256', ew=6)
+            eagle(x, y - .10 * s, .50 * s, '#a89a86')
+    big(f, 'after8', 'A BOOT HEEL', GOLD, 140, y=160)
+
+
+def s_end(f, i0):
+    c, i, t = N, f.i, f.t
+    u = f.since(i)
+    if i == c('end1'):
+        f.view(mix(172, 160, f.k(i, 0, 3)), 2, mix(4.75, 5.0, f.k(i, 0, 3)), 520)
+        outside(f, 'winter', 'dusk', hut='cut')
+        E.shaft(f)
+        E.tunnel(f, 1, 336)
+        E.shaft(f, 336, E.FLOOR, .8)
+        with f.world() as p:
+            v = 336 * cl((u - .3) / 1.7)
+            p.lamp(v, -29, 13, (1, .95, .7), .95)
+        f.bloom(.5, 175)
+        f.s.text('TUNNEL-PROOF', W / 2, 215, 170, WHITE, f.k(i, .02, .15), outline=.08)
+        k = eo((t - when(f, i, .45)) / .35)
+        if k > 0:
+            x = f.s.c
+            for w, tone in ((30, (0, 0, 0)), (20, RED)):
+                x.set_source_rgb(*tone)
+                x.set_line_width(w)
+                x.set_line_cap(1)
+                x.move_to(520, 190)
+                x.line_to(520 + 880 * k, 190 - 60 * k)
+                x.stroke()
+        return
+    if i == c('end2'):
+        ks = part(f, i, -.02, .25), part(f, i, .24, .25), part(f, i, .52, .25)
+
+        def one(g):
+            g.view(0, 0, 210, 560)
+            g.sky([(-3, '#5d4522'), (3, '#8a6a34')])
+            with g.world() as p:
+                for n in range(3):
+                    E.board(p, .08 * math.sin(t + n), 1.0 - 1.0 * n, 2.3, .62, 9 * math.sin(n * 2 + .6 * math.sin(t)), E.WOOD[n])
+
+        def two(g):
+            g.view(0, .42, 205, 560)
+            g.sky([(-3, '#22344a'), (3, '#3f5a78')])
+            with g.world() as p:
+                for n in range(3):
+                    E.can(p, -.95 + .95 * n, -1.4, 1.25)
+                for n in range(2):
+                    E.can(p, -.48 + .95 * n, -.12, 1.25)
+                E.can(p, 0, 1.16, 1.25)
+
+        def three(g):
+            g.view(0, 3.0, 78, 600)
+            g.sky(DAY)
+            g.art(E.camp('summer'), -30, 0)
+            E.ground(g)
+            with g.world() as p:
+                for n in range(6):
+                    E.man(p, -8 + (n * 3.1 + 1.9 * t) % 17, 0, 6, ('blue', 'knit', 'gray')[n % 3], hair=n % 4, skin=n % 4, **E.walk(t, .8, 5.2, n))
+        panels(f, (one, two, three), ks)
+        for n, (word, k) in enumerate(zip(('BOARDS', 'CANS', 'A WALK'), ks)):
+            f.s.text(word, 315 + 645 * n, 180, 130, (WHITE, WHITE, GOLD)[n], k, fit=560)
+        return
+    if i == c('end3'):
+        f.view(mix(346, 350, f.k(i, 0, 3)), 6.4, mix(27, 29, f.k(i, 0, 4)), 640)
+        edge_of_woods(f, 'dawn', .6)
+        k = part(f, i, .50, .3)
+        with f.world() as p:
+            p.lamp(336, .8, 6, (1, .8, .46), .4)
+            for n in range(16):
+                p.disc(339 + n * 1.7, .84, .28, '#5d7196', .9, squash=.4)
+        f.bloom(.4, 190)
+        snowing(f, 120)
+        span(f, (337.4, 4.6), (365.4, 4.6), '', RED, k, w=14)
+        f.label('30 FEET', 351.4, 6.6, 190, RED, k)
+        return
+    if i == c('end4'):
+        f.view(mix(6, 2, f.k(i, 0, 3)), -13.2, mix(18.6, 19.4, f.k(i, 0, 4)), 540)
+        f.sky(DAY)
+        f.art(E.camp('summer', 'wild'), -120, 0)
+        E.ground(f, dark=.86)
+        with f.world() as p:
+            pit = [(-26, .1), (-21, -7), (-17.5, -7), (-14.5, -15), (-11, -15), (-8.6, -23), (-6, -23), (-5, -31), (7, -31), (8, -23), (10.6, -23), (13, -15), (16.5, -15), (19.5, -7), (23, -7), (28, .1)]
+            p.poly(pit, p.shade(0, 0, 0, -31, [(0, '#9dc2cf'), (.12, '#e2bb62'), (.5, '#c08f3c'), (1, '#6d4a1c')]), edge='#5a3c18', ew=.22)
+            for a, b, e, h in R[:70]:
+                x, y = -22 + 46 * a, -30 * b
+                w = 23 - .62 * abs(y)
+                if abs(x - 1) < w:
+                    p.disc(x, y, .10 + .22 * h, '#7a5220', .5, squash=.6)
+            for x0, y0, y1 in ((-19.6, -7, .6), (15.0, -15, -6), (-7.6, -31, -22)):                     # ladders
+                for s in (0, 1.3):
+                    p.line([(x0 + s, y0), (x0 + s + .8, y1)], '#c9d0da', .22)
+                for q in np.arange(y0 + .8, y1, 1.1):
+                    p.line([(x0 + .8 * (q - y0) / (y1 - y0), q), (x0 + 1.3 + .8 * (q - y0) / (y1 - y0), q)], '#c9d0da', .18)
+            digger(p, -20.4, -7, 0, arm=(40, 30))
+            digger(p, 14.6, -15, 1, face=-1, arm=(56 + 14 * math.sin(t * 5), 10), lean=14)
+            digger(p, -3.0, -31, 2, arm=(60 + 14 * math.sin(t * 6), 10), lean=22, nod=12)
+            digger(p, 5.2, -31, 3, face=-1, arm=(50, 30), lean=16, nod=12)
+            for x in (-30, 32, 35.4):
+                digger(p, x, 0, int(x), face=1 if x < 0 else -1, arm=(30, 40), nod=14)
+            p.box(-1.0, -31, 3.2, -28.8, '#6d4a24', edge=E.INK, ew=.12)
+            for n in range(8):
+                p.box(-1.0 + n * .52, -30.9, -.55 + n * .52, -28.9, tint(E.WOOD[n % 4], .72))
+            p.lamp(1, -29.6, 5, (1, .86, .5), .6)
+        f.bloom(.25, 215)
+        f.hud('THE DIG', '2011')
+        k = part(f, i, .60, .3)
+        f.arrow((15, -26.5), (4.2, -29.4), GOLD, 14, k)
+        f.label('HARRY', 18.4, -26.6, 110, GOLD, k, 'c')
+        return
+    k = ss(u / (f.scene.total - f.q[i][0]))                     # the last look
+    f.view(mix(50, 52.6, k), -29.0, mix(82, 128, k), 520)
+    deep(f, .62)
+    E.tunnel(f, 0, 120, lambda x: .34 + .62 * math.exp(-((x - 51.5) / 4.6) ** 2), wire=False, rope=False, rails=False, lamp='none', pipe=True)
+    with f.world() as p:
+        for n in range(10):                                     # sixty-seven years of sand
+            a, b, e, h = R[n]
+            x = 38 + 26 * (n + a) / 10
+            E.heap(p, x, -30, 1.6 + 1.6 * b, .12 + .22 * e, tone='#c9983a', seed=n)
+        for a, b, e, h in R[:40]:
+            v = (a + t * .22) % 1
+            p.disc(42 + 19 * b, -28.05 - 1.85 * v, .012 + .02 * h, '#ffe9b0', .7 * (1 - v))
+        p.box(55.1, -30, 55.7, -29.55, '#e0a92c', edge=E.INK, ew=.04)       # a small work lamp
+        p.disc(55.4, -29.42, .16, '#ffffff', edge=E.INK, ew=.03)
+        p.lamp(55.4, -29.4, 6.5, (1, .88, .58), .5)
+        p.lamp(55.4, -29.4, 1.0, (1, 1, .9), .8)
+    f.bloom(.5, 165)
+
+
+SHOTS = [('open1', s_open), ('camp1', s_camp), ('door1', s_door), ('down1', s_down), ('sand1', s_sand), ('tom1', s_tom), ('win1', s_win), ('night1', s_night), ('run1', s_run), ('after1', s_after), ('end1', s_end)]
 
 
 def draw(f):
@@ -1615,8 +2999,326 @@ def draw(f):
 
 
 def cover(f):
-    draw(f)
+    f.view(0, 0, 60, 400)                                       # the guard and the night above
+    f.sky(NIGHT, 1)
+    f.art(E.camp('winter'), -96, 0, tone=(.50, .58, .84))
+    E.ground(f, .5, dark=.50, warm=(1.0, .92, .92), gray=.9)
+    E.light(f, -15.5, 9.5, 5.0, .4, half=.15, a=.55)
+    with f.world() as p:
+        E.man(p, 5.2, .45, 6.2, 'guard', rifle=1, face=-1, leg=(26, -6), leg2=(-24, -22), arm=(-16, 20), arm2=(18, 20), line=.034)
+    f.view(2.0, -29.0, 92, 880)                                 # the tunnel below, larger
+    E.tunnel(f, -30, 60, 1., rope=True)
+    with f.world() as p:
+        E.rider(p, .2, t=.4, wear='johns', line=.036)
+        p.lamp(4.8, -28.6, 7, (1, .84, .5), .55)
+    f.bloom(.6, 160)
+    f.s.text('TUNNEL-PROOF?', W / 2, 700, 262, GOLD, outline=.08, fit=1800)
 
 
 def sound(m):
-    m.fx(m.boom(), 0)
+    at = lambda key, d=0.: m.at(N(key), d)
+    share = lambda key, u: m.q[N(key)][0] + u * (m.q[N(key)][1] - m.q[N(key)][0])
+    parts = [('open1', 'machine', 1.), ('camp1', 'time', .6), ('camp9', 'machine', .5), ('door4', 'machine', .8), ('down1', 'night', .5), ('down5', 'earth', .6), ('down12', 'machine', .8), ('sand1', 'earth', .75), ('tom1', 'time', .7), ('tom2', 'fire', .8),
+             ('tom5', 'night', .4), ('tom8', 'desert', .5), ('win1', 'time', .5), ('win3', 'earth', .7), ('win9', 'machine', .8), ('win13', 'night', 0.), ('night1', 'night', .5), ('night5', 'fire', .6), ('night8', 'machine', .7), ('night12', 'night', 0.),
+             ('night15', 'fire', .5), ('night18', 'night', .25), ('run1', 'machine', .9), ('run4', 'earth', .5), ('run7', 'night', 0.), ('after1', 'space', 0.), ('after3', 'time', .5), ('after5', 'earth', .5), ('end1', 'machine', .7), ('end4', 'space', .2)]
+    for (key, mood, energy), nxt in zip(parts, parts[1:] + [None]):
+        a, b = max(0, at(key) - .2), at(nxt[0]) - .2 if nxt else m.seconds
+        hush = [(at('night19') - .2, at('night21'))] if key == 'night18' else []
+        m.score(mood, a, b, energy, hush)
+    for key, _ in SHOTS[1:]:
+        m.fx(m.whoosh(.9, 250, 4200), max(0, at(key) - .45), .30)
+
+    def steps(a, b, gap=.52, gain=.22, f=150):
+        for n in range(max(0, int((b - a) / gap))):
+            m.fx(m.knock(f + 14 * (n % 2)), a + n * gap, gain, .25 * (-1) ** n)
+
+    def rails(a, b, gain=.30):
+        """Little wooden wheels on wooden rails."""
+        m.fx(m.rumble(b - a, 160), a, gain)
+        for n in range(max(0, int((b - a) / .23))):
+            m.fx(m.tick(620 + 90 * (n % 3)), a + n * .23, gain * .5, .3 * (-1) ** n)
+
+    def digs(a, b, gap=.46, gain=.30):
+        for n in range(max(0, int((b - a) / gap))):
+            m.fx(m.whoosh(.24, 700, 3600, n % 2 == 0), a + n * gap, gain, .2 * (-1) ** n)
+
+    wind = lambda a, b, gain=.10: m.fx(m.rush(b - a, 180, 900), a, gain)
+    hit = lambda t, gain=.9, f=40: m.fx(m.boom(2., f), t, gain)
+    ping = lambda t, note=76, gain=.28: m.fx(m.ping(note, 1.1), t, gain)
+    # the opening
+    hit(0, .9, 46)
+    rails(0, at('open3'), .42)
+    steps(.1, at('open2') - .2, .74, .34, 120)
+    for n, u in enumerate((.05, .35, .72)):
+        ping(share('open2', u), 72 + 4 * n)
+    m.fx(m.whoosh(1.4, 220, 5200), at('open3') - .3, .5)
+    hit(at('open3', 1.0), .8)
+    for n, u in enumerate((-.02, .36, .74)):
+        m.fx(m.whoosh(.5, 400, 5200), max(0, share('open4', u) - .12), .42)
+        hit(share('open4', u) + .2, .55, 52)
+    steps(at('open5'), at('camp1') - .5, .19, .30, 170)
+    for n in range(18):
+        m.fx(m.tick(1200 + 40 * n), at('open5') + .1 + n * .08, .24)
+    hit(at('open5', 1.4), .9)
+    # four traps
+    wind(at('camp1'), at('camp4'), .12)
+    m.fx(m.bell(2.2, 523), at('camp1', .3), .4)
+    for n in range(4):
+        m.fx(m.knock(130), at('camp3', .35 + .32 * n), .75)
+        ping(at('camp3', .37 + .32 * n), 67 + 2 * n, .22)
+    for key in ('camp4', 'camp5', 'camp7', 'camp8'):
+        hit(at(key), .55, 50)
+    digs(at('camp5', .2), at('camp6') - .2, .9, .45)
+    m.fx(m.rush(1.1, 1800, 7000), at('camp6', .2), .26)
+    m.fx(m.alarm(.5, 392), at('camp6', 1.35), .8)
+    for n in range(6):
+        m.fx(m.ping(88, .8), at('camp7', .5 + .55 * n), .20)
+    m.fx(m.whoosh(1.2, 250, 3200), share('camp8', .30), .4)
+    m.fx(m.whoosh(1.5, 250, 5200), at('camp9'), .45)
+    hit(share('camp9', .62), 1.0, 38)
+    # the doors
+    m.fx(m.flames(at('door2') - at('door1')), at('door1'), .30)
+    m.fx(m.clank(150), share('door1', .55), .55)
+    for u in (.10, .38, .72):
+        m.fx(m.knock(90), share('door2', u), .8)
+    m.fx(m.whoosh(.8, 500, 3200), at('door3', .2), .3)
+    m.fx(m.knock(110), at('door3', .9), .7)
+    for n in range(3):
+        m.fx(m.whoosh(.5, 900, 4800), share('door5', .52 + .13 * n), .35)
+        hit(share('door6', (-.02, .26, .58)[n]) + .05, .7, 50 - 4 * n)
+    m.fx(m.groan(1.2, 90, 120), at('door7', 1.4), .7)
+    m.fx(m.clank(210), at('door7', 2.1), .35)
+    m.fx(m.rush(2.6, 500, 2600), at('door8', .3), .32)
+    m.fx(m.groan(.9, 70, 95), share('door8', .62) + .7, .8)
+    m.fx(m.flames(at('door10') - at('door9')), at('door9'), .50)
+    m.fx(m.clank(150), share('door10', .06), .6)
+    m.fx(m.knock(170), share('door10', .24), .7)
+    steps(share('door10', .32), share('door10', .5), .16, .4, 190)
+    m.fx(m.knock(120), share('door10', .64), .9)
+    m.fx(m.clank(140), share('door10', .82), .8)
+    for n in range(8):
+        m.fx(m.tick(1500), share('door10', .5) + n * .22, .26)
+    # down there
+    steps(at('down1'), at('down2') + .5, .28, .36, 200)
+    for n in range(4):
+        m.fx(m.ping(88, .8), at('down1', 1.0 + .6 * n), .22)
+    hit(at('down2', .3), .9, 34)
+    for n, u in enumerate((.30, .48, .74)):
+        m.fx(m.knock(150 + 30 * n), share('down3', u), .6)
+    m.fx(m.rush(1.5, 300, 1500), share('down3', .74), .25)
+    for n in range(5):
+        m.fx(m.clank(520), at('down4', .35 + n * .75), .42, .3)
+    ping(at('down5', .5), 72)
+    ping(share('down5', .66), 79)
+    digs(at('down5b'), at('down6') - .2)
+    m.fx(m.whoosh(.9, 400, 4200), at('down6', .5), .45)
+    m.fx(m.knock(210), at('down6', 1.35), .8)
+    m.fx(m.rush(1.3, 160, 2200), share('down7', .22), .75)
+    m.fx(m.rumble(1.4, 90), share('down7', .22), .9)
+    for n in range(5):
+        m.fx(m.knock(230 + 10 * n), share('down7', .62) + .22 * n, .55)
+    for n in range(12):
+        m.fx(m.knock(260 - 6 * n), share('down8', .55) + .1 * n, .34)
+    m.fx(m.groan(1.2, 110, 80), share('down8', .75), .6)
+    for n in range(7):
+        m.fx(m.clank(620 + 20 * n), at('down9', .12 + .1 * n), .20)
+    m.fx(m.rush(2.0, 500, 3000), share('down9', .46), .22)
+    for n in range(4):
+        m.fx(m.rush(.75, 260, 1400), at('down10', .1 + 1.1 * n), .42)
+    m.fx(m.flames(at('down12') - at('down11')), at('down11'), .35)
+    m.fx(m.knock(320), share('down12', .47), .6)
+    for n in range(12):
+        m.fx(m.tick(1300 + 60 * n), share('down12', .48) + n * .12, .34, n / 6 - 1)
+    m.fx(m.rumble(1.8, 110), share('down12', .48), .5)
+    rails(at('down13'), at('down13c') - .2, .46)
+    m.fx(m.bell(1.2, 880), at('down13b', .1), .4)
+    m.fx(m.bell(1.2, 988), share('down13b', .62), .4)
+    digs(at('down13c'), at('down14') - .2, .34)
+    m.fx(m.rush(2.4, 700, 4200), share('down14', .45), .35)
+    hit(share('down14', .62), .9)
+    # sand
+    m.fx(m.rush(.9, 700, 4200), share('sand1', .5), .5)
+    hit(share('sand1', .72), .7)
+    m.fx(m.rush(1.9, 500, 4200), at('sand2', .1), .55)
+    hit(at('sand2', 1.6), 1.0, 36)
+    m.fx(m.whoosh(.6, 700, 4200), share('sand3', .45), .35)
+    m.fx(m.rush(1.2, 1500, 7000), share('sand3', .55), .25)
+    ping(share('sand3', .75), 79)
+    m.fx(m.rush(1.6, 1800, 8000), share('sand4', .25), .30)
+    for n in range(5):
+        m.fx(m.whoosh(.22, 500, 2600, n % 2 == 0), share('sand4', .62) + n * .17, .5)
+    steps(at('sand5'), at('sand6') - .3, .52, .42, 130)
+    for n in range(4):
+        m.fx(m.ping(64 + (n % 2) * 3, .3), share('sand5', .56) + n * .26, .32)
+    for n in range(20):
+        m.fx(m.tick(900 + 45 * n), share('sand6', .30) + n * .075, .26, n / 10 - 1)
+    steps(at('sand7'), at('sand8') - .3, .30, .26, 140)
+    for n in range(12):
+        m.fx(m.whoosh(.12, 2500, 7000), share('sand8', .45) + n * .115, .30)
+    # Tom
+    digs(at('tom1'), at('tom1', 2.2), .4, .26)
+    ping(share('tom1', .72), 81)
+    m.fx(m.groan(.7, 90, 130), at('tom2', .4), .8)
+    hit(at('tom2', .55), 1.3, 34)
+    m.fx(m.alarm(.6), at('tom2', .7), .8)
+    for n in range(22):
+        m.fx(m.whoosh(.09, 2200, 7000), at('tom3', .05 + n * .06), .24)
+    hit(at('tom3', 1.4), .9)
+    for u in (.55, 1.35, 2.1):
+        m.fx(m.crack(), at('tom4', u), .22)
+        m.fx(m.ping(93, .6), at('tom4', u + .03), .3)
+    m.fx(m.crowd(share('tom4', .74) - at('tom4') - .2), at('tom4', .2), .5)
+    m.fx(m.explosion(3.6), share('tom4', .74), 1.7)
+    m.fx(m.crack(), share('tom4', .74), 1.0)
+    m.fx(m.crowd(at('tom6') - at('tom5')), at('tom5'), .55)
+    m.fx(m.whoosh(.8, 200, 2600), share('tom5', .45), .5)
+    for n in range(8):
+        m.fx(m.knock(210 + 20 * (n % 3)), at('tom6', .2 + n * .42), .42, .4 * (-1) ** n)
+    hit(share('tom6', .74), .8)
+    for n in range(4):
+        m.fx(m.knock(140 + 15 * n), at('tom7', .1 + n * .35), .4)
+    hit(share('tom7', .52), .7)
+    for n in range(26):
+        m.fx(m.tick(2300), at('tom8') + n * .075, .16)
+    steps(share('tom9', .42), at('tom10') - .3, .30, .34, 130)
+    rails(at('tom10'), at('tom11') - .3, .40)
+    m.fx(m.knock(260), at('tom11', .3), 1.0)
+    for n in range(24):
+        m.fx(m.tick(210), at('tom11', .5) + n * .062, .34)
+    hit(share('tom11', .52), 1.3, 40)
+    # winter
+    wind(at('win1'), at('win3'), .20)
+    digs(at('win1', .3), at('win2') - .3, .5, .26)
+    steps(at('win2'), at('win3') - .3, .52, .3, 110)
+    hit(share('win2', .5), .8)
+    m.fx(m.crowd(at('win7') - at('win3')), at('win3'), .42)
+    m.fx(m.crowd(1.8), at('win4', .1), .8)
+    m.fx(m.groan(.6, 120, 160), share('win5', .56), .7)
+    m.fx(m.rush(1.2, 1500, 7000), share('win5', .7), .4)
+    m.fx(m.rush(2.0, 600, 4200), share('win6', .30), .55)
+    hit(share('win6', .55), .9)
+    ping(share('win7', .34), 76)
+    m.fx(m.crack(), share('win7', .80), .25)
+    m.fx(m.ping(93, .6), share('win7', .80), .3)
+    for u in (.30, .50, .70):
+        m.fx(m.knock(120), share('win8', u), 1.1)
+    for n in range(14):
+        m.fx(m.clank(900 + 30 * n), share('win8b', .42) + n * .07, .14, n / 7 - 1)
+    digs(at('win9'), at('win11') - .3, .4, .34)
+    for n in range(3):
+        m.fx(m.ping(88, .8), at('win9', .3 + .7 * n), .20)
+    m.fx(m.clank(170), at('win10', .2), .6)
+    m.fx(m.whoosh(1.4, 200, 3200), share('win11', .36), .5)
+    hit(share('win11', .60), .7)
+    for n in range(4):
+        ping(share('win12', .02 + .15 * n), 72 + (0, 4, 7, 12)[n], .4)
+    m.fx(m.boom(3.2, 32), at('win13', .2), 1.1)
+    # the night
+    wind(at('night1'), at('night9'), .24)
+    m.fx(m.bell(2.6, 392), at('night1', .2), .5)
+    m.fx(m.crowd(at('night2b') - at('night2')), at('night2'), .35)
+    for n in range(9):
+        m.fx(m.whoosh(.16, 1800, 6000), at('night2b', .12 * n), .22)
+    ping(share('night2b', .62), 81, .4)
+    m.fx(m.knock(80), share('night3', .66), 1.6)
+    hit(share('night3', .66), .9)
+    for n in range(8):
+        m.fx(m.tick(1700), at('night4', .1 + n * .26), .4)
+    steps(at('night5'), at('night5', 1.4), .2, .4, 200)
+    for n in range(5):
+        m.fx(m.knock(85), share('night5', .60) + .12 + n * .55, 1.0)
+        m.fx(m.groan(.4, 80, 70), share('night5', .60) + .1 + n * .55, .5)
+    for n in range(7):
+        m.fx(m.clank(1100), at('night6', .2 + n * .69), .34)
+        m.fx(m.crack(), at('night6', .2 + n * .69), .10)
+    m.fx(m.whoosh(1.2, 300, 2400), at('night7', .4), .4)
+    hit(share('night7', .60), .9, 34)
+    hit(at('night8', .45), 1.5, 30)
+    m.fx(m.groan(2.6, 60, 44), at('night8', .45), .9)
+    ping(share('night9', .05), 74)
+    ping(share('night9', .52), 69)
+    for d in (0, .38):
+        m.fx(m.whoosh(.3, 500, 3600), share('night10', .60) + d, .7)
+        m.fx(m.knock(240), share('night10', .60) + d + .08, .9)
+    rails(at('night10b'), at('night11') - .3, .46)
+    for n in range(10):
+        m.fx(m.tick(1000), share('night11', .58) + .07 * n, .34)
+    m.fx(m.boom(2.6, 30), share('night12', .74), 1.3)
+    m.fx(m.clank(120), share('night12', .74), .8)
+    m.fx(m.whoosh(1.4, 100, 1400, False), share('night12', .74), .6)
+    m.fx(m.rumble(at('night14') - at('night13') + .4, 85), at('night13'), 1.4)
+    m.fx(m.horn(2.6, 330), at('night13', .2), .22)
+    for n in range(4):
+        m.fx(m.boom(1.6, 32), at('night13', .8 + .7 * n), .45)
+    hit(share('night14', .45), .9)
+    m.fx(m.flames(at('night17') - at('night15')), at('night15'), .30)
+    m.fx(m.heart(), at('night15', .6), .6)
+    m.fx(m.heart(), at('night15', 2.2), .6)
+    m.fx(m.rush(1.6, 150, 2400), share('night16', .44), 1.0)
+    m.fx(m.rumble(1.8, 80), share('night16', .44), 1.3)
+    m.fx(m.crack(), share('night16', .44), .5)
+    digs(share('night16', .74), at('night17') - .2, .3, .4)
+    for n in range(12):
+        m.fx(m.tick(900 + 40 * n), at('night17', .15 + n * .09), .30)
+    wind(at('night18'), at('run1'), .26)
+    steps(at('night18', .1), at('night19', .3), .66, .75, 90)
+    m.fx(m.heart(), at('night18', 2.0), .7)
+    m.fx(m.knock(70), at('night19', 1.05), 1.5)
+    m.fx(m.heart(), at('night19', 1.2), .8)
+    m.fx(m.crack(), share('night20', .22), 2.0)
+    m.fx(m.boom(3., 36), share('night20', .22), 1.4)
+    for n in range(10):
+        m.fx(m.whoosh(.16, 900, 3200), share('night20', .22) + .3 + n * .13, .26, n / 5 - 1)
+    steps(at('night21'), at('run1') - .5, .17, .24, 120)
+    # the hunt
+    m.fx(m.horn(2.4, 220), at('run1', .2), .4)
+    steps(at('run1', .2), at('run2') - .2, .25, .34, 100)
+    hit(share('run1', .42), .9)
+    m.fx(m.rumble(2.6, 120), at('run2'), 1.1)
+    for n in range(8):
+        m.fx(m.knock(100), at('run2', .1 + n * .31), .4)
+    ping(share('run2', .64), 81)
+    for n in range(14):
+        m.fx(m.clank(260), share('run3', .30) + n * .08, .22, n / 7 - 1)
+    m.fx(m.horn(2.6, 92), at('run4', .1), .6)
+    m.fx(m.rush(at('run5') - at('run4'), 160, 1100), at('run4'), .26)
+    ping(share('run4', .62), 79, .4)
+    for n, u in enumerate((.18, .55, .78)):
+        ping(share('run5', u), 72 + 3 * n, .3)
+    rails(at('run5'), share('run5', .45), .3)
+    ping(share('run6', .30), 84, .4)
+    for n in range(26):
+        m.fx(m.tick(1900 + 100 * (n % 3)), at('run7', .05 + n * .07), .34, .2 * (-1) ** n)
+    hit(share('run7', .35), .9, 32)
+    for d in (.06, .62):
+        m.fx(m.knock(130), share('run7b', d), 1.0)
+    for g in range(13):
+        m.fx(m.ping(60 - g // 3, 1.2), share('run8', .24) + g * .20, .20, .5 * (-1) ** g)
+    wind(at('run8'), at('run10'), .22)
+    m.fx(m.boom(3., 30), at('run9', .5), .8)
+    for n in range(5):
+        m.fx(m.whoosh(.2, 1200, 5000), at('run10', .1 * n), .26)
+    m.fx(m.boom(3.2, 32), share('run10', .76), 1.6)
+    # what is left
+    for n in range(5):
+        m.fx(m.clank(300 + 30 * n), at('after1', .4 + n * .45), .22)
+    m.fx(m.bell(3., 392), at('after2', .1), .55)
+    m.fx(m.groan(.7, 110, 150), share('after3', .44), .7)
+    digs(share('after4', .2), at('after5') - .3, .42, .32)
+    hit(share('after4', .74), .8)
+    for n in range(5):
+        m.fx(m.ping(88, .9), at('after5', .4 + .8 * n), .24)
+    steps(at('after6'), at('after7') - .3, .5, .3, 140)
+    ping(share('after6', .60), 79, .4)
+    for n in range(12):
+        m.fx(m.whoosh(.16, 2200, 7500, n % 2 == 0), at('after7', .1 + n * .2), .26)
+    m.fx(m.knock(100), share('after8', .58), 1.4)
+    m.fx(m.whoosh(1.5, 300, 4200), at('end1', .2), .4)
+    hit(share('end1', .45) + .2, 1.0)
+    for u in (-.02, .24, .52):
+        m.fx(m.whoosh(.5, 400, 5200), share('end2', u), .36)
+    steps(share('end2', .55), at('end3') - .3, .28, .3, 130)
+    hit(share('end3', .50), 1.3, 32)
+    digs(at('end4', .2), at('end5') - .2, .55, .30)
+    m.fx(m.boom(4., 30), at('end5', .2), .9)
+    m.fx(m.groan(3.4, 62, 54), share('end5', .55), .5)
