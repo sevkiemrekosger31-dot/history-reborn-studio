@@ -3177,7 +3177,7 @@ def sound(m):
         m.fx(m.crack(), at('tom4', u), .22)
         m.fx(m.ping(93, .6), at('tom4', u + .03), .3)
     m.fx(m.crowd(share('tom4', .74) - at('tom4') - .2), at('tom4', .2), .5)
-    m.fx(m.explosion(3.6), share('tom4', .74), 1.7)
+    m.fx(m.explosion(3.6), share('tom4', .74), 1.15)
     m.fx(m.crack(), share('tom4', .74), 1.0)
     m.fx(m.crowd(at('tom6') - at('tom5')), at('tom5'), .55)
     m.fx(m.whoosh(.8, 200, 2600), share('tom5', .45), .5)
@@ -3255,7 +3255,7 @@ def sound(m):
     m.fx(m.boom(2.6, 30), share('night12', .74), 1.3)
     m.fx(m.clank(120), share('night12', .74), .8)
     m.fx(m.whoosh(1.4, 100, 1400, False), share('night12', .74), .6)
-    m.fx(m.rumble(at('night14') - at('night13') + .4, 85), at('night13'), 1.4)
+    m.fx(m.rumble(at('night14') - at('night13') + .4, 110), at('night13'), .55)
     m.fx(m.horn(2.6, 330), at('night13', .2), .22)
     for n in range(4):
         m.fx(m.boom(1.6, 32), at('night13', .8 + .7 * n), .45)
@@ -3263,8 +3263,8 @@ def sound(m):
     m.fx(m.flames(at('night17') - at('night15')), at('night15'), .30)
     m.fx(m.heart(), at('night15', .6), .6)
     m.fx(m.heart(), at('night15', 2.2), .6)
-    m.fx(m.rush(1.6, 150, 2400), share('night16', .44), 1.0)
-    m.fx(m.rumble(1.8, 80), share('night16', .44), 1.3)
+    m.fx(m.rush(1.6, 260, 2400), share('night16', .44), .55)
+    m.fx(m.rumble(1.8, 80), share('night16', .44), .5)
     m.fx(m.crack(), share('night16', .44), .5)
     digs(share('night16', .74), at('night17') - .2, .3, .4)
     for n in range(12):
@@ -3274,7 +3274,7 @@ def sound(m):
     m.fx(m.heart(), at('night18', 2.0), .7)
     m.fx(m.knock(70), at('night19', 1.05), 1.5)
     m.fx(m.heart(), at('night19', 1.2), .8)
-    m.fx(m.crack(), share('night20', .22), 2.0)
+    m.fx(m.crack(), share('night20', .22), 1.5)
     m.fx(m.boom(3., 36), share('night20', .22), 1.4)
     for n in range(10):
         m.fx(m.whoosh(.16, 900, 3200), share('night20', .22) + .3 + n * .13, .26, n / 5 - 1)
@@ -3283,7 +3283,7 @@ def sound(m):
     m.fx(m.horn(2.4, 220), at('run1', .2), .4)
     steps(at('run1', .2), at('run2') - .2, .25, .34, 100)
     hit(share('run1', .42), .9)
-    m.fx(m.rumble(2.6, 120), at('run2'), 1.1)
+    m.fx(m.rumble(2.6, 120), at('run2'), .5)
     for n in range(8):
         m.fx(m.knock(100), at('run2', .1 + n * .31), .4)
     ping(share('run2', .64), 81)
