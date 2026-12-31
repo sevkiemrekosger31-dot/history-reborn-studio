@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "rochester-castle",
+  "title": "It Took 40 Pigs to Bring Down This Castle",
+  "run_id": "53018121499",
+  "attempt": "1",
+  "code": "1bc1f766d538e49fbb09f9af7d89e75a2c6f27dc",
+  "duration_s": 35.37,
+  "quality": {
+    "id": "rochester-castle",
+    "duration": 35.37,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2122,
+    "loudness": -14.5,
+    "peak": -1.2,
+    "moving": 0.985,
+    "darkest_contrast": 25.6,
+    "cover_bytes": 268919,
+    "voice_db": -19.2,
+    "bed_db": -27.2,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "tGr0HOa-zcA",
+    "privacy": "private",
+    "uploaded_at": "2026-12-31T18:40:50.783861+00:00",
+    "description_confirmed": true,
+    "slot": "2027-01-01-17",
+    "publish_at": "2027-01-01T17:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
