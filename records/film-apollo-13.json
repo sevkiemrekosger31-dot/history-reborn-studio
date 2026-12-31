@@ -1,0 +1,31 @@
+{
+  "kind": "films",
+  "episode": "apollo-13",
+  "title": "How Did Apollo 13 Get Home? Inside the Dead Spaceship",
+  "run_id": "52984968561",
+  "attempt": "1",
+  "code": "5b033f7f4fcabc7c9bdef2c5a9e48e2be4199640",
+  "duration_s": 460.4,
+  "quality": {
+    "id": "apollo-13",
+    "duration": 460.4,
+    "size": [
+      1920,
+      1080
+    ],
+    "frames": 13812,
+    "loudness": -14.4,
+    "peak": -1.5,
+    "moving": 0.917,
+    "darkest_contrast": 13.5,
+    "cover_bytes": 188797,
+    "voice_db": -19.0,
+    "bed_db": -29.8,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "day": "2026-12-31",
+  "status": "reserved",
+  "publication": null
+}
