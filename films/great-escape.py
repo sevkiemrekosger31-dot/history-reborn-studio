@@ -293,7 +293,9 @@ def panels(f, painters, ks, gap=16, top=0, bottom=H):
     f._bake()
     n = len(painters)
     wide = (W - gap * (n - 1)) // n
-    out = np.full((H, W, 3), 12, np.uint8)
+    out = cv2.convertScaleAbs(cv2.resize(E._soil()[300:840, :960], (W, H)), alpha=.42)      # earth, until the picture arrives
+    for j in range(1, n):
+        out[:, j * (wide + gap) - gap:j * (wide + gap)] = 10
     for j, (paint, k) in enumerate(zip(painters, ks)):
         if k <= 0:
             continue
@@ -326,7 +328,7 @@ def s_open(f, i0):
     c, i, t = N, f.i, f.t
     if i in (c('open1'), c('open2')):
         x = 106 + 4.6 * t                                       # the man on the cart
-        cx, cy, z = f.track([(0, (112, -15.9, 22.5)), ((c('open2'), -.1), (112, -28.9, 78))], 1.2)
+        cx, cy, z = f.track([(0, (111, -15.2, 24.2)), ((c('open2'), -.1), (112, -28.9, 78))], 1.2)
         if i == c('open2'):
             cx = mix(cx, x + 1.5, f.k(i, -.1, 1.0))
         f.view(cx, cy, z * (1 + .008 * min(t, 4)))
@@ -335,17 +337,18 @@ def s_open(f, i0):
         with f.world() as p:
             E.rider(p, x, t=t)
             if z < 60:
+                p.lamp(109 + 1.7 * t, 3.4, 8, (1, .95, .74), .50)
                 E.man(p, 109 + 1.7 * t, .8, 6.1, 'guard', rifle=1, **E.walk(t, .8, 4.2))
-        E.light(f, 96, 37, 113 + 1.7 * t, 0, half=.16, a=.20)
-        f.bloom(.55, 165)
+        E.light(f, 98, 26, 110.5 + 1.7 * t, 0, half=.15, a=.34)
+        f.bloom(.55, 175)
         snowing(f)
         if i == 0:
             k = 1 - f.k(1, -.2, .2)
-            span(f, (80, -1.4), (80, -27.4), '', WHITE, k, w=8)
-            f.label('30 FEET', 78.4, -9, 74, WHITE, k)
+            span(f, (81, -1.4), (81, -27.4), '', WHITE, k, w=8)
+            f.tag('30 FEET', 81, -8.6, WHITE, k, 70, 'c')
             f.big(0, 'SECRET RAILROAD', 560, 150, GOLD, 'UNDER A PRISON CAMP', -.3)
         else:
-            a, b, e = part(f, i, .05), part(f, i, .35), part(f, i, .72)
+            a, b, e = part(f, i, .24), part(f, i, .44), part(f, i, .76)
             f.arrow((cx - 7.6, -31.9), (cx - 6.8, -30.05), WHITE, 9, a)
             f.label('TRACKS', cx - 7.6, -32.75, 72, WHITE, a, dy=20)
             lx = round((cx + 4 - 5) / 10) * 10 + 5
@@ -748,7 +751,7 @@ def s_door(f, i0):
             p.lamp(0, 4, 5.5, (1, .45, .1), .35 + .06 * math.sin(t * 13))
             E.man(p, 5.4 + .9 * f.k(i, 1.0, .4), 2.3, 6, 'guard', face=-1, arm=(60 - 70 * f.k(i, 1.0, .3), 20), arm2=(-20, 30), lean=6 - 16 * f.k(i, 1.0, .3))
         f.fire(0, 6.7, 10, .8, .7, .22, .6)
-        f.bloom(.6, 160)
+        f.bloom(.45, 200)
         title(f, i, 'HARRY', 'UNDER A HOT STOVE', delay=.0)
         if f.since(i) > 1.0:
             f.label('HOT!', 7.4, 9.0, 80, RED, f.k(i, 1.05, .2), 'l')
@@ -776,7 +779,7 @@ def s_door(f, i0):
         E.man(p, 5.0, 2.3, 5.9, 'knit', face=-1, arm=(30 + 40 * lid, 10), arm2=(20, 20), lean=10 * lid, hair=1)
     f.bloom(.4, 175)
     v = 20 * ss((t - T0[3]) / (f.q[i][1] - T0[3] - .1))
-    f.hud('SHUT IN', f'{int(round(v))} SEC', colour=GREEN if v >= 19.5 else GOLD)
+    f.hud('SHUT IN', f'{int(round(v))} SEC', colour=GREEN if v >= 19.5 else GOLD, a=ss((t - T0[3] + .1) / .2))
 
 
 # what is down there
@@ -1034,10 +1037,10 @@ def s_down(f, i0):
         f.label('HOCKEY STICKS', .7, -26.6, 84, GOLD, ks[1])
         with f.world() as p:                                    # the paddles are the valves
             for s in (-1, 1):
-                with p.at(-4.75 + s * .38, -25.55, -18 * s, .62 + .1 * ks[2]):
+                with p.at(-4.55 + s * .38, -25.55, -18 * s, .62 + .1 * ks[2]):
                     p.box(-.10, -.95, .10, -.3, '#a87a45', ks[2], edge=E.INK, ew=.03)
                     p.disc(0, .15, .52, '#c0392b', ks[2], edge=E.INK, ew=.04, squash=1.1)
-        f.label('PING-PONG PADDLES', -3.9, -25.6, 84, GOLD, ks[2], 'l')
+        f.label('PING-PONG PADDLES', -3.7, -25.6, 84, GOLD, ks[2], 'l')
         return
     if i == c('down11'):
         x = 60
@@ -1260,7 +1263,7 @@ def s_sand(f, i0):
                     for s in (-1, 1):
                         p.disc(s * .36, 1.75, .48, '#4b5b78', edge=E.INK, ew=.05, squash=2.1)
             for n in range(4):
-                x = -13.2 + n * 5.6 + 1.5 * u - 9 * (1 - eo(k))
+                x = -13.2 + n * 5.6 + 1.5 * u - 24 * (1 - eo(k))
                 E.penguin(p, x + 5.6, 0, 3.0, 9 * math.sin(t * 6 + n + 1))
         big(f, 'sand5', 'PENGUINS', GOLD, 170, delay=when(f, i, .56) - f.q[i][0], y=190)
         return
@@ -2465,7 +2468,7 @@ def s_run(f, i0):
         big(f, 'run3', 'TWO WEEKS', WHITE, 150, y=190)
         return
     if i == c('run4'):
-        f.view(mix(12, 20, f.k(i, 0, 4)), 13, 12.4, 560)
+        f.view(mix(12, 19, f.k(i, 0, 4)), 11, 14.6, 560)
         f.sky([(-60, '#10273c'), (0, '#1c4562'), (.01, '#8a93a8'), (40, '#5d6d90'), (110, '#2f3c60')])
         with f.world() as p:
             p.poly([(-120, 0), (-60, 9), (-10, 3), (40, 11), (90, 4), (130, 8), (130, 0)], '#4a5a78')
@@ -2473,18 +2476,17 @@ def s_run(f, i0):
             sea = lambda lo, k: [(x, lo + 1.2 * math.sin(x * .16 + t * 1.6 + lo) + .7 * math.sin(x * .33 - t * 2 * k)) for x in xs]
             p.poly(sea(1, 1) + [(140, -60), (-120, -60)], '#215573')
             E.freighter(p, 6, 2, 1., t)
+            p.lamp(28.5, 5, 15, (1, .78, .42), .62)
             for n, x in enumerate((26.0, 31.0)):
                 E.man(p, x, -3.4, 10.5, ('civil', 'suit')[n], leg=(84, -84), leg2=(76, -80), arm=(40, 60), arm2=(30, 60), hair=n + 1, face=1 if n else -1, nod=10)
-            p.lamp(28.5, 5, 15, (1, .78, .42), .62)
-            p.line(sea(1, 1), '#bfe0f0', .5, .45)
             for lo, tone, a in ((-7.5, '#1c4a66', .85), (-13, '#143a52', .9)):
                 p.poly(sea(lo, -1) + [(140, -60), (-120, -60)], tone, a)
                 p.line(sea(lo, -1), '#8fc0d8', .5, .7)
         f.puffs(-55, 66, 14, 34, 7, 8, '#3a3a44', .4, .2, drift=-60, seed=4)
         f.bloom(.4, 185)
         k = part(f, i, .20, .3)
-        f.arrow((33, 33), (30, 9.5), GOLD, 13, k)
-        f.label('2 NORWEGIANS', 34, 35, 100, GOLD, k)
+        f.arrow((22, 32), (29, 9.5), GOLD, 13, k)
+        f.label('2 NORWEGIANS', 18, 33.6, 100, GOLD, k)
         f.hud('1 AND 2', 'SWEDEN', 'FREE', GREEN, a=part(f, i, .62))
         return
     if i == c('run5'):
@@ -2999,20 +3001,22 @@ def draw(f):
 
 
 def cover(f):
-    f.view(0, 0, 60, 400)                                       # the guard and the night above
-    f.sky(NIGHT, 1)
-    f.art(E.camp('winter'), -96, 0, tone=(.50, .58, .84))
+    f.view(0, 0, 58, 428)                                       # the guard and the night above
+    f.sky([(0, '#2f4a7c'), (4, '#1b2f5a'), (9, '#0c1734')], 1)
+    f.art(E.camp('winter', 'wild'), -60, 0, tone=(.42, .50, .78))
     E.ground(f, .5, dark=.50, warm=(1.0, .92, .92), gray=.9)
-    E.light(f, -15.5, 9.5, 5.0, .4, half=.15, a=.55)
     with f.world() as p:
-        E.man(p, 5.2, .45, 6.2, 'guard', rifle=1, face=-1, leg=(26, -6), leg2=(-24, -22), arm=(-16, 20), arm2=(18, 20), line=.034)
-    f.view(2.0, -29.0, 92, 880)                                 # the tunnel below, larger
-    E.tunnel(f, -30, 60, 1., rope=True)
+        E.tower(p, -9.5, .3, .92, 1)
+        E.fence(p, 7.6, 1, 3)
+    E.light(f, -4.5, 8.2, 3.4, .5, half=.16, a=.50)
     with f.world() as p:
-        E.rider(p, .2, t=.4, wear='johns', line=.036)
-        p.lamp(4.8, -28.6, 7, (1, .84, .5), .55)
-    f.bloom(.6, 160)
-    f.s.text('TUNNEL-PROOF?', W / 2, 700, 262, GOLD, outline=.08, fit=1800)
+        E.man(p, 3.4, .45, 6.4, 'guard', rifle=1, face=-1, leg=(26, -6), leg2=(-24, -22), arm=(-16, 20), arm2=(18, 20), line=.034)
+    f.view(2.0, -29.0, 96, 868)                                 # the tunnel below, larger
+    E.tunnel(f, -30, 60, .92, rope=True)
+    with f.world() as p:
+        E.rider(p, 1.0, t=.4, wear='blue', line=.036, face=1)
+    f.bloom(.45, 200)
+    f.s.text('TUNNEL-PROOF?', W / 2, 704, 262, GOLD, outline=.08, fit=1800)
 
 
 def sound(m):

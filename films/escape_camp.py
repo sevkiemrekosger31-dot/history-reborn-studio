@@ -423,8 +423,8 @@ def camp(season='summer', way='harry'):
             a, b, c, e = r[k]
             x = -160 + 670 * (k + a) / 150
             if way == 'harry' and FENCE2 + 8 < x < WOODS - 3:  # the open strip between the fence and the woods
-                pine(p, x, 2.6, 11 + 4 * b, 100 + k, snow * .8, .74)
-                pine(p, x + 2.2, 2.6, 10 + 4 * c, 400 + k, snow * .8, .78)
+                for q in range(3):
+                    pine(p, x + q * 1.5, 2.8, 5.0 + 2.2 * r[k + 50 * q][1], 100 + k + 300 * q, snow * .8, .84)
                 continue
             pine(p, x, 1.5, 36 + 16 * b, 100 + k, snow * .8, .60 - .22 * c)
         for k in range(230):                                   # bushes at the edge of the woods
