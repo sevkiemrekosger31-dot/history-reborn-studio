@@ -2622,7 +2622,7 @@ def s_run(f, i0):
         for n in range(6):
             k = eo((u - .10 * n) / .35)
             paper(p, -30 + 26 * n, mix(900, 10 - 8 * n, k), 1060, 610, -7 + 2.6 * n)
-        with p.at(100, -30, 6):
+        with p.at(100, mix(900, -30, eo((u - .50) / .35)), 6):  # the lines lie on the last sheet
             for m in range(4):
                 p.line([(-450, 210 - 54 * m), (420 - 110 * (m % 3), 210 - 54 * m)], '#8d836c', 9)
             for m in range(2):
