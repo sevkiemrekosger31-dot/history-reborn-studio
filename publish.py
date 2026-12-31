@@ -119,13 +119,24 @@ def set_cover(youtube, video_id, path, pauses=(0, 10, 30, 60)):
     return note
 
 
+def age(stamp):
+    """Seconds since an upload. Unknown counts as old."""
+    try:
+        at = datetime.fromisoformat(str(stamp).replace('Z', '+00:00'))
+    except ValueError:
+        return float('inf')
+    return (datetime.now(timezone.utc) - (at if at.tzinfo else at.replace(tzinfo=timezone.utc))).total_seconds()
+
+
 def covers():
     """Covers YouTube refused earlier, for example before the channel was verified by phone. Only ever sets a cover."""
     late = []
     for path in sorted(Path('records').glob('*.json')):
         row = json.loads(path.read_text(encoding='utf-8'))
         sent = row.get('publication') or {}
-        if row.get('episode') and sent.get('id') and sent.get('cover') and sent['cover'] != 'accepted':
+        young = age(sent.get('uploaded_at')) < 3600
+        # A cover set while YouTube still works on the video is accepted, but the channel page keeps a frame. So wait an hour.
+        if row.get('episode') and sent.get('id') and sent.get('cover') and sent['cover'] != 'accepted' and not young:
             late.append((sent.get('uploaded_at') or '', path, row))
     if not late:
         return print('Every cover is in place')

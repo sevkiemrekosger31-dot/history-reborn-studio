@@ -138,7 +138,7 @@ class LateCovers(unittest.TestCase):
             try:
                 Path('records').mkdir()
                 for n, state in rows.items():
-                    Path('records', n + '.json').write_text(json.dumps(dict(episode='e' + n, kind='shorts', publication=dict(id='id' + n, uploaded_at='2027-01-0' + n, cover=state))))
+                    Path('records', n + '.json').write_text(json.dumps(dict(episode='e' + n, kind='shorts', publication=dict(id='id' + n, uploaded_at='2026-01-0' + n, cover=state))))
                 youtube = Mock()
                 with patch.dict('sys.modules', upload_youtube=Mock()), patch.object(publish.subprocess, 'run') as draw, \
                         patch.object(publish, 'set_cover', side_effect=lambda y, v, p, w: calls.append(v) or answers.pop(0)), patch.object(publish, 'push') as save:
@@ -151,6 +151,13 @@ class LateCovers(unittest.TestCase):
         calls, drawn, saved, state = self.run_with(['accepted', 'accepted'])
         self.assertEqual((calls, drawn, saved), (['id2', 'id3'], 2, 2))
         self.assertEqual(state, {'1': 'accepted', '2': 'accepted', '3': 'accepted', '4': None})
+
+    def test_waits_while_youtube_works_on_the_video(self):
+        import publish
+        now = datetime.now(timezone.utc)
+        self.assertLess(publish.age(now.isoformat()), 3600)
+        self.assertGreater(publish.age((now - timedelta(hours=2)).isoformat().replace('+00:00', 'Z')), 3600)
+        self.assertEqual(publish.age(None), float('inf'))
 
     def test_still_refused(self):
         calls, drawn, saved, state = self.run_with(['refused_403'])
