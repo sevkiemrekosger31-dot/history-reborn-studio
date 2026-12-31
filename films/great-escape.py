@@ -82,7 +82,7 @@ N = Script([
     ('down11', 'At first, their light is a wick|burning in *mutton fat.*', None, .30),
     ('down12', "Then they steal some wire,|and plug into the *camp's own power.*", None, .30),
     ('down13', 'And the railroad? Wooden rails,|and a cart pulled on a *rope.*', None, .30),
-    ('down13b', 'It even has stations. Two of them,|named after squares in *London.*', None, .30),
+    ('down13b', 'It even has stations. Two of them,|named after places in *London.*', None, .30),
     ('down13c', 'On a good day,|they gain *eight feet.*', None, .30),
     ('down14', 'Everything works.|Except for one thing: *all that sand.*', None, .60),
 
@@ -433,7 +433,7 @@ def s_camp(f, i0):
         elif i == c('camp3'):
             f.view(160, 2, mix(5.2, 4.75, f.k(i, -.2, 1.5)), 480)
         else:
-            f.view(170, 2, 4.9, 540)
+            f.view(170, 2, mix(4.75, 5.05, cl(f.since(i) / 5)), 540)
         outside(f, 'summer', 'day', hut='skin' if i == c('camp1') else 'cut')
         with f.world() as p:
             for n in range(11):
@@ -647,7 +647,7 @@ def s_door(f, i0):
         big(f, 'door4', 'ROGER BUSHELL', WHITE, 130, 'HIS CODE NAME: BIG X', delay=.7, y=165)
         return
     if i == c('door5'):                                        # the plan on his table
-        f.view(0, 0, 1)
+        f.view(0, 0, 1 + .016 * f.since(i))
         f.sky([(-600, '#2a1c10'), (600, '#4a3018')])
         with f.world() as p:
             for n in range(9):
@@ -974,7 +974,7 @@ def s_down(f, i0):
             f.big(i, 'A FRAME FOR EVERY FOOT', 200, 120, GOLD, delay=e2 - f.q[i][0])
         return
     if i == c('down8'):
-        f.view(0, 0, 98, 560)
+        f.view(0, 0, 96 + 2.2 * f.since(i), 560)
         f.sky([(-6, '#241a12'), (6, '#4a3826')])
         d = when(f, i, .55)
         n = int(round(20 - 12 * cl((t - d) / 1.2)))
@@ -1378,7 +1378,7 @@ def s_tom(f, i0):
         big(f, 'tom2', 'FOUND', RED, 210, delay=.55, y=215)
         return
     if i == c('tom3'):
-        f.view(0, 0, 1)
+        f.view(0, 0, 1 + .016 * f.since(i))
         f.sky([(-600, '#2c231b'), (600, '#40342a')])
         with f.world() as p:
             for n in range(8):
@@ -1565,7 +1565,7 @@ def s_tom(f, i0):
         f.hud('U.S. AIRMEN', '0', 'IN THE TUNNEL', RED)
         big(f, 'tom10', 'MARCH 1944', WHITE, 130)
         return
-    f.view(0, 4.6, 74, 620)                                     # and the stunt
+    f.view(0, 4.6, 73 + 1.4 * f.since(i), 620)                  # and the stunt
     f.sky([(-3, '#1c1a22'), (14, '#35323f')])
     with f.world() as p:
         p.box(-14, -4, 14, 0, '#4a3a2c')
@@ -1640,7 +1640,7 @@ def desk(f, seed=0):
     with f.world() as p:
         for n in range(9):
             p.line([(-960, -520 + 128 * n + 6 * math.sin(n + seed)), (960, -512 + 128 * n)], '#1a110a', 5, .8)
-        p.lamp(-200, 300, 1100, (1, .80, .46), .24)
+        p.lamp(-200 + 70 * math.sin(f.t * .9), 300, 1100, (1, .80, .46), .24 + .03 * math.sin(f.t * 1.7))
 
 
 def head(p, x, y, s, n, tone='#667c9e'):
