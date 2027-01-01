@@ -698,8 +698,8 @@ def floes_from_above():
 
 
 def from_above(f, gap, light='day', hole=(80, 17), turn=0., drift=0.):
-    """Draw the floes with a share `gap` of open water between them, and leave room for the ship."""
-    _, cold, tone = LIGHT[light]
+    """Draw the floes with a share `gap` of open water between them, and leave room for the ship. light: a name, or (how blue, how bright)."""
+    cold, tone = LIGHT[light][1:] if isinstance(light, str) else light
     c = lambda u, v: tuple(mix(i, j, cold) * tone for i, j in zip(u, v))
     f.sky([(-900, c((.04, .26, .36), (.02, .10, .19))), (900, c((.05, .32, .43), (.03, .14, .25)))])
     co, si = math.cos(math.radians(turn)), math.sin(math.radians(turn))
@@ -844,11 +844,10 @@ def s_trap(f, i0):
     elif i == c('trap4'):
         k = ss(f.since(i, .1) / 1.5)
         f.view(0, 0, mix(4.9, 5.6, ss(f.since(i) / 3)), 540)
-        from_above(f, mix(.34, .015, k), 'night' if k < .5 else 'gray', turn=-16)
+        from_above(f, mix(.34, .015, k), (mix(.86, .16, k), mix(.72, .94, k)), turn=-16)
         with f.world() as p:
             deck_plan(p, -6, 0, -16, 1.)
-        if k < .5:
-            f.veil('#04081a', .42 * (1 - 2 * k))
+        f.veil('#04081a', .30 * (1 - k))
         big(f, 'trap4', 'CLOSED', RED, 200, delay=when(f, 'trap4', .55), y=230)
     elif i == c('trap5'):
         u = f.since(i)
@@ -2997,7 +2996,7 @@ def s_wait(f, i0):
                 p.disc(x + s_ * 2.6, 2.4, .95, '#8a6f4e', edge=E.INK, ew=.12)                                    # a rolled sleeping bag
                 p.disc(x + s_ * 2.6, 2.4, .5, None, edge='#5d4a32', ew=.14)
                 p.disc(x + s_ * 2.6, 2.4, .2, '#5d4a32')
-        f.veil('#0a1230', .55 * max(0, 1 - 4 * d) * (u > .9))
+        f.veil('#0a1230', .55 * max(0, 1 - 5 * d if u > 1 else 0, (d - .82) / .18))
         f.bloom(.35, 185)
         f.hud('DAY', str(1 + int(127 * cl(f.since(i, .1) / (f.q[i][1] - f.q[i][0])))), 'OF WAITING')
         if not f.clean:
