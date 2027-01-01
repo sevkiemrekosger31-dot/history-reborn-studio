@@ -5,10 +5,9 @@ Length, beam, draught, the three masts, the open engine room and the thick bow f
 import functools
 import math
 
-import cv2
 import numpy as np
 
-from studio.cut import H, W, Art, cl, mix, ss, tint
+from studio.cut import H, W, Art, cl, mix, tint
 
 INK = '#101318'
 SKIN = ('#e6b78c', '#d3a077', '#efc7a0', '#c48d62')
@@ -244,13 +243,13 @@ def plain(f, cold=0., tone=1., seed=3, near=1.):
     with f.world() as p:
         for layer, (h, k, a, b) in enumerate(((15, .9, (.74, .85, .92), (.24, .33, .52)), (9, 1.6, (.84, .92, .97), (.33, .44, .66)), (4.5, 3., (.93, .97, 1.), (.46, .58, .80)))):
             cell = 46 / k
-            pts = [(lo, -3)]
+            pts = [(lo, -.2)]
             for i in range(int(lo / cell) - 1, int(hi / cell) + 2):
                 r = rnd((i * 37 + layer * 911 + seed) % 99991, 1, 6)[0]
                 x = i * cell
                 top = h * near * (.25 + .75 * r[0] ** 2)
                 pts += [(x + cell * .12 * r[1], h * .16 * near), (x + cell * (.28 + .12 * r[2]), top), (x + cell * (.42 + .1 * r[3]), top * (.74 + .2 * r[4])), (x + cell * .78, h * .2 * near)]
-            p.poly(pts + [(hi, -3)], c(a, b))
+            p.poly(pts + [(hi, -.2)], c(a, b))
 
 
 def water(f, cold=0.):
@@ -640,7 +639,6 @@ def section(p, kind='full', squeeze=0., lit=1., broken=0., t=0., people=True):
     """A slice through the ship. kind: 'full' with both rows of beams, 'engine' with the open engine room, 'fram'."""
     half = shape('fram' if kind == 'fram' else 'end', squeeze)
     out = [(-x, y) for x, y in half[::-1]] + half[1:]
-    k = .84 if kind == 'fram' else .87
     thick = 2.4 if kind == 'fram' else 1.9
     inn = []
     for n, (x, y) in enumerate(out):                                          # the same line, moved inwards
@@ -921,12 +919,12 @@ def rowing(p, x, y, t=0., n=5, s=1., face=1, turn=0., oars=True, wear=None, tone
             p.line([(-11.2, 3.6), (-8.4, 3.9)], '#8a5f34', .2)
             sailor(p, -8.6, 1.5, 5.4, 'boss', sit=True, leg=(76, -66), leg2=(66, -60), arm=(28, 50), arm2=(12, 50), hair=seed % 4, skin=seed % 4)
         for k in range(n):
-            q = -4.6 + k * 13.0 / max(1, n - 1)
+            q = -4.8 + k * 10.6 / max(1, n - 1)
             sailor(p, q, 1.3, 5.3, wear[(k + seed) % len(wear)], sit=True, leg=(78, -70), leg2=(70, -64), arm=(62 + 16 * a, 16 - 10 * a), arm2=(56 + 16 * a, 18 - 10 * a), lean=10 * a, face=1, skin=(k + seed) % 4, hair=(k * 2 + seed) % 4)
         lifeboat(p, 0, 0, 22.5, tone)
         if oars:
             for k in range(0, n):
-                q = -4.6 + k * 13.0 / max(1, n - 1) + 2.2
+                q = -4.8 + k * 10.6 / max(1, n - 1) + 2.2
                 p.line([(q - .2 - 1.1 * a, 4.3), (q + 1.4 + 3.2 * a, -1.2 + .8 * max(0, math.cos(t * 2.6 + seed)))], INK, .32)
                 p.line([(q - .2 - 1.1 * a, 4.3), (q + 1.4 + 3.2 * a, -1.2 + .8 * max(0, math.cos(t * 2.6 + seed)))], '#b98a54', .20)
         if lit:

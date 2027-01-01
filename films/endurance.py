@@ -2,11 +2,10 @@
 import functools
 import math
 
-import cv2
 import numpy as np
 
 from films import endurance_ship as E
-from studio.cut import GOLD, GREEN, H, MID, RED, SKY, W, WHITE, Art, Script, cl, eo, mix, shot_of, ss, tint
+from studio.cut import GOLD, GREEN, H, RED, SKY, W, WHITE, Art, Script, cl, eo, mix, shot_of, ss, tint
 
 ID = 'endurance'
 TOPIC = "Shackleton's Endurance"
@@ -404,10 +403,10 @@ def s_open(f, i0):
     if i == c('open1'):
         u = min(t, 5)
         turn, lift = -8.5 - .5 * u, 5.0 + .35 * u
-        f.view(mix(6, 2, ss(u / 4)), mix(18, 15, ss(u / 4)), mix(9.6, 11.2, ss(u / 4.5)), 590)
+        f.view(mix(6, 2, ss(u / 4)), mix(18, 15, ss(u / 4)), mix(10.6, 12.0, ss(u / 4.5)), 600)
         f.shake(2.6 + 2.2 * abs(math.sin(t * 1.7)))
         outdoors(f, 'dusk')
-        heap(f, -36, -18, 58, 15, 'dusk', 21, 6.5, 26)           # ice underneath lifts the stern
+        heap(f, -36, -14.5, 60, 17, 'dusk', 21, 6.5, 32)         # ice underneath lifts the stern
         sheet(f, -400, -60, 'dusk', deep=10)
         sheet(f, 64 - .6 * u, 420, 'dusk', deep=10, seed=4)
         heap(f, -92, 2, 52, 15, 'dusk', 5, 6)
@@ -469,13 +468,13 @@ def s_open(f, i0):
                     p.line(q, colour, w + more, a, dash=[1.1, .9])
         f.bloom(.55, 165)
         months = ('OCTOBER 1915', 'NOVEMBER 1915', 'DECEMBER 1915', 'JANUARY 1916', 'FEBRUARY 1916', 'MARCH 1916', 'APRIL 1916', 'MAY 1916', 'JUNE 1916', 'JULY 1916', 'AUGUST 1916')
-        f.hud('HELP ARRIVES', months[int(10 * cl(f.since(i, .1) / 1.5))].split()[0], months[int(10 * cl(f.since(i, .1) / 1.5))].split()[1])
+        f.hud('STILL WAITING', months[int(10 * cl(f.since(i, .1) / 1.5))].split()[0], months[int(10 * cl(f.since(i, .1) / 1.5))].split()[1])
         big(f, 'open4', '10 MONTHS', GOLD, 170, delay=when(f, 'open4', .55))
     else:
         f.sky([(-600, '#071624'), (600, '#12324a')])
         for a, b, e, g in R[:60]:
             f.s.dot(a * W, b * H, 2 + 2 * g, (.7, .9, 1), .25)
-        k = lambda n: cl((f.since(i) - .035 * n) / .2)
+        k = lambda n: cl((f.since(i, -.25) - .008 * n) / .2)
         figures(f, 28, 14, 220, 560, 114, 320, 250, lambda n: GOLD if part(f, i, .35 + .012 * n) > .5 else (.55, .66, .76), k)
         big(f, 'open5', 'HOW DID ALL 28 GET HOME?', GOLD, 130, delay=when(f, 'open5', .3), y=190)
 
@@ -623,8 +622,7 @@ def s_plan(f, i0):
         f.view(mix(4, 7, ss(u / 5)), 7.0, 31, 600)
         outdoors(f, 'day', ice=False, near=.6)
         E.plain(f, 0, 1, 9, .7)
-        f.sky  # the ship's rail on the left, the ice on the right
-        with f.world() as p:
+        with f.world() as p:                                       # the ship's rail on the left, the ice on the right
             p.poly([(-34, -8), (-7.4, -8), (-5.6, 3), (-4.6, 9.2), (-34, 8.2)], '#f3eee0', edge=E.INK, ew=.22)
             for y in np.arange(-6, 8, 1.25):
                 p.line([(-34, y), (-6.6 + y * .16, y + .6)], '#b9b09a', .09, .8)
@@ -895,7 +893,6 @@ def s_trap(f, i0):
                 a = 60 + 70 * max(0, math.sin(t * 4 + n * 2))
                 E.sailor(p, x, 1.7, 5.9, ('tan', 'green', 'boss')[n], arm=(a, 20), arm2=(a - 8, 24), lean=16 - a * .08, skin=n, hair=n)
                 pick(p, x + 2.2 + 1.1 * math.cos(math.radians(a - 90)), 4.6 + .045 * (a - 60), -70 + (a - 60) * .9, .95)
-                f.burst
         for n, x in enumerate((97.4, 110.4, 119.4)):
             for m in range(3):
                 f.burst(x, 2, f.q[i][0] + .3 * n + m * 1.57, 12, 12, '#ffffff', .28, .8, seed=n * 7 + m)
@@ -958,7 +955,7 @@ def s_trap(f, i0):
         u = f.since(i)
         d = ss(u / 1.5)
         f.view(8, 27, 7.6, 640)
-        sky = [tuple(mix(a, b, d) for a, b in zip(DUSK[n], NIGHT[n])) if False else (DUSK[n][0], tuple(mix(a, b, d) for a, b in zip(hexa(DUSK[n][1]), hexa(NIGHT[n][1])))) for n in range(4)]
+        sky = [(DUSK[n][0], tuple(mix(a, b, d) for a, b in zip(hexa(DUSK[n][1]), hexa(NIGHT[n][1])))) for n in range(4)]
         f.sky(E.water(f, mix(.5, .86, d)) + sky, d)
         with f.world() as p:
             with p.clip([(-120, .5), (-30, .5), (-30, 40), (-120, 40)]):
@@ -1149,7 +1146,7 @@ def s_weak(f, i0):
         sheet(f, 96.5 + 2.2 * split, 420, 'day', deep=6, seed=4)
         E.place(f, 'skin' if i == c('weak1') else 'inside', dx, 0, 1.1 * math.exp(-max(0, v) * 1.5) * (v > 0))
         for n in range(3):
-            f.burst(70 + 2 * n, 1.5, hit + .05 * n, 40, 30, ('#ffffff', '#cfeefc')[n % 2], .6, 1.5, seed=n)
+            f.burst(70 + 2 * n, 1.5, hit + .05 * n, 40, 30, ('#ffffff', '#cfeefc')[n % 2], .32, 1.5, seed=n)
         waves(f, .7, x1=62, front=.12)
         if i == c('weak1'):
             k = part(f, i, .72)
@@ -1337,12 +1334,10 @@ def s_weak(f, i0):
             p.lamp(-1.4, 5.2, 8, (1, .8, .46), .7)
             with p.at(-1.6, 2.85, 0, .046):                         # a model of the ship on the table
                 p.poly(E.hull(), '#26282e', edge=E.INK, ew=2)
-                p.c.translate(0, 0)
                 for x, h in E.MASTS:
                     p.line([(x, 8), (x, h)], '#c98f52', 2.4)
                 p.line([(66, 12), (98, 22)], '#c98f52', 2.4)
             E.sailor(p, -7.4, 0, 6.2, 'suit', arm=(46, 22), arm2=(30, 40), nod=12, beard=False, hat='none', hair=2)
-            p.box(-.5, 4.9, .3, 5.0, '#1a1512')
         f.bloom(.5, 170)
         big(f, 'weak12', 'HE KNEW', RED, 200, delay=when(f, 'weak12', .68), y=230)
     elif i == c('weak13'):
@@ -1525,8 +1520,8 @@ def s_crush(f, i0):
                     p.box(-2.5, h, 2.3, h + .5, '#777d88')
             splinters(p, x + 2, y - 1, int(14 * k), 2.6, 4)
             splinters(p, x + 2.5, y - 8, int(12 * k), 2.4, 9)
-        f.burst(-64, -2, f.q[i][0] + 1.2, 60, 26, '#e9c38c', .5, 1.4, seed=3, up=False)
-        f.burst(-64, 2, f.q[i][0] + 1.2, 40, 24, '#eaf7ff', .6, 1.2, seed=4)
+        f.burst(-64, -2, f.q[i][0] + 1.2, 44, 26, '#e9c38c', .24, 1.4, seed=3, up=False)
+        f.burst(-64, 2, f.q[i][0] + 1.2, 30, 24, '#eaf7ff', .28, 1.2, seed=4)
         f.bloom(.4, 175)
         f.label('RUDDER', -73.6, 9.8, 92, RED, part(f, i, .62))
         f.arrow((-73.6, 9.2), (-70.4, -2.6 - 3 * k), RED, 15, part(f, i, .62))
@@ -2101,7 +2096,7 @@ def s_isle(f, i0):
         f.hud('LAST STOOD ON LAND', f'{int(497 * eo(f.since(i, .3) / 2.2))} DAYS', 'AGO')
     elif i == c('isle5'):
         u = f.since(i)
-        f.view(0, mix(18, 26, ss(u / 4)), mix(13, 9.5, ss(u / 4)), 640)
+        f.view(0, mix(12, 16, ss(u / 4)), mix(19, 14.5, ss(u / 4)), 640)
         outdoors(f, 'gray', ice=False)
         island(f, 'gray', 8, .78)
         beach(f, 'gray')
@@ -2131,7 +2126,7 @@ def s_isle(f, i0):
         q = E.polar(-46, -57.8)
         chart(f, q[0] + .3, q[1] + 1.4, mix(70, 66, k))
         a = E.dotted(f, E.CROSSING, k, GOLD, 16)
-        pin(f, 'elephant', 'ELEPHANT ISLAND', WHITE, 1, 62, dx=10, dy=74)
+        pin(f, 'elephant', 'ELEPHANT ISLAND', WHITE, 1, 62, dx=-34, dy=10, align='r')
         pin(f, 'georgia', 'WHALING STATION', GREEN, part(f, i, .05), 62, dx=36, dy=20, align='l')
         f.s.dot(*f.px(*a), 15, GOLD)
         big(f, 'isle7', '800 MILES', GOLD, 160, 'IN A LIFEBOAT', delay=when(f, 'isle7', .40), y=180)
@@ -2422,9 +2417,9 @@ def s_boat(f, i0):
         E.rollers(f, .9, 44, .85, .8, front=False, back=True)
         with f.world() as p:
             with p.at(0, y + .1, a * .5):
-                E.caird(p, t, men=0, sail=-1, ice=.25)
                 p.line([(-11.0, 3.9), (-7.4, 4.4)], '#8a5f34', .22)
                 E.sailor(p, -8.6, 2.1, 5.9, 'boss', sit=True, leg=(80, -70), leg2=(70, -66), arm=(36, 46), arm2=(16, 46), face=1 if k < .2 else -1, nod=-14 * k)
+                E.caird(p, t, men=0, sail=-1, ice=.25)
                 p.lamp(4, 3.4, 6, (1, .7, .35), .35)
         E.rollers(f, .9, 44, .85, .8, back=False)
         f.label('CLEAR SKY?', -2, 15.6, 110, SKY, part(f, i, .6))
@@ -2439,7 +2434,7 @@ def s_boat(f, i0):
             p.poly([(x, E.swell(x, t, 1.6, 44)[0] + 6 * math.exp(-((x - d - 24) / 26) ** 2)) for x in np.linspace(-130, 130, 120)] + [(130, -90), (-130, -90)], p.shade(0, 4, 0, -24, [(0, '#12425c'), (1, '#04101c')]))
             crest = [(d - 110, -8), (d - 84, 10), (d - 56, 32), (d - 30, 50), (d - 8, 60), (d + 6, 61), (d + 16, 57), (d + 20, 50), (d + 15, 47), (d + 10, 42), (d + 9, 33), (d + 13, 22), (d + 22, 11), (d + 36, 3), (d + 58, -3)]
             q = E.smooth(crest, 2)
-            p.poly(q + [(d + 58, -90), (d - 110, -90)], p.shade(0, 62, 0, -12, [(0, '#3f86a4'), (.25, '#1d5876'), (.7, '#0d3148'), (1, '#071c2e')]), edge='#0a1620', ew=.4)
+            p.poly(q + [(d + 58, -6), (d - 110, -6)], p.shade(0, 62, 0, -6, [(0, '#3f86a4'), (.25, '#1d5876'), (.7, '#0f3a52'), (1, '#0d3045')]))
             for n in range(9):                                            # the face of the wave
                 v = n / 9
                 p.line([(d + mix(13, 46, v) - 2 * math.sin(w * 3) + 5 * w * w, mix(44, 4, v) + 6 * w) for w in np.linspace(-.6, .7, 8)], '#6fb3cf', .30, .5)
@@ -2585,7 +2580,7 @@ def s_climb(f, i0):
                 p.poly(q, '#f8f1da', edge='#3a2f22', ew=.42)
                 p.line([(x * 1.0, y) for x, y in q], '#8fb0b8', .9, .35)
                 for n in range(0, len(q) - 1, 2):                          # only the coast has been drawn
-                    (x0, y0), (x1, y1) = q[n], q[n + 1]
+                    x0, y0 = q[n]
                     m = (-3.0, 2.2)
                     d = math.hypot(m[0] - x0, m[1] - y0)
                     p.line([(x0, y0), (x0 + (m[0] - x0) / d * 1.5, y0 + (m[1] - y0) / d * 1.5)], '#6a5a42', .16)
@@ -2601,7 +2596,7 @@ def s_climb(f, i0):
         f.view(0, 0, 1, 540)
         f.sky([(-600, '#58647a'), (600, '#8fa0b6')])
         with f.world() as p:
-            with p.at(-40, 20, 8):
+            with p.at(-40, -50, 8):
                 sole = E.smooth([(-620, -20), (-600, 130), (-470, 178), (-300, 130), (-140, 112), (60, 168), (300, 196), (500, 140), (600, 10), (560, -130), (380, -196), (140, -168), (-120, -112), (-300, -140), (-470, -178), (-600, -130), (-620, -20)])
                 p.poly([(x + 14, y - 20) for x, y in sole], '#0d0f14', .5)
                 p.poly(sole, '#3a2a1e', edge=E.INK, ew=10)
@@ -2623,7 +2618,7 @@ def s_climb(f, i0):
             a = t * 7
             n = min(8, max(0, int((f.since(i, .15)) / .22)))
             x, y = [( -500, 70), (-500, -70), (-400, 0), (60, 70), (60, -80), (220, 0), (360, 100), (360, -100), (490, 0)][n]
-            x, y = E.at(x, y, -40, 20, 8)
+            x, y = E.at(x, y, -40, -50, 8)
             with p.at(x, y, -38):                                            # the screwdriver
                 w = 9 + 3 * abs(math.sin(a))
                 p.box(-w, 30, w, 210, '#b9c0c8', edge=E.INK, ew=5)
@@ -2748,7 +2743,7 @@ def s_climb(f, i0):
             for n in range(9):
                 E.chunk(p, -15 + 3.8 * n + math.sin(n * 5), hill(-15 + 3.8 * n) - .1, 1.0 + .6 * (n % 3), .7, n * 31, n + 60, 1, .5)
         for n in range(4):
-            f.burst(-6 + 4 * n, 3.0, f.q[i][0] - .05 + .05 * n, 46, 17, '#ffffff', .34, 1.5, seed=n)
+            f.burst(-6 + 4 * n, 3.0, f.q[i][0] - .05 + .05 * n, 46, 17, '#ffffff', .30, .85, seed=n)
         f.bloom(.35, 185)
         big(f, 'climb9', 'ALIVE', GREEN, 200, delay=when(f, 'climb9', .5), y=230)
     elif i == c('climb10'):
@@ -3128,7 +3123,7 @@ def s_wait(f, i0):
         f.view(0, 0, 1)
         for a, b, e, g in R[:60]:
             f.s.dot(a * W, b * H, 2 + 2 * g, (.7, 1, .85), .25)
-        figures(f, 22, 11, 260, 600, 140, 290, 245, lambda n: GREEN, lambda n: cl((f.since(i) - when(f, 'wait11', .45) - .045 * n) / .15))
+        figures(f, 22, 11, 260, 600, 140, 290, 245, lambda n: GREEN if f.since(i) - when(f, 'wait11', .45) > .045 * n else (.22, .42, .37), lambda n: cl((f.since(i, -.25) - .008 * n) / .2))
         f.hud('RESCUED AFTER', f'{int(128 * eo(f.since(i, .1) / 1.4))} DAYS', colour=GOLD)
         big(f, 'wait11', '22 OUT OF 22', GREEN, 170, delay=when(f, 'wait11', .72), y=215)
 
@@ -3233,7 +3228,7 @@ def s_truth(f, i0):
         with f.world() as p:
             p.lamp(0, 2, 30, (1, .6, .4), .35)
             for n, x in enumerate((-13, 0, 13)):
-                k = part(f, i, .05 + .18 * n, .4)
+                k = ss((f.since(i) + .25 - .42 * n) / .4)
                 p.c.push_group()
                 E.ridge(p, x, .5, 7.4, 2.5, 50 + n, .92, .45, 1.9, 12)
                 cross(p, x, 2.0, 1.0, (-2, 1, 3)[n])
@@ -3241,7 +3236,7 @@ def s_truth(f, i0):
                 p.c.paint_with_alpha(k)
         snowing(f, 110, .7, 3, .03)
         for n, (x, name) in enumerate(((-13, 'SPENCER-SMITH'), (0, 'MACKINTOSH'), (13, 'HAYWARD'))):
-            f.label(name, x, -2.6, 54, WHITE, part(f, i, .3 + .18 * n, .3))
+            f.label(name, x, -2.6, 54, WHITE, ss((f.since(i) - .15 - .42 * n) / .3))
 
 
 def robot(p, x, y, t, s=1., face=1):
@@ -3559,9 +3554,11 @@ def s_end(f, i0):
                 for k in range(3):
                     v = (t * .5 + k / 3) % 1
                     notes(p, 1.1 + .35 * math.sin(k * 2 + v * 4), .2 + 3.2 * v, .26, 1 - v)
-        panels(f, (lid, boot, tune), (1, part(f, i, .36, .3), part(f, i, .66, .3)))
+        ks = (1, part(f, i, .40), part(f, i, .70))
+        panels(f, (lid, boot, tune), [cl((f.since(i) + .30 - .12 * n) / .3) for n in range(3)])
         for n, word in enumerate(('A LID', 'SCREWS', 'A BANJO')):
-            f.s.text(word, 315 + 645 * n, 170, 112, GOLD, (1, part(f, i, .40), part(f, i, .70))[n], fit=560)
+            f.s.pill(645 * n, 0, 629, H, (.02, .03, .06), .72 * (1 - ks[n]), .1)
+            f.s.text(word, 315 + 645 * n, 170, 112, GOLD, ks[n], fit=560)
     elif i == c('end4'):
         u = f.since(i)
         f.view(mix(-4, 2, ss(u / 5)), 8.2, 19, 640)
@@ -3592,7 +3589,7 @@ def s_end(f, i0):
                 f.s.text(str(n + 1), x, 232, 118, WHITE, k, outline=0, shadow=False)
     else:
         u = f.since(i)
-        k = f.k(i, when(f, 'end5', .36), 2.0)
+        k = f.k(i, when(f, 'end5', .32), 1.7)
         f.view(0, mix(-103, 5, k), mix(17, 12.5, k), 560)
         f.sky([(-900, '#02080d'), (-130, '#041019'), (-60, '#062a3a'), (-12, '#0f5268'), (-.01, '#1f7f92')] + LOW)
         with f.world() as p:
@@ -3645,7 +3642,7 @@ def cover(f):
     turn, lift = -9, 4
     f.view(9, 9, 12.3, 670)
     outdoors(f, 'dusk')
-    heap(f, -34, -17, 70, 16, 'dusk', 21, 8, 30)
+    heap(f, -34, -14.5, 70, 17, 'dusk', 21, 8, 34)
     sheet(f, -400, -59, 'dusk', deep=10)
     sheet(f, 63, 420, 'dusk', deep=10, seed=4)
     heap(f, -86, 2, 48, 19, 'dusk', 5, 7)
