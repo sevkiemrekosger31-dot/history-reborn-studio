@@ -725,6 +725,15 @@ def section(p, kind='full', squeeze=0., lit=1., broken=0., t=0., people=True):
 
 
 # --- the lifeboat James Caird ----------------------------------------------------------------------
+def _watch(p, men):
+    """The men on deck: one steers."""
+    for n in range(men):
+        x = (-8.9, -6.4, -4.3)[n]
+        if n == 0:
+            p.line([(-11.0, 3.9), (-8.0, 4.2)], '#8a5f34', .20)
+        sailor(p, x, 2.0, 5.2, ('boss', 'wool', 'smock')[n], sit=True, leg=(80, -70), leg2=(70, -66), arm=((40, 30), (30, 40), (34, 40))[n], arm2=(16, 46), lean=7, skin=n, hair=n, nod=6)
+
+
 def caird(p, t=0., cut=0., canvas=1., men=3, sail=1., ice=0., below=True, raised=1., ballast=1.):
     """22.5 feet long, centred on x = 0, y = 0 is the water outside. cut 1 opens her side. All parts may be added one by one."""
     top = lambda x: 2.1 + .9 * raised + .95 * abs(x / 11.2) ** 2.2
@@ -743,6 +752,8 @@ def caird(p, t=0., cut=0., canvas=1., men=3, sail=1., ice=0., below=True, raised
         p.poly([(3.6, 11.4), (11.2, 3.7), (4.4, 4.6)], '#e6dbc0', edge='#5d5340', ew=.12)
         p.line([(3.2, 12.4), (11.4, 3.5)], '#3a352c', .07)
         p.line([(3.2, 12.4), (-7.6, 8.8)], '#3a352c', .07)
+    if cut < .5:
+        _watch(p, men)
     hullc = '#ded4bc'
     p.poly(out, hullc if cut < .5 else '#8a6136', edge=INK, ew=.20)
     with p.clip(out):
@@ -787,13 +798,9 @@ def caird(p, t=0., cut=0., canvas=1., men=3, sail=1., ice=0., below=True, raised
             l = ice * (.5 + 1.5 * b)
             p.poly([(x - .17, top(x) + .1), (x + .17, top(x) + .1), (x + .02, top(x) - l)], '#e9f7fd', .95)
         p.line([(3.2, 3.6), (3.2, 12.2)], '#e9f7fd', .30 * ice, .8)
-    for n in range(men):                                                    # the watch on deck: one steers
-        x = (-8.9, -6.4, -4.3)[n]
-        if n == 0:
-            p.line([(-11.0, 3.9), (-8.0, 4.2)], '#8a5f34', .20)
-        sailor(p, x, 2.0, 5.2, ('boss', 'wool', 'smock')[n], sit=True, leg=(80, -70), leg2=(70, -66), arm=((40, 30), (30, 40), (34, 40))[n], arm2=(16, 46), lean=7, skin=n, hair=n, nod=6)
-    if cut < .5 or True:
-        p.line([(x, top(x)) for x in xs], '#7a5230', .24)
+    if cut >= .5:
+        _watch(p, men)
+    p.line([(x, top(x)) for x in xs], '#7a5230', .24)
 
 
 # --- the island hut ---------------------------------------------------------------------------------
@@ -834,6 +841,97 @@ def upturned(p, x, y, l=22.5, cut=False, tone='#ded4bc'):
             with p.clip(a):
                 for q in np.arange(-10.5, 11, 1.5):
                     p.line([(q, -1), (q, 4)], '#57402a', .16)
+
+
+# --- rock, waves and smaller boats ---------------------------------------------------------------------
+def massif(p, x0, x1, base, h, seed=1, rock=('#6f7884', '#434b57'), snow='#eef5fb', shade_=.0, cap=.42, jag=1., n=72):
+    """A jagged mountain front with snow on its shoulders, lit from the left."""
+    r = rnd(seed, 200)
+    xs = np.linspace(x0, x1, n)
+    u = (xs - x0) / (x1 - x0)
+    env = np.minimum(1, np.minimum(u, 1 - u) * 5) ** .8
+    y = np.zeros(n)
+    for k, a in ((3, .52), (7, .27), (15, .15 * jag), (31, .07 * jag)):
+        q = np.interp(u * k, np.arange(k + 2), r[k:k + k + 2, k % 4])
+        y += a * (1 - abs(2 * q - 1) * .9)
+    y = base + h * env * (.22 + .86 * (y - y.min()) / (y.max() - y.min() + 1e-9))
+    top = list(zip(xs, y))
+    body = [(x0, base - h)] + [(x0, base)] + top + [(x1, base), (x1, base - h)]
+    dim = lambda c: tint(c, 1 - shade_)
+    p.poly(body, p.shade(0, base + h, 0, base, [(0, dim(rock[0])), (1, dim(rock[1]))]), edge=dim('#20262e'), ew=h * .006)
+    with p.clip(body):
+        for k in range(1, n - 1):                              # spurs: a dark side for every step down
+            if y[k] >= y[k - 1] and y[k] > y[k + 1]:
+                m = k + 1
+                while m < n - 1 and y[m + 1] < y[m]:
+                    m += 1
+                w = (xs[m] - xs[k])
+                p.poly([(xs[k], y[k]), (xs[m], y[m]), (xs[m] + w * .5, base - h), (xs[k] + w * (.2 - .5 * r[k][0]), base - h), (xs[k] + w * .12, base + (y[k] - base) * .5)], dim(tint(rock[1], .70)), .60)
+        for k in range(n * 2):
+            a, b, c, e = r[k % 200]
+            x = mix(x0, x1, (a + k * .137) % 1)
+            t = np.interp(x, xs, y)
+            q = mix(base, t, .06 + .8 * b)
+            p.line([(x, q), (x + h * .03 * (c - .3), q - h * .07 * (.5 + e))], dim(tint(rock[0], 1.18) if e > .5 else tint(rock[1], .8)), h * .006, .7)
+        low = [(x, t - cap * (t - base) * (.30 + .9 * r[(k * 7) % 200][1]) * (1 if t > base + h * .3 else .25)) for k, (x, t) in enumerate(top)]
+        p.poly(top + low[::-1], dim(snow))
+        for k in range(1, n - 1):                              # blue shade on the snow
+            if y[k] > y[k + 1]:
+                p.poly([top[k], top[k + 1], low[k + 1], ((low[k][0] + low[k + 1][0]) / 2, mix(low[k][1], top[k][1], .3))], dim('#a9c3da'), .85)
+    return lambda x: float(np.interp(x, xs, y))
+
+
+def swell(x, t, amp=3., length=46.):
+    """Height of the sea at x, and its slope in degrees."""
+    k = 2 * math.pi / length
+    f = lambda q: amp * (math.sin(q * k + t * 1.25) + .36 * math.sin(q * k * 2.3 + t * 2.1 + 1.3) + .12 * math.sin(q * k * 5.1 - t * 3.0))
+    return f(x), math.degrees(math.atan((f(x + .6) - f(x - .6)) / 1.2))
+
+
+def rollers(f, amp=3., length=46., cold=.3, tone=1., front=True, back=True, foam=1., shift=0.):
+    """Rows of waves. Draw with back=True before the boat and front=True after it."""
+    a, b = f.cx - W / 2 / f.z - 4, f.cx + W / 2 / f.z + 4
+    xs = np.linspace(a, b, 150)
+    c = lambda u, v: tuple(mix(i, j, cold) * tone for i, j in zip(u, v))
+    deep = f.cy - H / f.z
+    with f.world() as p:
+        if back:
+            for n, (dy, s, top, low) in enumerate(((1.15, .8, (.20, .45, .54), (.10, .30, .40)), (.50, .92, (.13, .38, .48), (.06, .24, .34)))):
+                q = [(x, swell(x * 1.0 + 31 * (n + 1) + shift, f.t * .8 + n * 2, amp * s, length * .9)[0] + amp * dy) for x in xs]
+                p.poly(q + [(b, deep), (a, deep)], p.shade(0, amp * 2.4, 0, -amp * 3, [(0, c(top, (.10, .17, .32))), (1, c(low, (.03, .07, .16)))]))
+                p.line(q, c((.72, .88, .92), (.38, .50, .74)), max(.08, 1.8 / f.z), .6)
+        if front:
+            q = [(x, swell(x + shift, f.t, amp, length)[0]) for x in xs]
+            p.poly(q + [(b, deep), (a, deep)], p.shade(0, amp, 0, -amp * 5, [(0, c((.08, .40, .52), (.05, .14, .30))), (.4, c((.04, .26, .38), (.02, .08, .19))), (1, c((.01, .10, .18), (.006, .02, .07)))]), .90)
+            p.line(q, c((.93, .99, 1), (.62, .74, .95)), max(.12, 3 / f.z), .95)
+            if foam:
+                for k in range(0, 149, 2):
+                    x, y = q[k]
+                    e = rnd(k + 1, 1)[0]
+                    if y > amp * .55:
+                        p.disc(x + e[0], y - .25 - amp * .5 * e[1], (.10 + .30 * e[2]) * (amp / 3) ** .5, '#f2fbff', .75 * foam * (1 - cold * .4))
+
+
+def rowing(p, x, y, t=0., n=5, s=1., face=1, turn=0., oars=True, wear=None, tone='#e9e2d0', lit=0., seed=0, steer=True):
+    """A lifeboat with men at the oars and one at the tiller."""
+    wear = wear or ('wool', 'smock', 'tan', 'green', 'boss', 'grime2', 'coat')
+    with p.at(x, y, turn, s, sx=s * face):
+        a = math.sin(t * 2.6 + seed)
+        if steer:
+            p.line([(-11.2, 3.6), (-8.4, 3.9)], '#8a5f34', .2)
+            sailor(p, -8.6, 1.5, 5.4, 'boss', sit=True, leg=(76, -66), leg2=(66, -60), arm=(28, 50), arm2=(12, 50), hair=seed % 4, skin=seed % 4)
+        for k in range(n):
+            q = -4.6 + k * 13.0 / max(1, n - 1)
+            sailor(p, q, 1.3, 5.3, wear[(k + seed) % len(wear)], sit=True, leg=(78, -70), leg2=(70, -64), arm=(62 + 16 * a, 16 - 10 * a), arm2=(56 + 16 * a, 18 - 10 * a), lean=10 * a, face=1, skin=(k + seed) % 4, hair=(k * 2 + seed) % 4)
+        lifeboat(p, 0, 0, 22.5, tone)
+        if oars:
+            for k in range(0, n):
+                q = -4.6 + k * 13.0 / max(1, n - 1) + 2.2
+                p.line([(q - .2 - 1.1 * a, 4.3), (q + 1.4 + 3.2 * a, -1.2 + .8 * max(0, math.cos(t * 2.6 + seed)))], INK, .32)
+                p.line([(q - .2 - 1.1 * a, 4.3), (q + 1.4 + 3.2 * a, -1.2 + .8 * max(0, math.cos(t * 2.6 + seed)))], '#b98a54', .20)
+        if lit:
+            p.lamp(10, 5, 14, (1, .76, .42), .6 * lit)
+            p.box(9.7, 4.0, 10.3, 5.0, '#ffe2a6', edge=INK, ew=.07)
 
 
 # --- the map ------------------------------------------------------------------------------------------
@@ -943,7 +1041,8 @@ def chart():
                         x, y = polar(360 * a, -90 + 26 * b ** .6)
                         p.line([(x, y), (x + 1.8 * (c - .2), y + .8 * (e - .5))], '#c3d6e2', .12 + .2 * c, .7)
         for name, q in ISLANDS.items():
-            p.poly([polar(*v) for v in q], '#b08d5c' if name == 'georgia' else '#d9d2c2', edge='#2c2416', ew=.07)
+            if name != 'georgia':                                  # that one has its own, finer drawing
+                p.poly([polar(*v) for v in q], '#d9d2c2', edge='#2c2416', ew=.07)
     return Art(-70, -40, 70, 62, 26, paint, grain=.05)
 
 

@@ -304,6 +304,7 @@ def chart(f, x, y, z, dim=0.):
     f.view(x, y, z, 540)
     f.sky([(-900, '#123a56'), (900, '#123a56')])
     f.art(E.chart())
+    f.art(island_map(), *E.polar(-36.9, -54.42), turn=-5.2, scale=1 / E.MILES)
     f.veil('#04121e', dim)
 
 
@@ -1787,7 +1788,1350 @@ def s_crush(f, i0):
         f.hud('NOVEMBER 21', '1915', 'ENDURANCE SINKS', WHITE)
 
 
-SHOTS = [('open1', s_open), ('plan1', s_plan), ('trap1', s_trap), ('weak1', s_weak), ('crush1', s_crush)]
+# --- on the floe, and the first rock ---------------------------------------------------------
+def haulers(p, xs, y, t, x1, y1):
+    """Men in harness, and the ropes that run back to the load at (x1, y1)."""
+    for n, x in enumerate(xs):
+        p.line([(x - .2, y + 3.4), (x1, y1)], '#c9b88a', .13)
+    for n, x in enumerate(xs):
+        E.sailor(p, x, y, 5.9, ('wool', 'smock', 'green', 'tan', 'grime2', 'coat', 'boss')[n % 7], lean=24, skin=n % 4, hair=(n * 3) % 4, **E.stride(t, .9, 5.5, n * 1.3))
+
+
+def boat_on_sled(p, x, y, turn=0.):
+    with p.at(x, y, turn):
+        sled(p, -9.5, 0, 19, load=False)
+        E.lifeboat(p, 0, 1.5)
+        E.crate(p, -4, 3.9, 3, 1.5, 3)
+        E.crate(p, .2, 3.9, 3.8, 1.3, 5)
+
+
+def s_floe(f, i0):
+    c, i, t = N, f.i, f.t
+    if i == c('floe1'):
+        k = f.k(i, .7, 2.2)
+        f.view(0, mix(6, -58, k), mix(17, 6.2, k), 540)
+        outdoors(f, 'gray')
+        f.sky([(-900, '#010407'), (-130, '#020a12'), (-60, '#05202e'), (-12, '#0b4358'), (-.01, '#16697f')] + GRAY)
+        E.plain(f, .16, .94)
+        with f.world() as p:
+            pts = [(x, -128 + 5 * math.sin(x * .05) + 3 * math.sin(x * .13)) for x in np.arange(-170, 171, 5)]
+            p.poly([(-170, -260)] + pts + [(170, -260)], '#1c2528', edge='#3a4a50', ew=.6)
+        E.place(f, 'hulk', 52, -116, 5, scale=.42, tone=(.34, .46, .52))
+        sheet(f, -420, 420, 'gray', deep=7)
+        with f.world() as p:
+            for n, x in enumerate((-25, -14, 15, 26)):
+                tent(p, x, 1.5, 1.1, ('#cfc39f', '#b9b08c')[n % 2])
+            crew(p, (-5, 0, 5.5, 33), 1.5, t)
+        for a, b, e, g in R[:60]:
+            x, y = a * W, (b * H + t * 9) % H
+            if y > f.px(0, -9)[1]:
+                f.s.dot(x, y, 1.2 + 2 * g, (.7, .9, 1), .25)
+        a = part(f, i, .55, .4)
+        span(f, (-52, -8), (-52, -122), '', GOLD, a, w=12)
+        f.label('ALMOST', -46, -43, 76, WHITE, a, 'l')
+        f.label('2 MILES', -46, -66, 130, GOLD, a, 'l')
+    elif i == c('floe2'):
+        u = f.since(i)
+        f.view(mix(2, 8, ss(u / 5)), 6.4, 19.5, 620)
+        outdoors(f, 'gray')
+        sheet(f, -400, 400, 'gray', deep=8)
+        with f.world() as p:
+            p.poly([(-60, .2)] + [(x, 2.0 + .35 * math.sin(x * .5)) for x in np.arange(-60, 70, 2)] + [(70, .2)], '#f4f9fd')
+            x = -22 + 1.5 * u
+            boat_on_sled(p, x, 1.6, 1.2 * math.sin(t * 2))
+            haulers(p, [x + 17 + 5.0 * n for n in range(7)], 1.5, t, x + 10.5, 2.8)
+            E.sailor(p, x - 15, 1.5, 5.9, 'coat', arm=(70, 10), arm2=(64, 14), lean=18, **{k: v for k, v in E.stride(t, .8, 5.5).items() if k.startswith('leg')})
+        snowing(f, 120, .7, 9)
+        big(f, 'floe2', 'MORE THAN A TON', GOLD, 150, delay=when(f, 'floe2', .68))
+    elif i == c('floe3'):
+        u = f.since(i)
+        f.view(0, 8, 9.6, 600)
+        outdoors(f, 'low')
+        sheet(f, -400, 400, 'low', deep=8)
+        k = part(f, i, .0, (f.q[i][1] - f.q[i][0]) * .7)
+        x = mix(-62, 44, k)
+        with f.world() as p:
+            tent(p, -74, 1.5, 1.1)
+            E.crate(p, -66, 1.5, 4, 3, 2)
+            E.crate(p, -63, 4.5, 3, 2.4, 4)
+            for q in np.arange(-60, x - 12, 2.4):                       # the track they leave
+                p.line([(q, 1.75), (q + 1.2, 1.75)], '#7f93b4', .5)
+            boat_on_sled(p, x, 1.4)
+            haulers(p, [x + 17 + 4.6 * n for n in range(5)], 1.4, t, x + 10.5, 2.7)
+        a = part(f, i, .5, .4)
+        span(f, (-74, 17), (44, 17), '', GOLD, a, w=12)
+        f.label('7 1/2 MILES', -15, 17, 130, GOLD, a, dy=-26)
+        f.hud('PULLING', f'DAY {1 + int(6.01 * k)}', 'HUNDREDS OF MILES TO GO')
+    elif i == c('floe4'):
+        u = f.since(i)
+        f.view(mix(0, 1.5, ss(u / 4)), 5.6, 34, 620)
+        outdoors(f, 'low')
+        sheet(f, -400, 400, 'low', deep=8)
+        k = part(f, i, .72, .3)
+        with f.world() as p:
+            E.sailor(p, 3.5, 1.5, 6.3, 'boss', face=-1, arm=(mix(12, 118, k), 10), arm2=(-8, 14), nod=-4 * k)
+            for n, x in enumerate((-7, -12.5, -18)):
+                E.sailor(p, x, 1.5, 5.9, ('wool', 'smock', 'green')[n], lean=mix(18, 2, k), arm=(30, 20), skin=n, hair=n)
+                p.line([(x - .2, 4.8), (-30, 3.2)], '#c9b88a', .13)
+            E.dog(p, 12, 1.5, 1.05, -1, t, '#8c8378', sit=True)
+            tent(p, 19, 1.5, 1.)
+        f.bloom(.35, 185)
+        big(f, 'floe4', 'HE STOPS', GOLD, 200, delay=when(f, 'floe4', .72), y=240)
+    elif i == c('floe5'):
+        u = f.since(i)
+        f.view(mix(-4, 4, ss(u / 5)), 8.4, 17, 620)
+        d = .5 + .5 * math.sin(u * 2.6)                                  # days and nights go by
+        outdoors(f, 'gray')
+        sheet(f, -400, 400, 'gray', deep=8)
+        with f.world() as p:
+            for n, x in enumerate((-40, -28, 21, 33, 45)):
+                tent(p, x, 1.5, 1.15, ('#cfc39f', '#b9b08c', '#c4b892')[n % 3], lit=.8 * (1 - d))
+            p.line([(-8.4, 1.4), (-8.4, 6.2)], '#8b5a2e', .4)
+            p.line([(8.4, 1.4), (8.4, 6.2)], '#8b5a2e', .4)
+            p.box(-10.5, 6.0, 10.5, 9.8, '#c9a06a', edge=E.INK, ew=.18)
+            boat_on_sled(p, -58, 1.4)
+            E.crate(p, -3.4, 1.5, 2.6, 1.5, 3)
+            for n, (x, face) in enumerate(((-5.2, 1), (1.8, -1))):        # a game of cards
+                E.sailor(p, x, 1.9, 5.7, ('wool', 'tan')[n], sit=True, leg=(70, -66), leg2=(60, -58), arm=(44 + 8 * math.sin(t * 2 + n), 50), arm2=(34, 50), face=face, skin=n)
+            p.line([(13.5, 1.5), (13.5, 7), (19, 6.4), (19, 1.5)], '#8b5a2e', .18)   # clothes on a line
+            for n, x in enumerate((14.3, 16, 17.6)):
+                p.poly([(x, 6.9 - .1 * n), (x + 1.1, 6.8 - .1 * n), (x + 1.2 + .2 * math.sin(t * 3 + n), 4.6), (x + .1 + .2 * math.sin(t * 3 + n), 4.7)], ('#3c5272', '#8c3a30', '#e9e2cf')[n], edge=E.INK, ew=.07)
+            E.sailor(p, -16, 1.5, 5.9, 'smock', nod=-10, face=-1)
+        if not f.clean:
+            q = f.px(0, 7.9)
+            f.s.text('PATIENCE CAMP', q[0], q[1] + 20, 56, (.17, .11, .07), 1, outline=0, shadow=False)
+        f.veil('#081030', .52 * (1 - d))
+        f.bloom(.4, 180)
+        snowing(f, 70, .6, 5)
+        f.hud('WAITING', f'{int(104 * cl(f.since(i, .2) / 3.2))} DAYS', colour=GOLD)
+    elif i == c('floe6'):
+        k = part(f, i, .05, (f.q[i][1] - f.q[i][0]) * .85)
+        q = E.polar(-50, -65.5)
+        chart(f, q[0] + 3, q[1] + .2, mix(66, 62, k))
+        E.dotted(f, E.DRIFT, 1, (.62, .30, .28), 9)
+        a = E.dotted(f, E.FLOAT, k, GOLD, 15)
+        pin(f, 'sank', 'SHIP LOST', WHITE, 1, 54, dx=30, dy=18, align='l', pulse=False)
+        with f.world() as p:
+            p.poly([(a[0] - 1.1, a[1] - .5), (a[0] + 1.1, a[1] - .5), (a[0] + .9, a[1] - .75), (a[0] - .9, a[1] - .75)], '#eef6fb', edge=E.INK, ew=.05)
+            tent(p, a[0], a[1] - .5, .17)
+        f.arrow((a[0] + 3.2, a[1] - 1.4), (a[0] + 2.4, a[1] + 2.6), GOLD, 20, part(f, i, .35))
+        f.label('NORTH', a[0] + 3.4, a[1] + .6, 96, GOLD, part(f, i, .35), 'l', dx=14)
+        big(f, 'floe6', 'THE CAMP IS THE RIDE', WHITE, 130, delay=when(f, 'floe6', .6), y=180)
+    elif i == c('floe7'):
+        u = f.since(i)
+        f.view(mix(0, 2, ss(u / 4)), 4.9, 38, 620)
+        outdoors(f, 'dusk')
+        sheet(f, -400, 400, 'dusk', deep=8, top=.8)
+        with f.world() as p:
+            p.box(-2.0, .8, 2.0, 1.2, '#3b3e46', edge=E.INK, ew=.08)     # the blubber stove
+            p.box(-1.5, 1.2, 1.5, 4.0, p.shade(-1.5, 0, 1.5, 0, [(0, '#2a2d34'), (.35, '#6a707b'), (1, '#1b1d22')]), edge=E.INK, ew=.10)
+            p.box(-.8, 1.7, .8, 2.9, '#ff8a2a', edge=E.INK, ew=.08)
+            p.poly([(-1.5, 4.1), (1.5, 4.1), (1.25, 5.5), (-1.25, 5.5)], '#4c5059', edge=E.INK, ew=.09)
+            p.line([(-1.25, 5.4), (0, 6.3), (1.25, 5.4)], E.INK, .10)
+            p.line([(1.1, 3.6), (1.9, 3.9), (1.9, 7.8)], E.INK, .5)
+            p.line([(1.1, 3.6), (1.9, 3.9), (1.9, 7.8)], '#4c5059', .34)
+            E.sailor(p, -5.0, .8, 6.0, 'grime', arm=(66 + 8 * math.sin(t * 3), 16), arm2=(20, 30), lean=6)
+            E.sailor(p, 6.4, .8, 5.9, 'grime2', face=-1, arm=(50, 50), arm2=(44, 54), skin=1, hair=1)
+            p.lamp(0, 2.3, 9, (1, .55, .18), .6)
+            E.seal(p, -15, .8, 1.15, 1, t)
+            for n, x in enumerate((12, 15, 18.2, 21.2)):
+                E.penguin(p, x - .25 * u, .8, 2.7, t + n, -1)
+        f.fire(0, 1.8, 12, 1.2, 1.1, .42, .8, seed=2)
+        f.puffs(1.9, 8, 14, 9, 1.2, 1.0, '#22242a', .5, .3, drift=5, seed=4)
+        f.bloom(.45, 170)
+        f.label('SEAL', -15, 5.0, 74, WHITE, part(f, i, .1))
+        f.label('PENGUIN', 15.5, 5.0, 74, WHITE, part(f, i, .28))
+        f.label('BURNING FAT', 0, 9.0, 84, GOLD, part(f, i, .7), dx=-170)
+    elif i == c('floe8'):
+        u = f.since(i)
+        f.view(mix(-2, 1, ss(u / 4)), 4.2, 36, 600)
+        outdoors(f, 'dusk')
+        sheet(f, -400, 400, 'dusk', deep=8, top=.8)
+        with f.world() as p:
+            for n, x in enumerate((-17, -10.5, -4)):                       # empty kennels, empty collars on a wire
+                dogloo(p, x, .8, 1.15, t, ('#b9c3dc', '#7f8cb0'), 0)
+            p.line([(-1, 3.4), (22, 3.0)], '#2a2622', .10)
+            for x in (-.6, 21.6):
+                p.line([(x, .6), (x, 3.6)], '#8b5a2e', .24)
+            for n, x in enumerate((2.4, 6.4, 10.4, 14.4, 18.4)):
+                s = .25 * math.sin(t * 1.1 + n)
+                p.line([(x, 3.25), (x + s, 2.3)], '#2a2622', .07)
+                p.disc(x + s, 1.85, .48, None, edge='#7a4a2a', ew=.20)
+                p.disc(x + s, 1.37, .10, '#c9a24a')
+        snowing(f, 150, .75, 4, .04, 1.1)
+        f.veil('#0a0c1c', .22 * f.k(i, .5, 2))
+    elif i == c('floe9'):
+        u = f.since(i)
+        v = max(0, f.t - when(f, 'floe9', .40) - f.q[i][0])
+        g = 9.5 * eo(v / 1.6)
+        f.view(0, 5.4, 21, 600)
+        f.shake(7 * math.exp(-v * 2) * (v > 0))
+        outdoors(f, 'dusk')
+        sheet(f, -400, -.4 - g * .5, 'dusk', deep=7)
+        sheet(f, .4 + g * .5, 400, 'dusk', deep=7, seed=4)
+        with f.world() as p:
+            E.lifeboat(p, -13.5 - g * .5, 1.5, 22.5)
+            E.lifeboat(p, 14.5 + g * .5, 1.5, 22.5, '#d6cbb0')
+            E.lifeboat(p, 38 + g * .5, 1.5, 21, '#cfc0a0')
+            tent(p, -35 - g * .5, 1.5, 1.1)
+            for n, x in enumerate((-7.5, -4.2, 4.6, 8.0)):
+                s_ = -1 if x < 0 else 1
+                E.sailor(p, x + s_ * (g * .5 + 2.2 * min(v, 1.4)), 1.6, 5.9, ('wool', 'boss', 'smock', 'green')[n], face=s_ if v > 0 else -s_, lean=14 if v > 0 else 0, skin=n, hair=n, **E.stride(t, 1. if v > 0 else .1, 9, n))
+            if v <= 0:
+                crack(p, [(0, 1.8), (.5, -2), (-.3, -6.6)], part(f, i, .2, .6), .5, 3)
+        f.burst(0, 1, f.q[i][0] + when(f, 'floe9', .40), 60, 26, '#eaf7ff', .6, 1.5, seed=4)
+        if g > .2:
+            with f.world() as p:
+                p.box(-g * .5 - .4, -7, g * .5 + .4, .7, p.shade(0, .7, 0, -7, [(0, '#2a7088'), (1, '#0c3348')]))
+        waves(f, .6, light='dusk', x0=-g * .5, x1=g * .5)
+        big(f, 'floe9', 'IT CRACKS', RED, 180, delay=when(f, 'floe9', .44), y=230)
+    else:
+        u = f.since(i)
+        f.view(mix(0, 8, ss(u / 4)), 7.5, 15.5, 600)
+        outdoors(f, 'low', near=.8)
+        with f.world() as p:
+            for n, (x, s_) in enumerate(((38, .74), (-36, .80))):
+                E.rowing(p, x + 2.2 * u, -.3 + .2 * math.sin(t * 1.6 + n), t + n, 4, s_, seed=n + 1, tone=('#d6cbb0', '#cfc0a0')[n])
+        drifting(f, 2.2, 'low', n=14, seed=8, size=7)
+        with f.world() as p:
+            E.rowing(p, 2 + 2.6 * u, -.6 + .35 * math.sin(t * 1.5), t, 5, 1.25)
+        drifting(f, 3.4, 'low', n=12, seed=5, size=6)
+        waves(f, .8, light='low')
+        f.hud('APRIL 9, 1916', '14 MONTHS', 'IN THE ICE')
+        big(f, 'floe10', 'ROW', GOLD, 210, delay=when(f, 'floe10', .72), y=240)
+
+
+def island(f, light='gray', x=0., scale=1.):
+    """Elephant Island: black cliffs, hanging ice and a strip of stones."""
+    _, cold, tone = LIGHT[light]
+    with f.world() as p:
+        with p.at(x, 0, 0, scale):
+            d = 1 - tone * (1 - .45 * cold)
+            E.massif(p, -150, 210, -2, 120, 5, ('#8795a3', '#55616e'), '#e4eef6', d * .6, .55)
+            E.massif(p, -90, 130, -2, 74, 8, ('#5f6975', '#323a45'), '#eef5fb', d, .40, 1.3)
+
+
+def beach(f, light='gray', y=0., x0=-400, x1=400, seed=3):
+    """Gray stones with old snow between them, in section."""
+    _, cold, tone = LIGHT[light]
+    c = lambda a: tuple(v * tone * (1 - .42 * cold) for v in hexa(a))
+    lo, hi = max(x0, f.cx - W / 2 / f.z - 3), min(x1, f.cx + W / 2 / f.z + 3)
+    with f.world() as p:
+        top = [(x, y + .25 * math.sin(x * .7) + .14 * math.sin(x * 1.9)) for x in np.linspace(lo, hi, 120)]
+        slope = [(hi + 3, y - 1.5), (hi + 9, y - 7), (hi + 30, y - 60)] if x1 < 400 else [(hi, y - 60)]
+        p.poly([(lo, y - 60)] + top + slope, p.shade(0, y, 0, y - 12, [(0, c('#6f757e')), (1, c('#2f343c'))]), edge=c('#20252d') if x1 < 400 else None, ew=.15)
+        r = np.random.default_rng(seed).random((420, 4))
+        wide = hi - lo
+        for a, b, e, g in r:
+            x = lo + ((a * 997 - lo / wide) % 1) * wide
+            p.disc(x, y - .1 - 9 * b * b, .22 + .5 * e, c(('#8b929c', '#565d68', '#a3a9b1', '#454c57')[int(g * 4)]), edge=c('#20252d'), ew=.05, squash=.7)
+        for a, b, e, g in r[:26]:
+            x = lo + a * wide
+            p.disc(x, y + .12, 1.2 + 2.6 * e, c('#eaf1f8'), squash=.13)
+
+
+def s_isle(f, i0):
+    c, i, t = N, f.i, f.t
+    if i == c('isle1'):
+        u = f.since(i)
+        f.view(mix(-4, 6, ss(u / 3)), 9, 11.5, 600)
+        f.sky(E.water(f, .8) + STORM)
+        E.rollers(f, 4.6, 60, .55, .95, front=False)
+        with f.world() as p:
+            for n, (x, s_) in enumerate(((52, .85), (-54, .95), (0, 1.25))):
+                y, a = E.swell(x, t, 4.6, 60)
+                E.rowing(p, x, y + 1.0, t + n, 4, s_, turn=a * .8, seed=n, lit=1, tone=('#d6cbb0', '#cfc0a0', '#e9e2d0')[n])
+        E.rollers(f, 4.6, 60, .55, .95, back=False)
+        f.bloom(.5, 165)
+        snowing(f, 200, .6, 50, .10)
+        f.hud('OPEN BOATS', f'DAY {1 + int(6.01 * cl(f.since(i, .1) / 1.3))}', 'APRIL 1916')
+    elif i == c('isle2'):
+        u = f.since(i)
+        f.view(-5, 5.0, 52 + 1.5 * u, 590)
+        f.sky(E.water(f, .9) + NIGHT, .6)
+        E.rollers(f, 1.9, 30, .75, .95, front=False)
+        y, a = E.swell(0, t, 1.2, 40)
+        with f.world() as p:
+            with p.at(0, .2 + .5 * y, a * .35):
+                p.line([(-11.3, 4.7), (-6.9, 5.3)], E.INK, .36)
+                p.line([(-11.3, 4.7), (-6.9, 5.3)], '#8a5f34', .24)
+                E.sailor(p, -8.6, 2.5, 6.4, 'coat', sit=True, leg=(76, -66), leg2=(66, -60), arm=(38, 62), arm2=(20, 56), hat='cap', hair=1, nod=-3)
+                for n, x in enumerate((-3.0, .6, 4.2, 7.8)):              # the others have fallen asleep
+                    E.sailor(p, x - .8, 2.2, 5.9, ('wool', 'smock', 'tan', 'green')[n], sit=True, leg=(88, -40), leg2=(84, -40), arm=(40, 60), arm2=(30, 66), lean=22, nod=34, skin=n, hair=n)
+                E.lifeboat(p, 0, 0, 24.5)
+                lantern(p, -5.4, 3.2, 1.2, 7, .42)
+                for n in range(22):                                          # ice on the planks
+                    q = R[n]
+                    p.poly([(-10.5 + 21 * q[0], 2.9 + .3 * abs(q[0] - .5) * 2), (-10.3 + 21 * q[0], 2.9), (-10.4 + 21 * q[0], 2.0 - .8 * q[1])], '#e9f7fd', .9)
+        E.rollers(f, 1.3, 40, .75, .95, back=False)
+        f.bloom(.5, 165)
+        snowing(f, 160, .6, 40, .1)
+        f.hud('NO SLEEP FOR', f'{int(80 * eo(f.since(i, .2) / 2.0))} HOURS', 'CAPTAIN FRANK WORSLEY', RED)
+    elif i == c('isle3'):
+        u = f.since(i)
+        f.view(0, 34, mix(7.6, 8.2, ss(u / 4)), 620)
+        outdoors(f, 'gray', ice=False)
+        island(f, 'gray', 0, mix(.94, 1.0, ss(u / 4)))
+        f.puffs(0, 14, 24, 10, 320, 26, '#c9d3da', mix(.42, .12, ss(u / 2)), .04, drift=30, seed=3)
+        E.rollers(f, 2.2, 44, .2, .95, front=False)
+        with f.world() as p:
+            for n, x in enumerate((-58, -24, 14)):
+                y, a = E.swell(x, t, 2.2, 44)
+                E.rowing(p, x + 2 * u, y + .6, t + n, 4, .95, turn=a * .7, seed=n, tone=('#d6cbb0', '#cfc0a0', '#e9e2d0')[n])
+        E.rollers(f, 2.2, 44, .2, .95, back=False)
+        big(f, 'isle3', 'ELEPHANT ISLAND', WHITE, 140, delay=when(f, 'isle3', .42), y=190)
+    elif i == c('isle4'):
+        u = f.since(i)
+        f.view(mix(0, 1.5, ss(u / 4)), 4.4, 37, 610)
+        outdoors(f, 'gray', ice=False)
+        island(f, 'gray', -10, .30)
+        beach(f, 'gray')
+        with f.world() as p:
+            E.sailor(p, -13.5, .2, 5.9, 'smock', arm=(150 + 14 * math.sin(t * 7), 10), arm2=(150 - 14 * math.sin(t * 7), 8), skin=1)
+            E.sailor(p, -6.2, .2, 5.9, 'wool', leg=(88, -88), leg2=(10, -100), arm=(52 + 12 * math.sin(t * 3), 30), arm2=(20, 30), lean=18, nod=14)     # on one knee, stones in his hand
+            for n in range(7):
+                v = (t * 1.2 + n * .14) % 1
+                p.disc(-3.6 + .18 * (n % 3), 2.5 - 2.2 * v * v, .13, '#8b929c', edge=E.INK, ew=.03)
+            E.sailor(p, 1.8, .2, 5.9, 'green', arm=(74, 20), arm2=(150, 10), skin=2, hair=2)
+            E.sailor(p, 5.4, .2, 5.9, 'tan', face=-1, arm=(70, 24), arm2=(12, 20), hair=3)
+            with p.at(12.5, 1.1):
+                E.sailor(p, 0, 0, 5.9, 'grime2', turn=90, arm=(150, 30), arm2=(-20, 10), skin=3)      # flat on his back
+            E.lifeboat(p, 27, .3, 22.5)
+            E.penguin(p, -18.5, .2, 2.3, t, 1)
+        f.hud('LAST STOOD ON LAND', f'{int(497 * eo(f.since(i, .3) / 2.2))} DAYS', 'AGO')
+    elif i == c('isle5'):
+        u = f.since(i)
+        f.view(0, mix(18, 26, ss(u / 4)), mix(13, 9.5, ss(u / 4)), 640)
+        outdoors(f, 'gray', ice=False)
+        island(f, 'gray', 8, .78)
+        beach(f, 'gray')
+        with f.world() as p:
+            for n in range(26):
+                x = -84 + 6.9 * n + 2.2 * math.sin(n * 7)
+                E.penguin(p, x + 1.1 * math.sin(t * .8 + n), .1, 2.5, t + n, 1 if math.cos(t * .8 + n) > 0 else -1)
+        snowing(f, 90, .6, 12)
+        big(f, 'isle5', 'NOBODY LIVES HERE', WHITE, 140, delay=when(f, 'isle5', .5), y=200)
+    elif i == c('isle6'):
+        u = f.since(i)
+        f.view(0, 5.6, 27, 620)
+        outdoors(f, 'low', ice=False)
+        E.rollers(f, .7, 26, .1, 1., front=False)
+        waves(f, .5, light='low')
+        beach(f, 'low', .6, x1=8)
+        with f.world() as p:
+            p.lamp(28, 2, 26, (1, .8, .5), .7)
+            crew(p, (-27, -22.4, -18, -13.6), .8, t)
+            k = part(f, i, .45, .3)
+            E.sailor(p, -5.0, .8, 6.3, 'boss', arm=(mix(12, 92, k), 2), arm2=(-10, 14))
+            E.lifeboat(p, 11, -.2 + .2 * math.sin(t * 1.5), 22.5)
+        f.bloom(.4, 180)
+        big(f, 'isle6', 'SOMEBODY HAS TO GO', GOLD, 135, delay=when(f, 'isle6', .5), y=200)
+    else:
+        k = part(f, i, .15, (f.q[i][1] - f.q[i][0]) * .6)
+        q = E.polar(-46, -57.8)
+        chart(f, q[0] + .3, q[1] + 1.4, mix(70, 66, k))
+        a = E.dotted(f, E.CROSSING, k, GOLD, 16)
+        pin(f, 'elephant', 'ELEPHANT ISLAND', WHITE, 1, 62, dx=10, dy=74)
+        pin(f, 'georgia', 'WHALING STATION', GREEN, part(f, i, .05), 62, dx=36, dy=20, align='l')
+        f.s.dot(*f.px(*a), 15, GOLD)
+        big(f, 'isle7', '800 MILES', GOLD, 160, 'IN A LIFEBOAT', delay=when(f, 'isle7', .40), y=180)
+
+
+# --- the lifeboat with a canvas lid ---------------------------------------------------------
+@functools.lru_cache(None)
+def island_map():
+    """South Georgia from above, 100 miles long. Units are miles; outline simplified."""
+    coast = [(-52, 18), (-46, 21), (-39, 17), (-33, 20), (-28, 14), (-24, 17), (-18, 15), (-14, 17.5), (-8, 11), (-3, 14), (2, 10), (6, 12.5), (11, 6), (17, 7.5), (22, 1), (29, 1.5), (34, -6), (41, -9), (47, -16),
+             (46, -21), (40, -20), (35, -16), (29, -17), (24, -11.5), (18, -12), (13, -6), (7, -7), (2, -2), (-4, -3.5), (-9, 2), (-15, 1), (-19, 6), (-22, 8.6), (-26, 5), (-32, 9), (-38, 7.5), (-43, 12), (-50, 13)]
+
+    def paint(p):
+        r = np.random.default_rng(5)
+        ring_ = E.smooth(coast + coast[:1], 1)
+        p.poly(ring_, None, edge='#4f8cab', ew=3.4, a=.5)
+        p.poly(ring_, '#c9d4dc', edge='#22333f', ew=.55)
+        with p.clip(ring_):
+            for a, b, c, e in r.random((420, 4)):                     # ridges and glaciers
+                x, y = -52 + 100 * a, -22 + 44 * b
+                s = 1.1 + 2.8 * c
+                p.poly([(x - s, y - s * .5), (x, y + s * .8), (x + s, y - s * .5)], '#f4f8fb' if e > .4 else '#dbe5ec', edge='#8fa3b2', ew=.12)
+                p.poly([(x, y + s * .8), (x + s, y - s * .5), (x + s * .1, y - s * .3)], '#8d9fae', .8)
+    return Art(-58, -28, 54, 28, 24, paint, grain=.04)
+
+
+LAND_AT, CAMP_AT, STATION = (-24.5, 6.6), (-20.4, 8.4), (-4.0, 12.6)        # the cove, the camp at the head of the bay, Stromness
+
+
+def isle_chart(f, x, y, z):
+    f.view(x, y, z, 540)
+    f.sky([(-300, '#123a56'), (300, '#15425f')])
+    with f.world() as p:
+        for k in range(-90, 91, 15):
+            p.line([(k, -80), (k + 8, 80)], '#2b617f', 2 / f.z, .6)
+            p.line([(-120, k), (120, k + 6)], '#2b617f', 2 / f.z, .6)
+    f.art(island_map())
+
+
+def route(f, pts, k, colour=GOLD, w=12):
+    d = [0.]
+    for a, b in zip(pts, pts[1:]):
+        d.append(d[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    us = np.linspace(0, cl(k) * d[-1], 60)
+    q = [(float(np.interp(u, d, [v[0] for v in pts])), float(np.interp(u, d, [v[1] for v in pts]))) for u in us]
+    with f.world() as p:
+        p.line(q, '#05080e', (w + 7) / f.z, .8)
+        p.line(q, colour, w / f.z, 1, dash=[24 / f.z, 16 / f.z])
+    return q[-1]
+
+
+def storm_sea(f, x, y, z, amp, length, light='storm', cold=.45, tone=.9):
+    f.view(x, y, z, 590)
+    f.sky(E.water(f, .8) + dict(storm=STORM, night=NIGHT, dusk=DUSK, gray=GRAY, low=LOW)[light], .7 if light == 'night' else 0)
+    E.rollers(f, amp, length, cold, tone, front=False)
+
+
+def afloat(f, x, amp, length, s=1., lift=0., **k):
+    """The James Caird on the front wave."""
+    y, a = E.swell(x, f.t, amp, length)
+    with f.world() as p:
+        with p.at(x, y + lift, a * .75, s):
+            E.caird(p, f.t, **k)
+    return y, a
+
+
+def s_boat(f, i0):
+    c, i, t = N, f.i, f.t
+    if i in (c('boat1'), c('boat2'), c('boat4')):
+        u = f.since(i)
+        f.view(0, 4.6, mix(40, 42.5, ss(u / 4)), 590)
+        outdoors(f, 'gray', ice=False)
+        island(f, 'gray', 6, .24)
+        beach(f, 'gray', -2.1)
+        with f.world() as p:
+            for x in (-7, 7):                                            # she stands on blocks
+                p.poly([(x - 1.2, -2.2), (x + 1.2, -2.2), (x + .8, -.9), (x - .8, -.9)], '#8a6136', edge=E.INK, ew=.08)
+            if i == c('boat1'):
+                E.caird(p, t, canvas=0, men=0, sail=-1, raised=0, ballast=0)
+                E.sailor(p, 15.2, -2.0, 5.9, 'boss', face=-1, arm=(40, 30), skin=0)
+                E.sailor(p, -15.4, -2.0, 5.9, 'coat', arm=(20, 30), skin=1, hair=1)
+            elif i == c('boat2'):
+                k1, k2 = part(f, i, .15, .9), part(f, i, .55, 1.0)
+                E.caird(p, t, canvas=k2, men=0, sail=-1, raised=k1, ballast=0)
+                h = 60 + 46 * max(0, math.sin(t * 8))
+                E.sailor(p, -14.2, -2.0, 5.9, 'green', arm=(h, 20), arm2=(60, 30), lean=8, skin=2, hair=3)
+                with p.at(-11.9 + .012 * (h - 60), 2.5 + .03 * (h - 60), -60 + (h - 60)):
+                    p.line([(0, 0), (0, 1.2)], '#a9733c', .14)
+                    p.box(-.32, 1.1, .32, 1.45, '#9aa2ad', edge=E.INK, ew=.05)
+                E.sailor(p, 14.6, -2.0, 5.9, 'tan', face=-1, arm=(96, 20), arm2=(88, 26), skin=1)
+            else:
+                k = part(f, i, .05, 1.4)
+                E.caird(p, t, cut=1, canvas=1, men=0, sail=-1, below=False, ballast=k)
+                for n in range(9):
+                    v = (u * .8 + n / 9) % 1
+                    if u < 2.3:
+                        q = -6.6 + 1.6 * n
+                        if n % 2:
+                            p.poly([(q - .9, 6.5 - 6 * v), (q - .7, 7.1 - 6 * v), (q + .7, 7.1 - 6 * v), (q + .9, 6.5 - 6 * v)], '#b39b70', .9, edge=E.INK, ew=.07)
+                        else:
+                            p.disc(q, 6.8 - 6 * v, .5, '#8a8f96', .9, edge=E.INK, ew=.07, squash=.8)
+        if i == c('boat1'):
+            k = part(f, i, .5, .4)
+            span(f, (-11.4, 5.4), (11.4, 5.4), '', GOLD, k, w=12)
+            f.label('22 1/2 FEET', 0, 5.4, 110, GOLD, k, dy=-26)
+            big(f, 'boat1', 'JAMES CAIRD', WHITE, 140, delay=.2, y=180)
+        elif i == c('boat2'):
+            f.label('HIGHER SIDES', -4, 6.2, 76, WHITE, part(f, i, .15))
+            big(f, 'boat2', 'A CANVAS LID', GOLD, 150, delay=when(f, 'boat2', .62), y=190)
+        else:
+            big(f, 'boat4', 'HALF A TON OF BALLAST', GOLD, 135, 'SAND AND ROCKS', delay=when(f, 'boat4', .25), y=185)
+    elif i == c('boat3'):
+        u = f.since(i)
+        f.view(0, 0, 1, 540)
+        f.sky([(-600, '#8f826a'), (600, '#b5a98c')])
+        k = cl(u / 2.6)
+        with f.world() as p:
+            for n in range(5):                                            # planks, close
+                y = -560 + n * 220
+                p.box(-960, y, 960, y + 212, p.shade(0, y + 212, 0, y, [(0, '#d9c9a4'), (1, '#b7a47c')]), edge='#3a3020', ew=4)
+                for q in range(9):
+                    p.line([(-960 + q * 230 + 40 * n, y + 60 + 30 * math.sin(q + n)), (-800 + q * 230 + 40 * n, y + 70 + 30 * math.sin(q + n))], '#a18d64', 3, .7)
+                for q in range(8):
+                    p.disc(-880 + q * 250, y + 24, 9, '#8a6a3c', edge=E.INK, ew=3)
+            x = mix(-700, 380, ss(k))
+            p.line([(-960, 75), (960, 75)], '#1d1812', 22)                   # the open seam
+            for q in range(40):                                           # lamp wick pushed into it
+                a = -950 + q * 48
+                if a < x:
+                    p.line([(a, 66 + 9 * (q % 2)), (a + 46, 84 - 9 * (q % 2))], '#efe6cf', 13)
+            if x > -690:
+                p.line([(a, 75 + 5 * math.sin(a * .05)) for a in np.linspace(-950, x, 60)], '#8c2f28', 34, .88)
+            with p.at(x, 82, -32 + 4 * math.sin(t * 7)):                     # the brush
+                p.poly([(-30, 0), (30, 0), (24, 92), (-24, 92)], '#5b4630', edge=E.INK, ew=5)
+                p.poly([(-30, 0), (30, 0), (27, 34), (-27, 34)], '#8c2f28')
+                p.box(-26, 90, 26, 130, '#c9a24a', edge=E.INK, ew=5)
+                p.poly([(-17, 130), (17, 130), (12, 400), (-12, 400)], '#a9733c', edge=E.INK, ew=5)
+            for n, (q, tone, top) in enumerate(((-560, '#c9ced6', '#e9e2cf'), (0, '#a9865a', '#efe6cf'), (560, '#7d8794', '#7a1f1a'))):
+                a = part(f, i, .18 + .28 * n)
+                with p.at(q, -215, 0, max(.01, .7 + .3 * a)):
+                    p.poly([(-92, -90), (92, -90), (104, 90), (-104, 90)], tone, a, edge=E.INK, ew=6)
+                    p.disc(0, 90, 104, top, a, edge=E.INK, ew=6, squash=.24)
+        for n, word in enumerate(('PAINT', 'LAMP WICK', 'SEAL BLOOD')):
+            f.s.text(word, 400 + 560 * n, 625, 84, (WHITE, WHITE, RED)[n], part(f, i, .18 + .28 * n))
+    elif i == c('boat5'):
+        u = f.since(i)
+        storm_sea(f, 0, 4.2, mix(46, 44, ss(u / 4)), .9, 34, 'gray', .15)
+        afloat(f, 0, .8, 34, 1., 0, cut=1, men=3)
+        with f.world() as p:
+            xs = np.linspace(-26, 26, 90)
+            q = [(x, E.swell(x, t, .8, 34)[0]) for x in xs]
+            a, b = [v for v in q if v[0] <= -9.6], [v for v in q if v[0] >= 9.6]
+            under = [(x, -1.75 + 3.4 * max(0, abs(x / 11.2) - .55) ** 1.6 * 2.6) for x in np.linspace(-9.4, 9.4, 24)]
+            p.poly(a + under + b + [(26, -40), (-26, -40)], '#15506a', .55)
+            p.line(a, '#e9f8ff', .14, .95)
+            p.line(b, '#e9f8ff', .14, .95)
+        f.label('3 ON WATCH', -15.6, 9.2, 84, WHITE, part(f, i, .40))
+        f.arrow((-13.6, 8.5), (-9.8, 6.6), WHITE, 12, part(f, i, .40))
+        f.label('3 BELOW', 16.4, 7.4, 84, GOLD, part(f, i, .66))
+        f.arrow((15.0, 6.8), (9.6, 1.4), GOLD, 12, part(f, i, .66))
+    elif i == c('boat6'):
+        u = f.since(i)
+        f.view(0, 9, 13.5, 620)
+        outdoors(f, 'low', ice=False)
+        E.rollers(f, 1.3, 30, .12, 1., front=False)
+        x = mix(34, 52, ss(u / 4))
+        afloat(f, x, 1.0, 30, .78, .6, men=3)
+        waves(f, .7, light='low')
+        beach(f, 'low', .7, x1=14)
+        with f.world() as p:
+            p.lamp(62, 3, 40, (1, .8, .5), .4)
+            wear = ('wool', 'smock', 'tan', 'green', 'grime', 'coat', 'grime2')
+            for n in range(22):
+                x = -66 + 3.45 * n
+                w = 138 + 18 * math.sin(t * 6 + n * 1.3)
+                up = n % 3 != 1
+                E.sailor(p, x, .9 - .35 * (n % 2), 5.8 - .2 * (n % 3), wear[(n * 3) % 7], arm=(w, 12) if up else (14, 20), arm2=(-10, 14), skin=n % 4, hair=(n * 3) % 4)
+        f.bloom(.4, 180)
+        f.hud('LEFT BEHIND', f'{int(22 * eo(f.since(i, .1) / 1.1))} MEN', 'APRIL 24, 1916')
+    elif i in (c('boat7'), c('boat8')):
+        a, b = E.polar(*E.PLACE['elephant']), E.polar(*E.PLACE['georgia'])
+        if i == c('boat7'):
+            k = f.k(i, .2, 1.8)
+            chart(f, mix(mix(a[0], b[0], .5), b[0], k), mix(mix(a[1], b[1], .5), b[1] + .2, k), mix(66, 250, k))
+            E.dotted(f, E.CROSSING, 1, GOLD, 12)
+            ring(f, b[0], b[1], 290, 200, RED, part(f, i, .6, .4), 12)
+            f.label('SOUTH GEORGIA', *b, 88, WHITE, part(f, i, .5), dy=-240)
+        else:
+            k = f.k(i, .0, 1.2)
+            chart(f, mix(b[0], b[0] + 2.0, k), mix(b[1], b[1] - .2, k), mix(250, 60, k))
+            E.dotted(f, E.CROSSING[:3], 1, GOLD, 13)
+            g = part(f, i, .28, 1.4)
+            q = E.polar(*E.CROSSING[2])
+            bad = [q, (q[0] + 2.4, q[1] + 1.3), (q[0] + 5.6, q[1] + 2.1), (q[0] + 11.5, q[1] + 2.6), (q[0] + 17, q[1] + 2.2)]
+            route(f, bad, g, RED, 13)
+            pin(f, 'georgia', 'SOUTH GEORGIA', GREEN, 1, 54, dy=-40)
+            f.label('ONLY OCEAN', b[0] + 10.5, b[1] - 4.4, 120, WHITE, part(f, i, .7))
+            big(f, 'boat8', 'MISSED', RED, 180, delay=when(f, 'boat8', .42), y=210)
+    elif i == c('boat9'):
+        u = f.since(i)
+        storm_sea(f, 6, 7.0, 31, 1.3, 40, 'low', .15, 1.)
+        sun_ = (22, 15.5)
+        y, a = E.swell(-9, t, 1.1, 40)
+        with f.world() as p:
+            p.disc(*sun_, 2.1, '#fff2c8')
+            p.lamp(*sun_, 15, (1, .86, .55), .8)
+            with p.at(-9, y + .2, a * .6, 1.28):
+                E.caird(p, t, men=2, sail=-1)
+                E.sailor(p, 2.6, 3.4, 5.7, 'coat', leg=(86, -86), leg2=(-16, -74), arm=(100, 44), arm2=(70, 80), hair=1, nod=-8)       # kneeling on the lid
+            k = part(f, i, .35, .6)
+            eye = E.at(2.6 * 1.28 + 1.3, 7.6 * 1.28 * .93, -9, y + .2, a * .6)
+            p.poly([(eye[0] + .2, eye[1] - .7), (eye[0] + 1.7, eye[1] - .9), (eye[0] + .9, eye[1] + .7)], None, edge='#c9a24a', ew=.22)      # the sextant
+            p.disc(eye[0] + 1.0, eye[1] - .9, .22, '#c9a24a')
+            h = (30, .6)
+            p.line([eye, (mix(eye[0], sun_[0], k), mix(eye[1], sun_[1], k))], GOLD, .20, .95, dash=[.9, .6])
+            p.line([eye, (mix(eye[0], h[0], k), mix(eye[1], h[1], k))], SKY, .20, .95, dash=[.9, .6])
+            g1, g2 = math.atan2(sun_[1] - eye[1], sun_[0] - eye[0]), math.atan2(h[1] - eye[1], h[0] - eye[0])
+            p.line([(eye[0] + 10 * math.cos(v), eye[1] + 10 * math.sin(v)) for v in np.linspace(g2, mix(g2, g1, part(f, i, .6, .4)), 20)], WHITE, .30, part(f, i, .6))
+        E.rollers(f, 1.1, 40, .15, 1., back=False, foam=.6)
+        f.bloom(.5, 170)
+        f.label('SUN', sun_[0], sun_[1] + 3.0, 66, GOLD, 1)
+        f.label('HORIZON', 27, 2.0, 60, SKY, part(f, i, .5))
+        big(f, 'boat9', 'WHERE ARE WE?', WHITE, 130, delay=.3, y=190)
+    elif i == c('boat10'):
+        u = f.since(i)
+        storm_sea(f, 0, 12, 15, 4.2, 62, 'storm', .4)
+        r = np.random.default_rng(4).random((46, 4))
+        f.cloud([(-74 + 150 * a, 33 + 12 * b, 8 + 9 * e) for a, b, e, g in r], '#8d9aa6', '#46535f', .95)
+        afloat(f, -4, 4.2, 62, 1.25, .8, men=3, ice=.15)
+        E.rollers(f, 4.2, 62, .4, .9, back=False)
+        snowing(f, 220, .55, 60, .12)
+        if not f.clean:
+            for n in range(17):                                           # 17 days, four with a glimpse of the sun
+                hot = n in (1, 5, 10, 12)
+                k = cl((f.since(i, .15) - .06 * n) / .2)
+                x = 240 + n * 90
+                f.s.dot(x, 128, 34 * k + .1, (.05, .08, .12), .85)
+                f.s.dot(x, 128, 27 * k + .1, (1, .80, .25) if hot and part(f, i, .5) > .5 else (.40, .47, .54), 1)
+                if hot and part(f, i, .5) > .5:
+                    for m in range(8):
+                        an = m * math.pi / 4 + t * .5
+                        f.s.c.set_source_rgba(1, .80, .25, 1)
+                        f.s.c.set_line_width(6)
+                        f.s.c.move_to(x + 33 * math.cos(an), 128 + 33 * math.sin(an))
+                        f.s.c.line_to(x + 45 * math.cos(an), 128 + 45 * math.sin(an))
+                        f.s.c.stroke()
+        f.label('17 DAYS, 4 LOOKS AT THE SUN', f.cx, 17.6, 84, GOLD, part(f, i, .6))
+    elif i in (c('boat11'), c('boat12')):
+        u = f.since(c('boat11'))
+        k = ss(u / 3.2) if i == c('boat11') else 1 - .35 * ss(f.since(i) / 3)
+        if i == c('boat11'):
+            storm_sea(f, 0, 5, 33, 1.7, 44, 'night', .7)
+        else:
+            storm_sea(f, 1, 6.6, 46, 1.2, 44, 'night', .7)
+        amp = 1.7 if i == c('boat11') else 1.0
+        y, a = E.swell(0, t, amp, 44)
+        with f.world() as p:
+            with p.at(0, y + .5 - 1.5 * k, a * .6):
+                E.caird(p, t, men=3 if i == c('boat11') else 1, sail=-1 if i == c('boat12') else 1, ice=1.15 * k)
+                if i == c('boat12'):
+                    for n, x in enumerate((0.4, 6.0)):
+                        h = 40 + 80 * max(0, math.sin(t * 5 + n * 2.2))
+                        E.sailor(p, x, 3.5, 5.6, ('wool', 'smock')[n], leg=(78, -84), leg2=(-10, -80), arm=(h, 14), arm2=(h - 12, 18), lean=24 - h * .12, skin=n, hair=n)
+                        with p.at(x + 2.2, 5.6 + .02 * (h - 40), -96 + h * .9):
+                            p.line([(0, -.2), (0, 1.9)], '#a9733c', .2)
+                            p.poly([(-.1, 1.7), (.75, 1.5), (.85, 2.3), (-.1, 2.2)], '#b9c0c8', edge=E.INK, ew=.07)
+        if i == c('boat12'):
+            for n, x in enumerate((2.8, 8.2)):
+                for m in range(4):
+                    f.burst(x, 4.6, f.q[i][0] + .2 + .45 * n + 1.256 * m, 18, 12, '#e9f7fd', .20, .9, seed=n * 9 + m)
+        E.rollers(f, amp, 44, .7, .9, back=False)
+        f.bloom(.35, 185)
+        snowing(f, 220, .6, 46, .1)
+        if i == c('boat11'):
+            big(f, 'boat11', 'LIKE A LOG', SKY, 170, delay=when(f, 'boat11', .66), y=210)
+        else:
+            big(f, 'boat12', 'CHOP', WHITE, 200, delay=when(f, 'boat12', .7), y=230)
+    elif i == c('boat13'):
+        u = f.since(i)
+        f.view(-4, 6.4, mix(44, 40, ss(u / 3)), 620)
+        f.sky(E.water(f, .9) + [(0, '#0c1830'), (9, '#0d1a34'), (30, '#0a1428')])
+        y, a = E.swell(0, t, .9, 44)
+        k = part(f, i, .45, .5)
+        with f.world() as p:                                              # a pale line, far too straight, far too high
+            line = [(x, 13.6 + .25 * math.sin(x * .5 + t)) for x in np.linspace(-30, 20, 40)]
+            p.line(line, '#cfe3f5', 1.5, .20 * k)
+            p.line(line, '#eef7ff', .55, .95 * k)
+        E.rollers(f, .9, 44, .85, .8, front=False, back=True)
+        with f.world() as p:
+            with p.at(0, y + .1, a * .5):
+                E.caird(p, t, men=0, sail=-1, ice=.25)
+                p.line([(-11.0, 3.9), (-7.4, 4.4)], '#8a5f34', .22)
+                E.sailor(p, -8.6, 2.1, 5.9, 'boss', sit=True, leg=(80, -70), leg2=(70, -66), arm=(36, 46), arm2=(16, 46), face=1 if k < .2 else -1, nod=-14 * k)
+                p.lamp(4, 3.4, 6, (1, .7, .35), .35)
+        E.rollers(f, .9, 44, .85, .8, back=False)
+        f.label('CLEAR SKY?', -2, 15.6, 110, SKY, part(f, i, .6))
+    elif i == c('boat14'):
+        u = f.since(i)
+        k = ss((u + .3) / 2.4)
+        f.view(mix(8, 2, k), mix(14, 24, k), mix(16, 9.0, k), 660)
+        f.shake(3 * k)
+        f.sky(E.water(f, .9) + [(0, '#0c1830'), (40, '#0d1a34'), (120, '#070e20')], .5)
+        d = mix(-66, -38, ss(u / 3.4))                                    # the wave, coming from the left
+        with f.world() as p:
+            p.poly([(x, E.swell(x, t, 1.6, 44)[0] + 6 * math.exp(-((x - d - 24) / 26) ** 2)) for x in np.linspace(-130, 130, 120)] + [(130, -90), (-130, -90)], p.shade(0, 4, 0, -24, [(0, '#12425c'), (1, '#04101c')]))
+            crest = [(d - 110, -8), (d - 84, 10), (d - 56, 32), (d - 30, 50), (d - 8, 60), (d + 6, 61), (d + 16, 57), (d + 20, 50), (d + 15, 47), (d + 10, 42), (d + 9, 33), (d + 13, 22), (d + 22, 11), (d + 36, 3), (d + 58, -3)]
+            q = E.smooth(crest, 2)
+            p.poly(q + [(d + 58, -90), (d - 110, -90)], p.shade(0, 62, 0, -12, [(0, '#3f86a4'), (.25, '#1d5876'), (.7, '#0d3148'), (1, '#071c2e')]), edge='#0a1620', ew=.4)
+            for n in range(9):                                            # the face of the wave
+                v = n / 9
+                p.line([(d + mix(13, 46, v) - 2 * math.sin(w * 3) + 5 * w * w, mix(44, 4, v) + 6 * w) for w in np.linspace(-.6, .7, 8)], '#6fb3cf', .30, .5)
+            top = [v for v in q if v[1] > 41 and v[0] > d - 34]
+            p.line(top, '#f2fbff', 2.2)
+            for a, b, e, g in R[:120]:
+                v = (a + t * .7) % 1
+                p.disc(d + 18 * b + 9 * v - 2, 60 - 26 * v * v - 6 * g, .35 + .8 * e, '#f2fbff', .85 * (1 - v))
+        y, a = E.swell(30, t, 1.6, 44)
+        xs = np.linspace(f.cx - W / 2 / f.z - 3, f.cx + W / 2 / f.z + 3, 120)
+        q = [(x, E.swell(x, t, 1.6, 44)[0] + 6 * math.exp(-((x - d - 24) / 26) ** 2)) for x in xs]
+        with f.world() as p:
+            with p.clip([(x, v - .5) for x, v in q] + [(xs[-1], 140), (xs[0], 140)]):
+                with p.at(mix(25, 24, k), y + 1.4 + 1.2 * k, 9 + a * .4, 1.35):
+                    E.caird(p, t, men=3, sail=-1, ice=.2)
+            right = [v for v in q if v[0] > d + 46]
+            p.line(right, '#cfe6f5', .35, .9)
+        snowing(f, 160, .6, 60, .12)
+        big(f, 'boat14', 'A WAVE', WHITE, 220, delay=when(f, 'boat14', .55), y=250)
+    elif i == c('boat15'):
+        u = f.since(i)
+        storm_sea(f, 0, 5.4, 41, 1.7, 40, 'night', .75)
+        y, a = E.swell(0, t, 1.5, 40)
+        with f.world() as p:
+            with p.at(0, y - .5, a * .7):
+                E.caird(p, t, cut=1, men=0, sail=-1, below=False, ice=.1)
+                q = [(x, 1.1 + .16 * math.sin(x * 1.4 + t * 5) - a * .012 * x) for x in np.linspace(-10.2, 10.2, 40)]
+                p.poly([(x, max(v, -1.0)) for x, v in q] + [(8.8, -.6), (6, -1.2), (-6, -1.2), (-8.8, -.6)], '#2a86a6', .62)
+                p.line(q, '#e9f8ff', .12)
+                for n, x in enumerate((-8.4, -3.4, 1.4, 6.0)):
+                    h = 30 + 90 * max(0, math.sin(t * 6 + n * 1.6))
+                    E.sailor(p, x, .2, 5.5, ('boss', 'wool', 'smock', 'coat')[n], arm=(h, 20), arm2=(h - 14, 20), lean=20 - .1 * h, skin=n, hair=n, face=1 if n % 2 else -1)
+                    s_ = 1 if n % 2 else -1
+                    p.poly([(x + s_ * 1.7, 3.0 + .02 * h), (x + s_ * 2.6, 3.0 + .02 * h), (x + s_ * 2.5, 2.3 + .02 * h), (x + s_ * 1.8, 2.3 + .02 * h)], '#8d97a3', edge=E.INK, ew=.07)
+        for n in range(4):
+            for m in range(4):
+                f.burst(-9 + 6 * n, 5, f.q[i][0] + .1 + .26 * n + 1.05 * m, 16, 13, '#dff4ff', .22, 1., seed=n * 7 + m)
+        E.rollers(f, 1.5, 40, .75, .9, back=False)
+        snowing(f, 160, .6, 50, .1)
+        big(f, 'boat15', 'STILL AFLOAT', GREEN, 170, delay=when(f, 'boat15', .66), y=210)
+    elif i == c('boat16'):
+        u = f.since(i)
+        f.view(0, 27, mix(9.0, 9.6, ss(u / 4)), 640)
+        f.sky(E.water(f, .3) + GRAY)
+        with f.world() as p:
+            E.massif(p, -60, 190, -2, 88, 21, ('#79838e', '#454d58'), '#e9f1f7', .22, .5)
+            E.massif(p, 4, 170, -2, 50, 11, ('#3f4650', '#1d2229'), '#dfe9f1', .12, .22, 1.5)
+        f.puffs(40, 20, 26, 16, 240, 24, '#aab7c2', mix(.5, .2, ss(u / 2)), .05, drift=-30, seed=3)
+        E.rollers(f, 2.6, 46, .3, .9, front=False)
+        afloat(f, -52 + 3 * u, 2.6, 46, 1.35, .8, men=3)
+        E.rollers(f, 2.6, 46, .3, .9, back=False)
+        f.hud('MAY 8, 1916', '14 DAYS', 'AT SEA')
+        big(f, 'boat16', 'LAND', GREEN, 190, delay=when(f, 'boat16', .45), y=230)
+    else:
+        u = f.since(i)
+        isle_chart(f, mix(-12, -8, ss(u / 4)), 7, mix(18, 19, ss(u / 4)))
+        route(f, [(-78, -6), (-60, 0), (-44, 2), (-34, 5.4), LAND_AT], part(f, i, .0, .9), GOLD, 13)
+        f.s.dot(*f.px(*LAND_AT), 17, GOLD)
+        k = part(f, i, .55, .3)
+        f.label('THEY ARE HERE', -31, -8.2, 76, GOLD, part(f, i, .2))
+        f.arrow((-29, -5.4), (-25.0, 4.2), GOLD, 12, part(f, i, .2))
+        f.s.dot(*f.px(*STATION), 17, GREEN, k)
+        f.label('WHALERS ARE HERE', 22, 20.5, 76, GREEN, k)
+        f.arrow((15, 18.8), (-2.2, 13.4), GREEN, 12, k)
+        big(f, 'boat17', 'WRONG SIDE', RED, 170, delay=when(f, 'boat17', .66), y=185)
+
+
+# --- over the mountains ---------------------------------------------------------------------
+TRIO = ('boss', 'coat', 'smock')                                          # Shackleton, Worsley, Crean
+
+
+def station(p, x=0., t=0., s=1., steam=True, lit=0.):
+    """A whaling station: wooden sheds, tall chimneys and a flagpole."""
+    with p.at(x, 0, 0, s):
+        for a, b, h, tone in ((-46, -24, 12, '#8a4438'), (-22, -4, 16, '#a0513f'), (-2, 20, 11, '#7d6a52'), (22, 40, 14, '#8a4438')):
+            p.box(a, 0, b, h, tone, edge=E.INK, ew=.3)
+            for q in np.arange(a + 1, b, 1.3):
+                p.line([(q, 0), (q, h)], tint(tone, .78), .14)
+            p.poly([(a - 1.4, h), ((a + b) / 2, h + 7), (b + 1.4, h)], '#4a5160', edge=E.INK, ew=.3)
+            p.poly([(a - 1.4, h), ((a + b) / 2, h + 7), ((a + b) / 2, h + 5.8), (a + .6, h)], '#e9f1f7')
+            for q in np.arange(a + 3.5, b - 2, 6):
+                p.box(q, h * .42, q + 2.6, h * .42 + 3.2, '#ffd98a' if lit else '#33424e', edge='#efe6d2', ew=.35)
+        for q, h in ((-34, 34), (30, 38)):
+            p.box(q - 1.6, 12, q + 1.6, h, '#7a4a3c', edge=E.INK, ew=.25)
+            p.box(q - 2.0, h - 1.4, q + 2.0, h, '#3b2a24', edge=E.INK, ew=.2)
+        for q in (8, 13):                                                # oil tanks
+            p.box(q - 2.2, 0, q + 2.2, 7, '#b9bec6', edge=E.INK, ew=.2)
+
+
+def s_climb(f, i0):
+    c, i, t = N, f.i, f.t
+    if i == c('climb1'):
+        u = f.since(i)
+        f.view(mix(0, 2, ss(u / 5)), 7.2, 27, 620)
+        outdoors(f, 'gray', ice=False)
+        with f.world() as p:
+            E.massif(p, -60, 70, 0, 34, 31, ('#7f8994', '#4a525d'), '#e9f1f7', .1, .5)
+        beach(f, 'gray')
+        with f.world() as p:
+            E.stones(p, -11, -8, 0, 2.4, 3)
+            E.stones(p, 8, 11, 0, 2.4, 5)
+            E.upturned(p, 0, 2.5, 22.5)
+            crack(p, [(-3, 5.4), (-2.2, 4.2), (-3.2, 3.0)], 1, .7, 4, '#8a6136')
+            crack(p, [(4.5, 5.2), (5.4, 4.0), (4.9, 2.9)], 1, .6, 8, '#8a6136')
+            splinters(p, -2.6, 4.2, 9, 1.1, 5)
+            splinters(p, 5.1, 4.0, 8, 1.0, 9)
+            for n, (x, sit) in enumerate(((-16.5, True), (-20.5, True), (15, False))):
+                if sit:
+                    p.disc(x, .7, 1.1, '#565d68', edge=E.INK, ew=.1, squash=.7)
+                    E.sailor(p, x, 1.3, 5.7, ('wool', 'green')[n], sit=True, leg=(70, -64), leg2=(62, -58), arm=(40, 60), lean=18, nod=26, skin=n, hair=n, face=1)
+                else:
+                    E.sailor(p, x, .1, 6.0, 'boss', face=-1, arm=(60, 30), arm2=(10, 20))
+        snowing(f, 70, .6, 6)
+        f.hud('BY SEA', '150 MILES', 'TO THE WHALERS', RED)
+        big(f, 'climb1', 'NO MORE BOAT', RED, 145, delay=when(f, 'climb1', .72), y=210)
+    elif i == c('climb2'):
+        u = f.since(i)
+        f.view(0, 24, 9.8, 640)
+        outdoors(f, 'dusk', ice=False, stars=.6)
+        with f.world() as p:
+            p.lamp(54, 46, 40, (.9, .95, 1), .4)
+            p.disc(54, 46, 4.4, '#f4f7ff')
+            E.massif(p, -96, 104, 0, 62, 12, ('#7d84a6', '#40456a'), '#dfe6f6', .1, .6)
+            p.poly([(-110, -60), (-110, 2)] + [(x, 2 + 1.6 * math.sin(x * .05)) for x in np.arange(-110, 111, 5)] + [(110, -60)], '#cfd9ee')
+            for n in range(3):
+                x = -66 + 5.6 * n + 2.4 * u
+                E.sailor(p, x, 1.4 + 1.6 * math.sin(x * .05) + .6, 8.4, TRIO[n], skin=n, hair=n, **E.stride(t, .9, 5, n))
+            k = part(f, i, .5, .9)
+            q = [(mix(-42, 78, v), 12 + 52 * math.sin(math.pi * v)) for v in np.linspace(0, k, 40)]
+            if k > 0:
+                p.line(q, '#05080e', 1.9, .7)
+                p.line(q, GOLD, 1.1, 1, dash=[3, 2])
+        f.bloom(.4, 180)
+        big(f, 'climb2', 'STRAIGHT OVER', GOLD, 150, delay=when(f, 'climb2', .5), y=200)
+    elif i == c('climb3'):
+        u = f.since(i)
+        desk(f)
+        with f.world() as p:
+            paper(p, 0, 16, 1640, 820, -1.5, '#ecdfbd', 0)
+            with p.at(10, -14, -1.5, 14.6):
+                q = E.smooth([(-52, 18), (-46, 21), (-39, 17), (-33, 20), (-28, 14), (-24, 17), (-18, 15), (-14, 17.5), (-8, 11), (-3, 14), (2, 10), (6, 12.5), (11, 6), (17, 7.5), (22, 1), (29, 1.5), (34, -6), (41, -9), (47, -16),
+                              (46, -21), (40, -20), (35, -16), (29, -17), (24, -11.5), (18, -12), (13, -6), (7, -7), (2, -2), (-4, -3.5), (-9, 2), (-15, 1), (-19, 6), (-22, 8.6), (-26, 5), (-32, 9), (-38, 7.5), (-43, 12), (-50, 13), (-52, 18)], 1)
+                p.poly(q, '#f8f1da', edge='#3a2f22', ew=.42)
+                p.line([(x * 1.0, y) for x, y in q], '#8fb0b8', .9, .35)
+                for n in range(0, len(q) - 1, 2):                          # only the coast has been drawn
+                    (x0, y0), (x1, y1) = q[n], q[n + 1]
+                    m = (-3.0, 2.2)
+                    d = math.hypot(m[0] - x0, m[1] - y0)
+                    p.line([(x0, y0), (x0 + (m[0] - x0) / d * 1.5, y0 + (m[1] - y0) / d * 1.5)], '#6a5a42', .16)
+                for (x, y), tone in ((CAMP_AT, '#a02018'), (STATION, '#1f6a3a')):
+                    p.disc(x, y, .9, tone, edge='#2a2118', ew=.2)
+        k = part(f, i, .5)
+        f.s.text('?', W / 2 + 190, 700, 300 * (.7 + .3 * eo(k)), (.63, .13, .09), k, outline=.03, shadow=False)
+        f.label('US', *[v for v in ((CAMP_AT[0] * 14.6 - 30), (CAMP_AT[1] * 14.6 - 6))], 52, WHITE, f.k(i, .1, .3), dy=70)
+        f.label('WHALERS', STATION[0] * 14.6 + 30, STATION[1] * 14.6 - 14, 52, GREEN, f.k(i, .3, .3), dy=-34)
+        big(f, 'climb3', 'NEVER CROSSED', WHITE, 130, delay=when(f, 'climb3', .2), y=165)
+    elif i == c('climb4'):
+        u = f.since(i)
+        f.view(0, 0, 1, 540)
+        f.sky([(-600, '#58647a'), (600, '#8fa0b6')])
+        with f.world() as p:
+            with p.at(-40, 20, 8):
+                sole = E.smooth([(-620, -20), (-600, 130), (-470, 178), (-300, 130), (-140, 112), (60, 168), (300, 196), (500, 140), (600, 10), (560, -130), (380, -196), (140, -168), (-120, -112), (-300, -140), (-470, -178), (-600, -130), (-620, -20)])
+                p.poly([(x + 14, y - 20) for x, y in sole], '#0d0f14', .5)
+                p.poly(sole, '#3a2a1e', edge=E.INK, ew=10)
+                p.poly([(x * .94 - 2, y * .88) for x, y in sole], '#6b4c34', edge='#8a6748', ew=5)
+                p.poly([(-590, -30), (-576, 110), (-470, 150), (-330, 118), (-330, -126), (-470, -152), (-576, -116)], '#4a3424', edge=E.INK, ew=6)
+                for n in range(40):
+                    x, y = sole[n % len(sole)]
+                    p.disc(x * .97, y * .94, 5, '#c9a878')
+                spots = [(-500, 70), (-500, -70), (-400, 0), (60, 70), (60, -80), (220, 0), (360, 100), (360, -100), (490, 0)]
+                for n, (x, y) in enumerate(spots):
+                    v = cl((f.since(i, .15) - .22 * n) / .34)
+                    if v <= 0:
+                        continue
+                    s_, turn = mix(2.0, 1, eo(v)), 540 * (1 - eo(v))
+                    p.disc(x + 6, y - 9, 34, '#120c08', .5 * v)
+                    p.disc(x, y, 31 * s_, p.shade(x - 30, y + 30, x + 30, y - 30, [(0, '#f1f4f8'), (.5, '#9aa4b0'), (1, '#5b636e')]), v, edge=E.INK, ew=5)
+                    with p.at(x, y, turn + 30 * n):
+                        p.box(-24 * s_, -4.5 * s_, 24 * s_, 4.5 * s_, '#23272f', v)
+            a = t * 7
+            n = min(8, max(0, int((f.since(i, .15)) / .22)))
+            x, y = [( -500, 70), (-500, -70), (-400, 0), (60, 70), (60, -80), (220, 0), (360, 100), (360, -100), (490, 0)][n]
+            x, y = E.at(x, y, -40, 20, 8)
+            with p.at(x, y, -38):                                            # the screwdriver
+                w = 9 + 3 * abs(math.sin(a))
+                p.box(-w, 30, w, 210, '#b9c0c8', edge=E.INK, ew=5)
+                p.box(-30, 205, 30, 420, '#a8452e', edge=E.INK, ew=6, r=16)
+                p.line([(-10 + 16 * math.sin(a), 220), (-10 + 16 * math.sin(a), 405)], '#7c2f1e', 7)
+        big(f, 'climb4', 'SCREWS FROM THE BOAT', GOLD, 130, delay=when(f, 'climb4', .2), y=165)
+    elif i == c('climb5'):
+        u = f.since(i)
+        f.view(0, 0, 1, 540)
+        f.sky([(-600, '#cfdbe8'), (600, '#eef4f9')])
+        for a, b, e, g in R[:80]:
+            f.s.dot(a * W, b * H, 4 + 12 * g, (.82, .88, .94), .5)
+        with f.world() as p:
+            k = part(f, i, .0, .3)
+            for n in range(6):                                              # fifty feet of rope
+                p.disc(-560, 40, (190 - 22 * n) * k + 1, None, edge=E.INK, ew=22)
+                p.disc(-560, 40, (190 - 22 * n) * k + 1, None, edge=('#d6b679', '#bf9c5e')[n % 2], ew=14)
+            p.line([(-380, 70), (-330, 110), (-250, 84)], E.INK, 22, k)
+            p.line([(-380, 70), (-330, 110), (-250, 84)], '#d6b679', 14, k)
+            for n, (x, kk) in enumerate(((90, part(f, i, .56)), (600, part(f, i, .74)))):
+                if kk <= 0:
+                    continue
+                if n == 0:
+                    with p.at(x, -90, 0, 34):
+                        tent(p, 0, 0, 1)
+                else:
+                    with p.at(x + 150, -40, 0, 56):
+                        E.lying(p, 0, 0, 5.4, bag='#8a6f4e')
+                        p.disc(.1, .72, .5, '#cfdbe8')                         # nobody in it
+        for n, (x, kk) in enumerate(((90, part(f, i, .62)), (600, part(f, i, .80)))):
+            glow(f, (x - 150, -130), (x + 150, 180), RED, 24, kk)
+            glow(f, (x - 150, 180), (x + 150, -130), RED, 24, kk)
+        f.label('50 FEET OF ROPE', -560, -230, 74, (1, .80, .22), part(f, i, .1), dy=0)
+        f.label('NO TENT', 90, -230, 74, RED, part(f, i, .62), dy=0)
+        f.label('NO SLEEPING BAG', 600, -230, 74, RED, part(f, i, .80), dy=0)
+        big(f, 'climb5', 'THAT IS ALL', WHITE, 140, delay=when(f, 'climb5', .1), y=200)
+    elif i in (c('climb6'), c('climb7')):
+        u = f.since(c('climb6'))
+        go = max(0, f.since(c('climb7')) - when(f, 'climb7', .86))
+        if i == c('climb6'):
+            f.view(mix(-2, 3, ss(u / 5)), mix(6, 2, ss(u / 4)), mix(15, 13.5, ss(u / 5)), 560)
+        else:
+            f.view(mix(1, 4, ss(f.since(i) / 4)) + 30 * go * go, 1.6 - 26 * go * go, 34, 560)
+        f.sky([(-90, '#0c1630'), (-20, '#182750'), (20, '#2a3764'), (80, '#121a3a'), (200, '#070c20')], .8)
+        with f.world() as p:
+            E.massif(p, -150, 10, -30, 74, 15, ('#4b5478', '#252b4a'), '#9fb0d6', .15, .5)
+            edge_ = [(-90, -6), (-50, -2.4), (-24, -.6), (-8, 0), (.5, .2), (5, -1.6), (16, -11), (34, -29), (70, -66), (130, -128)]
+            q = E.smooth(edge_, 2)
+            p.poly([(-90, -260)] + q + [(130, -260)], p.shade(-20, 4, 40, -60, [(0, '#dfe8f8'), (.5, '#8ea3cc'), (1, '#33436f')]), edge='#1a2442', ew=.2)
+            p.line(q, '#f6faff', .5)
+            for a, b, e, g in R[:50]:
+                x = -60 + 120 * a
+                y = np.interp(x, [v[0] for v in q], [v[1] for v in q]) - 2 - 30 * b
+                p.line([(x, y), (x + 3, y - (2 if x > 4 else .3))], '#b9c8e6', .12, .5)
+        if i == c('climb6'):
+            with f.world() as p:
+                for n, x in enumerate((-11.5, -6.2, -1.2)):
+                    E.sailor(p, x, -.15 if n else -.3, 6.0, TRIO[(n + 1) % 3], skin=n, hair=n, arm=(20 + 60 * (n == 2), 20), nod=14 if n == 2 else 0)
+            f.puffs(-34, -2, 30, 9, 34, 10, '#aab6d6', .5 * f.k(i, .3, 1.2), .05, drift=8, seed=4)
+            f.puffs(38, -44, 34, 12, 60, 18, '#5a6896', .5, .04, drift=-6, seed=8)
+            f.label('FOG', -26, 11, 92, WHITE, part(f, i, .30))
+            f.label('?', 33, -14, 260, GOLD, part(f, i, .66), dy=60)
+            f.hud('STUCK AT', '4,500 FEET', 'MAY 19, 1916', RED)
+        else:
+            s_ = go * go * 46
+            with f.world() as p:
+                x0 = -1.4 + s_
+                y0 = float(np.interp(x0, [v[0] for v in q], [v[1] for v in q]))
+                tilt = -46 * ss(go * 1.6)
+                with p.at(x0, y0, tilt):
+                    for n in range(3):                                         # the coil they sit on
+                        p.disc(-2.0 + 2.3 * n, .45, 1.15, '#d6b679', edge=E.INK, ew=.14, squash=.42)
+                        p.disc(-2.0 + 2.3 * n, .48, .6, '#8a6a36', edge=E.INK, ew=.10, squash=.36)
+                    for n in range(3):
+                        x = -2.2 + 2.2 * n
+                        E.sailor(p, x, .75, 5.8, TRIO[2 - n], sit=True, leg=(80, -8), leg2=(74, -10), arm=(64, 30), arm2=(58, 30), lean=4 - 14 * ss(go * 2), skin=2 - n, hair=2 - n)
+                for a, b, e, g in R[:40]:
+                    v = (a + t * 2.2) % 1
+                    if go > 0:
+                        p.disc(x0 - 3 - 9 * v, y0 + 1 + 5 * b * v + 7 * v, .15 + .4 * e, '#f6faff', .9 * (1 - v))
+            f.puffs(-16, 1, 16, 9, 12, 7, '#aab6d6', .4, .05, drift=5, seed=4)
+            f.label('ROPE', -8.6, 3.4, 80, GOLD, part(f, i, .36) * (1 - min(1, go * 4)))
+            f.arrow((-7.2, 3.0), (-4.6, 1.2), GOLD, 12, part(f, i, .36) * (1 - min(1, go * 4)))
+            big(f, 'climb7', 'LET GO', WHITE, 210, delay=when(f, 'climb7', .86), y=240)
+    elif i == c('climb8'):
+        u = f.since(i)
+        f.view(0, 0, 21, 540)
+        f.shake(5)
+        f.sky([(-30, '#1b2a54'), (30, '#0a1028')], .6)
+        with f.world() as p:
+            s_ = t * 74
+            slope = lambda x: -.72 * x - 2
+            p.poly([(-60, slope(-60)), (60, slope(60)), (60, -90), (-60, -90)], p.shade(0, 0, -24, -34, [(0, '#e6eefb'), (1, '#5c70a4')]))
+            p.line([(-60, slope(-60)), (60, slope(60))], '#ffffff', .5)
+            for a, b, e, g in R[:80]:                                          # the slope rushes past
+                x = -56 + (a * 112 - s_ * .8) % 112
+                y = slope(x) - 1.2 - 26 * b
+                l = 5 + 8 * g
+                p.line([(x, y), (x - l, y + .72 * l)], '#ffffff' if e > .4 else '#8fa3d0', .18 + .2 * e, .7)
+            with p.at(-1.5, slope(-1.5) + .15 + .25 * abs(math.sin(t * 15)), -35.8):
+                for n in range(3):
+                    p.disc(-2.4 + 2.5 * n, .45, 1.15, '#d6b679', edge=E.INK, ew=.14, squash=.42)
+                    E.sailor(p, -2.6 + 2.4 * n, .75, 6.2, TRIO[2 - n], sit=True, leg=(84, -6), leg2=(76, -8), arm=((150 if n == 2 else 64) + 10 * math.sin(t * 13 + n), 10), arm2=((140 if n == 0 else 58), 20), lean=-14, skin=2 - n, hair=2 - n, scarf=('#a8452e', '#3c6a8a', '#c9a24a')[n])
+            for a, b, e, g in R[:140]:                                         # snow flying up behind them
+                v = (a + t * 1.9) % 1
+                x = -4.5 - 15 * v * (.5 + b)
+                p.disc(x, slope(x) + .6 + 9 * v * (1 - v) * (1 + e) * 1.3, .2 + .75 * g, '#ffffff', .9 * (1 - v))
+        f.hud('DOWN', f'{int(900 * cl(f.since(i, .05) / (f.q[i][1] - f.q[i][0])))} FEET', 'IN ABOUT 3 MINUTES')
+    elif i == c('climb9'):
+        u = f.since(i)
+        f.view(0, 5.5, 32, 620)
+        f.sky([(-20, '#1b2a54'), (0, '#33437a'), (14, '#1b274f'), (60, '#090f26')], .9)
+        with f.world() as p:
+            E.massif(p, -70, 60, 0, 44, 19, ('#4b5478', '#252b4a'), '#b9c8e8', .1, .62)
+            p.disc(20, 18, 2.2, '#f4f7ff')
+            p.lamp(20, 18, 16, (.8, .88, 1), .5)
+            hill = lambda x: 1.0 + 3.0 * math.exp(-((x + 1) / 7.5) ** 2)
+            k = eo(u / .8)
+            for n, x in enumerate((-5.4, -.4, 4.8)):
+                E.sailor(p, x, hill(x) - mix(6.2, 1.9, k), 6.2, TRIO[n], arm=(mix(20, 128 + 12 * math.sin(t * 6 + n), k), 16), arm2=(mix(10, 120 - 12 * math.sin(t * 6 + n), k), 14), skin=n, hair=n, scarf=('#a8452e', '#3c6a8a', '#c9a24a')[2 - n])
+            p.poly([(-40, -20)] + [(x, hill(x)) for x in np.linspace(-40, 40, 90)] + [(40, -20)], p.shade(0, 4, 0, -7, [(0, '#f6faff'), (1, '#7d93c4')]), edge='#33437a', ew=.10)
+            for n in range(9):
+                E.chunk(p, -15 + 3.8 * n + math.sin(n * 5), hill(-15 + 3.8 * n) - .1, 1.0 + .6 * (n % 3), .7, n * 31, n + 60, 1, .5)
+        for n in range(4):
+            f.burst(-6 + 4 * n, 3.0, f.q[i][0] - .05 + .05 * n, 46, 17, '#ffffff', .34, 1.5, seed=n)
+        f.bloom(.35, 185)
+        big(f, 'climb9', 'ALIVE', GREEN, 200, delay=when(f, 'climb9', .5), y=230)
+    elif i == c('climb10'):
+        u = f.since(i)
+        f.view(8, 26, mix(9.6, 10.4, ss(u / 4)), 640)
+        f.sky(E.water(f, .2) + [(0, '#f0c9a0'), (20, '#d6a998'), (70, '#8a95b4'), (200, '#4c6790')])
+        with f.world() as p:
+            E.massif(p, -110, 130, -2, 74, 27, ('#8f8fa4', '#535872'), '#f3ece8', .05, .6)
+            p.poly([(-120, -3)] + [(x, 3.4 + 1.3 * math.sin(x * .07)) for x in np.arange(-120, 71, 5)] + [(74, -1), (74, -40), (-120, -40)], '#d5dce6', edge='#5d6b7c', ew=.25)
+            with p.at(2, 3.4):
+                station(p, 0, t, .92, lit=1)
+            p.box(70, 1.2, 96, 2.0, '#8b5a2e', edge=E.INK, ew=.2)                  # the jetty
+            for q in (74, 82, 90):
+                p.line([(q, 1.4), (q, -7)], '#5b3c20', .9)
+        for n, (x, y) in enumerate(((-29, 35), (30, 39))):
+            f.puffs(x, y, 12, 20, 2, 4, '#5a5560', .35, .2, drift=14, seed=n)
+        on = f.since(i, when(f, 'climb10', .55))
+        if on > 0:
+            f.puffs(-11, 27, 34, 16, 3, 3.4, '#ffffff', .8, 1.1, drift=8, seed=7)
+            with f.world() as p:
+                for n in range(4):
+                    v = (on * .8 + n / 4) % 1
+                    p.disc(-11, 28, 42 * v, None, .8 * (1 - v), edge='#ffffff', ew=.8)
+        waves(f, .5, light='low', x0=74)
+        f.bloom(.35, 190)
+        f.hud('MAY 20, 1916', '7:00 AM', 'STROMNESS')
+        f.label('STEAM WHISTLE', -11, 46, 84, GOLD, part(f, i, .6))
+    elif i == c('climb11'):
+        u = f.since(i)
+        f.view(mix(0, 1, ss(u / 3)), 7.0, 38, 620)
+        f.sky([(-20, '#c9d3e2'), (0, '#f0c9a0'), (10, '#d6a998'), (40, '#7c88ac')])
+        with f.world() as p:
+            E.massif(p, -50, 60, -6, 28, 33, ('#8f8fa4', '#535872'), '#f3ece8', .0, .7)
+            p.poly([(-40, -20)] + [(x, .6 + .5 * math.sin(x * .25)) for x in np.linspace(-40, 40, 60)] + [(40, -20)], p.shade(0, 1, 0, -6, [(0, '#f4f6fb'), (1, '#9fb0cc')]), edge='#5d6b8c', ew=.10)
+            for n, x in enumerate((-10.5, -5.2, .4)):
+                E.sailor(p, x, .5 + .5 * math.sin(x * .25), 6.1, TRIO[(n + 1) % 3], arm=((132, 42) if n == 2 else (20, 20)), arm2=(-8, 16), skin=(n + 1) % 3, hair=(n + 1) % 3, nod=-4)
+            for n in range(4):
+                v = (t * .55 + n / 4) % 1
+                q = [(22 - 25 * v * math.cos(a), 5 + 25 * v * math.sin(a)) for a in np.linspace(-.35, .42, 14)]
+                p.line(q, '#ffffff', .32, .9 * (1 - v))
+        f.hud('FIRST SOUND OF OTHERS IN', f'{int(17 * eo(f.since(i, .2) / 1.6))} MONTHS', 'SINCE DECEMBER 1914')
+    elif i == c('climb12'):
+        u = f.since(i)
+        f.view(mix(0, 3, ss(u / 5)), 6.2, 27, 620)
+        f.sky([(-20, '#8c98a8'), (0, '#e2d3c4'), (20, '#a9b4c6'), (60, '#6f86a4')])
+        with f.world() as p:
+            E.massif(p, -60, 70, 0, 36, 27, ('#8f949f', '#565d6a'), '#eef3f7', .0, .6)
+            with p.at(12, 0):
+                station(p, 0, t, .82, lit=0)
+            p.poly([(-60, -30), (-60, .2)] + [(x, .2 + .1 * math.sin(x)) for x in np.arange(-60, 61, 1.5)] + [(60, -30)], p.shade(0, 0, 0, -5, [(0, '#b5b0a6'), (1, '#5d5a55')]), edge='#3a3834', ew=.10)
+            for a, b, e, g in R[:80]:
+                p.disc(-50 + 100 * a, -.4 - 6 * b, .14 + .2 * g, '#8a857c', squash=.6)
+            for n in range(3):
+                x = -27 + 4.6 * n + 1.3 * u
+                E.sailor(p, x, .1, 6.1, ('grime2', 'grime', 'grime2')[n], skin=n, hair=n, lean=8, **E.stride(t, .7, 4, n))
+            for n in range(2):
+                x = 4 + 3.6 * n + 6.6 * max(0, u - 1.9)
+                run = u > 1.9
+                E.sailor(p, x, .1, 4.4 - .3 * n, 'boy', face=1 if run else -1, beard=False, skin=n, hair=2 + n, lean=14 if run else 0, **(E.stride(t, 1.2, 11, n) if run else dict(arm=(10, 10))))
+        f.hud('THE CROSSING', '36 HOURS', 'WITHOUT A REAL STOP')
+        f.label('!', 5.8, 7.4, 150, RED, ss((u - 1.3) / .2) * (1 - ss((u - 2.6) / .3)))
+    elif i in (c('climb13'), c('climb14')):
+        u = f.since(c('climb13'))
+        f.view(*(f.track([(c('climb13'), (0, 5.2, 50)), (c('climb14'), (-2.2, 6.4, 74))], 1.2)), 600)
+        f.sky([(-20, '#7c8796'), (40, '#a9b4c6')])
+        k = ss((u - .2) / .8)
+        with f.world() as p:
+            p.box(-30, 0, 30, 16, '#8a4438')
+            for x in np.arange(-30, 30, 1.25):
+                p.line([(x, 0), (x, 16)], '#6b3329', .10)
+            p.box(-30, -8, 30, 0, p.shade(0, 0, 0, -6, [(0, '#b5b0a6'), (1, '#5d5a55')]), edge=E.INK, ew=.1)
+            p.box(-.4, .0, 7.4, .8, '#8f959d', edge=E.INK, ew=.10)
+            p.box(.2, .8, 6.8, 11.2, '#efe6d2', edge=E.INK, ew=.14)
+            p.box(.8, .8, 6.2, 10.6, '#3a2a1c', edge=E.INK, ew=.10)
+            p.lamp(3.6, 7, 8.5, (1, .8, .46), .85 * k)
+            E.sailor(p, 3.7, .85, 6.0, 'suit', face=-1, beard=False, hat='none', hair=1, skin=2, arm=(14, 20) if i == c('climb13') else (40, 70), arm2=(-8, 14))
+            w = mix(5.4, 1.1, k)
+            p.poly([(6.2, .8), (6.2 - w, .8 - .25 * (1 - k)), (6.2 - w, 10.6 + .2 * (1 - k)), (6.2, 10.6)], '#33503f', edge=E.INK, ew=.12)
+            p.disc(6.2 - w + .4, 5.2, .16, '#d8ae52', edge=E.INK, ew=.04)
+            p.box(10.5, 4.6, 16, 9.6, '#efe6d2', edge=E.INK, ew=.14)
+            p.box(11, 5.1, 15.5, 9.1, '#33424e', edge=E.INK, ew=.10)
+            p.line([(13.25, 5.1), (13.25, 9.1)], '#efe6d2', .24)
+            for n, x in enumerate((-4.6, -9.0, -13.2)):
+                a = 46 + 10 * math.sin(t * 3) if n == 0 and i == c('climb14') else 12
+                E.sailor(p, x, 0, 6.2 - .2 * n, ('grime2', 'grime', 'grime2')[n], skin=(0, 1, 2)[n], hair=(0, 1, 2)[n], arm=(a, 40 if a > 20 else 16), arm2=(-9, 14), lean=4)
+        f.bloom(.35, 180)
+        if i == c('climb13'):
+            f.label('?', 3.6, 12.4, 190, GOLD, part(f, i, .55), dy=10)
+        elif not f.clean:
+            a = part(f, i, .30)
+            f.s.pill(110, 110, 900, 190, (.98, .96, .90), .96 * a, 40)
+            f.s.poly([(560, 296), (640, 296), (650, 350)], (.98, .96, .90), .96 * a)
+            f.s.text('"When was the war over?"', 560, 230, 76, (.14, .12, .10), a, 'Fira Sans SemiBold', outline=0, shadow=False, fit=830)
+    else:
+        u = f.since(i)
+        f.view(0, 18, 11, 640)
+        f.sky([(-60, '#050506'), (0, '#5a1f16'), (14, '#3a1a20'), (50, '#15101c'), (120, '#08070e')], .3)
+        r = np.random.default_rng(6).random((60, 4))
+        with f.world() as p:
+            for n in range(7):                                                   # flashes far behind the horizon
+                v = (t * (.5 + .13 * n) + n * .37) % 1
+                if v < .28:
+                    p.lamp(-76 + 25 * n, 3, 30, (1, .62, .28), .9 * (1 - v / .28))
+            p.poly([(-100, -40), (-100, 3)] + [(-96 + 4 * k, 2 + 2.6 * r[k][0]) for k in range(50)] + [(106, -40)], '#0c0a0e')
+            for k in range(14):                                                  # dead trees and wire
+                x, h = -84 + 12.6 * k + 5 * r[k][1], 7 + 13 * r[k][2]
+                p.line([(x, 1), (x + 1.4 * (r[k][3] - .5) * 3, h)], '#0c0a0e', .9)
+                p.line([(x, h * .6), (x + 3.4, h * .78)], '#0c0a0e', .5)
+            for k in range(16):
+                x = -90 + 12 * k
+                p.line([(x, 0), (x + 1, 6.4)], '#0c0a0e', .5)
+                p.line([(x + 1, 5.6), (x + 7, 4.0), (x + 13, 5.6)], '#0c0a0e', .22)
+        f.puffs(-30, 6, 20, 40, 180, 16, '#2a1c1c', .4, .08, drift=18, seed=2)
+        f.bloom(.5, 160)
+        big(f, 'climb15', 'THE WAR IS NOT OVER', RED, 150, 'MAY 1916', delay=.15, y=250)
+
+
+# --- the hut, and the ship that came ------------------------------------------------------------
+def hut(f, cut=True, lit=1.):
+    """Two lifeboats side by side, keel up, on walls of stone four feet high. We look at them from the long side."""
+    t = f.t
+    with f.world() as p:
+        if cut:
+            p.box(-11.2, 0, 11.2, 4.4, p.shade(0, 4.4, 0, 0, [(0, '#4a3626'), (1, '#20160f')]))
+            for x in np.arange(-10.5, 11, 1.5):
+                p.line([(x, 0), (x, 4.2)], '#2a1c12', .10, .6)
+        E.stones(p, -12.6, -9.4, 0, 4.0, 3)
+        E.stones(p, 9.4, 12.6, 0, 4.0, 5)
+        E.upturned(p, 0, 4.0, 24, cut)
+        if not cut:
+            p.poly([(-9.6, 4.0), (9.6, 4.0), (9.9, 0), (-9.9, 0)], '#b5a67f', edge=E.INK, ew=.14)          # tent cloth
+            for x in np.arange(-8.4, 9, 2.1):
+                p.line([(x, 4), (x + .2 * math.sin(t * 2 + x), 0)], '#8f7d56', .10)
+            p.box(-1.1, 0, 1.1, 2.6, '#2a1c12', edge=E.INK, ew=.10)
+        p.box(5.8, 6.0, 6.5, 9.4, '#4c5059', edge=E.INK, ew=.10)
+        for k in range(5):
+            E.stones(p, -8 + 3.6 * k, -6.6 + 3.6 * k, 7.1 - .04 * abs(k - 2), 7.7 - .04 * abs(k - 2), 7 + k, .7) if not cut else None
+
+
+def oil_stove(p, x, y, t, lit=1.):
+    p.box(x - .75, y, x + .75, y + 1.5, p.shade(x - .75, 0, x + .75, 0, [(0, '#2a2d34'), (.35, '#6a707b'), (1, '#1b1d22')]), edge=E.INK, ew=.08)
+    p.box(x - .4, y + .35, x + .4, y + .95, '#ff8a2a', edge=E.INK, ew=.05)
+    p.lamp(x, y + .8, 7.5 + .3 * math.sin(t * 13), (1, .58, .20), .62 * lit)
+
+
+def yelcho(p, x, y=0., s=1., t=0.):
+    """A small steamer, 120 feet long."""
+    with p.at(x, y, .5 * math.sin(t * 1.2), s):
+        for m, h in ((-26, 46), (34, 48)):
+            p.line([(m, 6), (m, h)], E.INK, 1.1)
+            p.line([(m, 6), (m, h)], '#b98a54', .75)
+            p.line([(m, h - 2), (m + 22 * (1 if m < 0 else -1), 9)], '#2c2a2e', .18)
+            p.line([(m, h - 2), (m - 24 * (1 if m < 0 else -1), 9)], '#2c2a2e', .18)
+        p.line([(-26, 45), (34, 47)], '#2c2a2e', .16)
+        p.box(-20, 7, 12, 14, '#efe9da', edge=E.INK, ew=.3)
+        p.box(-4, 14, 10, 20, '#a8733f', edge=E.INK, ew=.3)
+        for q in (-1.5, 2.5, 6.5):
+            p.box(q, 15.6, q + 2.6, 18.6, '#33424e', edge=E.INK, ew=.16)
+        p.box(-5.4, 20, 11.4, 21, '#d9d2c2', edge=E.INK, ew=.2)
+        p.box(-15, 14, -9.6, 32, p.shade(-15, 0, -9.6, 0, [(0, '#8a6a2c'), (.35, '#e0b04a'), (1, '#7a5a20')]), edge=E.INK, ew=.3)
+        p.box(-15.3, 28.5, -9.3, 32, '#1b1d22', edge=E.INK, ew=.2)
+        for q in (-17, -12, -7):
+            p.disc(q, 10.6, .9, '#ffd98a', edge=E.INK, ew=.2)
+        p.poly(E.smooth([(-60, 10), (-58, 3), (-52, -5), (-40, -8), (48, -8), (55, 0), (61, 12), (40, 7.6), (0, 6.4), (-40, 7.6), (-60, 10)], 1), p.shade(0, 10, 0, -8, [(0, '#2b323c'), (.55, '#1a1f27'), (.57, '#7a2f24'), (1, '#45190f')]), edge=E.INK, ew=.4)
+        p.line([(-59, 9.0), (-40, 6.8), (0, 5.6), (40, 6.8), (60, 11)], '#e9e2cf', .4)
+        p.line([(-58, 10), (-58, 19)], '#b98a54', .3)                                 # flag of Chile
+        w = .5 * math.sin(t * 4)
+        p.poly([(-58, 19), (-67, 19 + w), (-67, 16 + w), (-58, 16)], '#f2efe6', edge=E.INK, ew=.1)
+        p.poly([(-58, 16), (-67, 16 + w), (-67, 13 + w), (-58, 13)], '#c8322a', edge=E.INK, ew=.1)
+        p.poly([(-58, 19), (-61.2, 19 + w * .3), (-61.2, 16 + w * .3), (-58, 16)], '#24479a')
+        star(p, -59.6, 17.5 + w * .15, 1.0, '#ffffff')
+
+
+def star(p, x, y, r, tone='#ffffff', a=1., edge=None, ew=.1):
+    q = []
+    for k in range(10):
+        an, s_ = math.pi / 2 + k * math.pi / 5, r if k % 2 == 0 else r * .40
+        q.append((x + s_ * math.cos(an), y + s_ * math.sin(an)))
+    p.poly(q, tone, a, edge=edge, ew=ew)
+
+
+def s_wait(f, i0):
+    c, i, t = N, f.i, f.t
+    if i == c('wait1'):
+        u = f.since(i)
+        f.view(mix(-3, 2, ss(u / 4)), 9.0, mix(21, 23, ss(u / 4)), 620)
+        outdoors(f, 'dusk', ice=False)
+        island(f, 'dusk', 4, .36)
+        beach(f, 'dusk')
+        hut(f, False)
+        with f.world() as p:
+            E.sailor(p, 17, .1, 5.8, 'grime', face=-1, arm=(40, 60), arm2=(30, 60), skin=1)
+            E.sailor(p, -19, .1, 5.8, 'grime2', arm=(20, 20), skin=2, hair=1)
+            for n, x in enumerate((-30, -27, -24.4, 26, 29.5)):
+                E.penguin(p, x, .1, 2.5, t + n, 1 if n < 3 else -1)
+            p.lamp(0, 1.4, 6, (1, .66, .3), .6)
+        f.puffs(6.1, 9.6, 14, 12, 1, 1.3, '#2a2830', .5, .25, drift=8, seed=4)
+        f.bloom(.4, 180)
+        snowing(f, 160, .75, 12)
+        f.hud('IN THIS HUT', '22 MEN', 'MADE OF 2 BOATS')
+    elif i in (c('wait2'), c('wait3')):
+        u = f.since(c('wait2'))
+        f.view(*f.track([(c('wait2'), (0, 3.6, 52)), (c('wait3'), (-2.6, 2.4, 96))], 1.4), 560)
+        outdoors(f, 'night', ice=False)
+        beach(f, 'night')
+        hut(f, True)
+        with f.world() as p:
+            for n, x in enumerate((-4.8, 1.0, 6.9)):                             # some sleep up in the boat
+                E.lying(p, x + 1.6, 4.55, 4.9, face=1, bag=('#8a6f4e', '#7b6446', '#9a7d58')[n], skin=n, hair=n, breath=.05 * math.sin(t * 1.5 + n))
+            for x in (-7.2, -1.2, 4.8):
+                p.box(x - 1.6, 4.3, x + 5.0, 4.5, '#8a5f34', edge=E.INK, ew=.05)
+            oil_stove(p, 6.6, 0, t, .9)
+            for n, (x, face) in enumerate(((-8.4, 1), (4.4, 1), (8.6, -1))):
+                E.sailor(p, x, .5, 5.0, ('grime2', 'grime', 'tan')[n], sit=True, leg=(84, -96), leg2=(74, -84), arm=(46, 60), arm2=(36, 60), lean=16, nod=20, face=face, skin=n, hair=n)
+            E.lying(p, 1.1, .05, 4.9, face=1, bag='#9a7d58', skin=1, hair=2, breath=.05 * math.sin(t * 1.5))      # the patient
+            a = 8 * math.sin(t * 2.4)
+            for n, (x, face) in enumerate(((-6.0, 1), (-1.8, -1))):                   # two doctors on their knees
+                E.sailor(p, x, .05, 5.0, ('wool', 'green')[n], leg=(84, -88), leg2=(10, -98), arm=(58 + a * (n == 0), 30), arm2=(44, 40), lean=26, nod=26, face=face, skin=n, hair=n + 1, hat='none' if n else '')
+            lantern(p, -5.9, 4.0 - .9, .7, 4.5, .5)
+        f.puffs(6.1, 9.6, 14, 12, 1, 1.3, '#2a2830', .5, .25, drift=8, seed=4)
+        f.bloom(.4, 175)
+        if i == c('wait2'):
+            k = part(f, i, .62, .4)
+            span(f, (14.4, .1), (14.4, 4.3), '', GOLD, k, w=11)
+            f.label('4 1/2 FEET', 15.0, 2.0, 74, GOLD, k, 'l')
+            big(f, 'wait2', 'TOO LOW TO STAND', WHITE, 135, delay=when(f, 'wait2', .62), y=180)
+        else:
+            f.label('THE STOWAWAY', .4, 2.1, 62, WHITE, part(f, i, .5), dx=60)
+    elif i == c('wait4'):
+        u = f.since(i)
+        d = (u * .9) % 1                                                           # mornings come and go
+        f.view(mix(0, 3, ss(u / 6)), 7.4, 28, 620)
+        outdoors(f, 'low', ice=False)
+        island(f, 'low', -16, .3)
+        beach(f, 'low')
+        with f.world() as p:
+            p.lamp(24, 3 + 5 * d, 26, (1, .82, .5), .6)
+            p.c.save()
+            p.c.translate(-13, 0)
+            E.stones(p, -12.6, -9.4, 0, 4.0, 3)
+            E.stones(p, 9.4, 12.6, 0, 4.0, 5)
+            E.upturned(p, 0, 4.0, 24)
+            p.poly([(-9.6, 4.0), (9.6, 4.0), (9.9, 0), (-9.9, 0)], '#b5a67f', edge=E.INK, ew=.14)
+            p.box(-1.1, 0, 1.1, 2.6, '#2a1c12', edge=E.INK, ew=.10)
+            p.c.restore()
+            E.sailor(p, 2.0, .1, 6.2, 'coat', face=-1, arm=(104, 30), arm2=(40, 90), skin=0, hair=3)          # Frank Wild
+            for n, x in enumerate((8.2, 12.6, 17.0)):
+                E.sailor(p, x, .1, 5.8, ('grime', 'wool', 'smock')[n], face=(-1, 1, 1)[n], arm=(60 + 8 * math.sin(t * 3 + n), 30), arm2=(54, 30), lean=14, nod=10, skin=n, hair=n)
+                s_ = (-1, 1, 1)[n]
+                p.disc(x + s_ * 2.6, 2.4, .95, '#8a6f4e', edge=E.INK, ew=.12)                                    # a rolled sleeping bag
+                p.disc(x + s_ * 2.6, 2.4, .5, None, edge='#5d4a32', ew=.14)
+                p.disc(x + s_ * 2.6, 2.4, .2, '#5d4a32')
+        f.veil('#0a1230', .55 * max(0, 1 - 4 * d) * (u > .9))
+        f.bloom(.35, 185)
+        f.hud('DAY', str(1 + int(127 * cl(f.since(i, .1) / (f.q[i][1] - f.q[i][0])))), 'OF WAITING')
+        if not f.clean:
+            a = part(f, i, .40)
+            f.s.pill(150, 170, 1000, 170, (.98, .96, .90), .96 * a, 40)
+            f.s.poly([(880, 336), (960, 336), (985, 392)], (.98, .96, .90), .96 * a)
+            f.s.text('"The Boss may come today."', 650, 282, 78, (.14, .12, .10), a, 'Fira Sans SemiBold', outline=0, shadow=False, fit=930)
+    elif i == c('wait5'):
+        q = E.polar(*E.PLACE['elephant'])
+        chart(f, q[0] + 2.3, q[1] + 2.0, mix(62, 66, f.k(i, 0, 4)))
+        r = np.random.default_rng(8).random((150, 4))
+        with f.world() as p:                                                          # the winter ice around the island
+            for a, b, e, g in r:
+                an, d = a * 6.283, .7 + 3.1 * b ** .7
+                s_ = .16 + .34 * e
+                with p.at(q[0] + d * math.cos(an) * 1.5, q[1] - .9 + d * math.sin(an) * .82, 360 * g):
+                    p.poly([(-s_, -s_ * .5), (-s_ * .2, s_ * .8), (s_, s_ * .5), (s_ * .6, -s_ * .7)], '#e6f2f9', .9, edge='#7fa9c2', ew=.03)
+        pin(f, 'elephant', '22 MEN', GOLD, 1, 62, dy=-30, pulse=False)
+        for n, (src, stop, share) in enumerate((((-36.7, -54.2), (-49.8, -59.9), .30), ((-57.6, -51.8), (-55.6, -58.6), .60), ((-68.6, -53.6), (-60.5, -58.4), .80))):
+            k = part(f, i, share, .7)
+            e = route(f, [E.polar(*src), E.polar(*stop)], k, WHITE, 11)
+            if k > .97:
+                glow(f, (e[0] - .4, e[1] - .4), (e[0] + .4, e[1] + .4), RED, 16, 1)
+                glow(f, (e[0] - .4, e[1] + .4), (e[0] + .4, e[1] - .4), RED, 16, 1)
+            a = E.polar(*src)
+            f.label(str(n + 1), *a, 92, WHITE, min(1, k * 4), dy=-22)
+        big(f, 'wait5', 'STOPPED. 3 TIMES.', RED, 140, delay=when(f, 'wait5', .84), y=190)
+    elif i == c('wait6'):
+        u = f.since(i)
+        f.view(mix(-6, 4, ss(u / 4)), 15, 11.6, 620)
+        outdoors(f, 'day', ice=False)
+        E.rollers(f, 1.2, 46, .05, 1., front=False, foam=.6)
+        f.puffs(-12 + 2 * u, 34, 16, 26, 3, 5, '#3f444d', .5, .25, drift=-44, seed=2)
+        with f.world() as p:
+            yelcho(p, 2 * u - 3, .4 + .5 * math.sin(t * 1.3), 1, t)
+        waves(f, 1.2)
+        k1, k2 = part(f, i, .68), part(f, i, .86)
+        f.label('NO RADIO', -44, 40, 92, RED, k1)
+        f.label('NO HEAT', 48, 40, 92, RED, k2)
+        big(f, 'wait6', 'YELCHO', WHITE, 160, delay=.3, y=190)
+    elif i == c('wait7'):
+        u = f.since(i)
+        f.view(mix(2, 10, ss(u / 3)), 13, 12.4, 620)
+        outdoors(f, 'gray')
+        E.rollers(f, .6, 40, .15, .95, front=False, foam=0)
+        f.puffs(-34, 34, 14, 22, 3, 5, '#3f444d', .45, .25, drift=-20, seed=2)
+        with f.world() as p:
+            yelcho(p, -26 + 1.4 * u, .2, 1, t)
+        sheet(f, 52, 400, 'gray', deep=8, top=2.2)
+        heap(f, 62, 1, 30, 10, 'gray', 8, 5)
+        heap(f, 92, 1, 40, 14, 'gray', 5, 6)
+        waves(f, .7, light='gray', x1=52)
+        x, y = f.px(51, 31)
+        k = part(f, i, .45, .25)                                                       # a stop sign
+        if k > 0 and not f.clean:
+            f.s.dot(x, y, 128 * eo(k), (.97, .97, .97), k)
+            f.s.dot(x, y, 116 * eo(k), (.80, .13, .10), k)
+            f.s.text('NO ICE', x, y + 26, 74 * eo(k), WHITE, k, outline=0, shadow=False)
+    elif i == c('wait8'):
+        u = f.since(i)
+        f.view(mix(6, 12, ss(u / 4)), 13, 14.5, 640)
+        outdoors(f, 'gray', ice=False)
+        E.rollers(f, .7, 40, .15, .97, front=False, foam=0)
+        x = mix(74, 58, ss(u / 4.5))
+        f.puffs(x + 5, 15, 12, 11, 2, 2.4, '#3f444d', .5, .25, drift=10, seed=2)
+        with f.world() as p:
+            with p.at(x, .2, 0, .42, sx=-.42):
+                yelcho(p, 0, 0, 1, t)
+        drifting(f, .8, 'gray', n=16, seed=6, size=5, x0=12, x1=46)
+        waves(f, .5, light='gray')
+        beach(f, 'gray', 5.4, x1=-9)
+        with f.world() as p:
+            k = part(f, i, .55)
+            for n, xx in enumerate((-33, -27, -19.5, -14)):
+                E.sailor(p, xx, 5.6, 6.2, ('grime', 'coat', 'grime2', 'smock')[n], arm=((mix(14, 96, k), 4) if n == 3 else (mix(14, 130 + 14 * math.sin(t * 8 + n), k), 10)), skin=n, hair=n)
+        f.puffs(40, 1, 16, 7, 120, 16, '#d5dde3', .35, .04, drift=-14, seed=6)
+        f.hud('AUGUST 30', '1916')
+        k = part(f, i, .72)
+        f.label('A SHIP', 59, 24.5, 110, GOLD, k)
+        f.arrow((59, 23.6), (59, 17.2), GOLD, 15, k)
+    elif i == c('wait9'):
+        u = f.since(i)
+        f.view(mix(0, 3, ss(u / 3)), 6.0, 37, 620)
+        outdoors(f, 'gray', ice=False)
+        f.puffs(-50, 10, 12, 10, 120, 16, '#d5dde3', .4, .04, drift=14, seed=6)
+        with f.world() as p:
+            with p.at(-20, 1, 0, .34):
+                yelcho(p, 0, 0, 1, t)
+        E.rollers(f, .8, 30, .15, .97, front=False, foam=.5)
+        y, a = E.swell(2, t, .7, 30)
+        with f.world() as p:
+            x = -1 + 1.0 * u
+            E.sailor(p, x + 8.0, y + 2.4, 6.4, 'boss', arm=(128, 62), arm2=(120, 70), lean=6, skin=0, hair=0)      # hands around his mouth
+            E.rowing(p, x, y, t, 4, 1.06, turn=a * .5, seed=2, steer=True)
+        drifting(f, 1.2, 'gray', n=7, seed=3, size=2.2)
+        E.rollers(f, .7, 30, .15, .97, back=False, foam=.5)
+        if not f.clean:
+            a = part(f, i, .52)
+            f.s.pill(1080, 150, 700, 180, (.98, .96, .90), .96 * a, 40)
+            f.s.poly([(1290, 324), (1380, 324), (1300, 392)], (.98, .96, .90), .96 * a)
+            f.s.text('"Are you all well?"', 1430, 266, 80, (.14, .12, .10), a, 'Fira Sans SemiBold', outline=0, shadow=False, fit=620)
+    elif i == c('wait10'):
+        u = f.since(i)
+        f.view(mix(-2, 2, ss(u / 3)), 6.0, 26, 620)
+        outdoors(f, 'low', ice=False)
+        island(f, 'low', 0, .34)
+        beach(f, 'low')
+        with f.world() as p:
+            p.lamp(-30, 6, 40, (1, .82, .5), .5)
+            wear = ('grime', 'wool', 'grime2', 'smock', 'tan', 'green', 'coat')
+            for n in range(22):
+                back = n % 2
+                x = -31 + 2.95 * n
+                w = 140 + 18 * math.sin(t * 9 + n * 1.7)
+                j = .5 * abs(math.sin(t * 7 + n * 2))
+                E.sailor(p, x, .5 * back + j * (n % 3 == 0), 5.9 - .25 * (n % 3), wear[(n * 3) % 7], arm=(w, 8), arm2=(w - 20, 10), skin=n % 4, hair=(n * 3) % 4, face=1 if n % 4 else -1)
+        f.bloom(.35, 185)
+        snowing(f, 50, .6, 4)
+        big(f, 'wait10', '"ALL WELL, BOSS"', GREEN, 160, delay=when(f, 'wait10', .3), y=210)
+    else:
+        f.sky([(-600, '#0a2a26'), (600, '#12423a')])
+        f.view(0, 0, 1)
+        for a, b, e, g in R[:60]:
+            f.s.dot(a * W, b * H, 2 + 2 * g, (.7, 1, .85), .25)
+        figures(f, 22, 11, 260, 600, 140, 290, 245, lambda n: GREEN, lambda n: cl((f.since(i) - when(f, 'wait11', .45) - .045 * n) / .15))
+        f.hud('RESCUED AFTER', f'{int(128 * eo(f.since(i, .1) / 1.4))} DAYS', colour=GOLD)
+        big(f, 'wait11', '22 OUT OF 22', GREEN, 170, delay=when(f, 'wait11', .72), y=215)
+
+
+SHOTS = [('open1', s_open), ('plan1', s_plan), ('trap1', s_trap), ('weak1', s_weak), ('crush1', s_crush), ('floe1', s_floe), ('isle1', s_isle), ('boat1', s_boat), ('climb1', s_climb), ('wait1', s_wait)]
 
 
 def draw(f):
