@@ -3024,7 +3024,7 @@ def s_wait(f, i0):
                 glow(f, (e[0] - .4, e[1] + .4), (e[0] + .4, e[1] - .4), RED, 16, 1)
             a = E.polar(*src)
             f.label(str(n + 1), *a, 92, WHITE, min(1, k * 4), dy=-22)
-        big(f, 'wait5', 'STOPPED. 3 TIMES.', RED, 140, delay=when(f, 'wait5', .84), y=190)
+        big(f, 'wait5', 'STOPPED. 3 TIMES.', RED, 130, delay=when(f, 'wait5', .84), y=160)
     elif i == c('wait6'):
         u = f.since(i)
         f.view(mix(-6, 4, ss(u / 4)), 15, 11.6, 620)
