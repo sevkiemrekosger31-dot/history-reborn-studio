@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "mount-rushmore",
+  "title": "There's a Hidden Room Behind Lincoln's Head",
+  "run_id": "53201813029",
+  "attempt": "1",
+  "code": "787db1fb728e40d3dbd4a29fc089960e16c13784",
+  "duration_s": 30.02,
+  "quality": {
+    "id": "mount-rushmore",
+    "duration": 30.02,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1801,
+    "loudness": -14.3,
+    "peak": -1.0,
+    "moving": 1.0,
+    "darkest_contrast": 17.3,
+    "cover_bytes": 271796,
+    "voice_db": -19.0,
+    "bed_db": -27.6,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "BcKAFM0Sac4",
+    "privacy": "private",
+    "uploaded_at": "2027-01-01T21:27:52.744891+00:00",
+    "description_confirmed": true,
+    "slot": "2027-01-03-00",
+    "publish_at": "2027-01-03T00:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
