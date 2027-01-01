@@ -367,16 +367,21 @@ def _davits(p):
             p.line([(x + s * .8, y + 6.2), (x + s * .8, y + 2.6)], '#c9b88a', .16)
 
 
-def skin(sails=False):
-    """The ship from outside."""
+def skin(sails=False, masts=True):
+    """The ship from outside. Without masts she is the hulk of November 1915."""
     def paint(p):
-        _ropes(p)
-        if sails:
-            _canvas(p)
-        _spars(p, not sails)
+        if masts:
+            _ropes(p)
+            if sails:
+                _canvas(p)
+            _spars(p, not sails)
+        else:
+            for x, _ in MASTS:
+                p.poly([(x - .8, deck(x) - 2), (x + .8, deck(x) - 2), (x + .9, deck(x) + 8), (x + .2, deck(x) + 11.5), (x - .3, deck(x) + 9), (x - .7, deck(x) + 10.4)], '#a9733c', edge=INK, ew=.2)
         _deckhouse(p)
-        _davits(p)
-        _screw(p)
+        if masts:
+            _davits(p)
+        _screw(p, masts)
         out = hull()
         p.poly(out, p.shade(0, 12, 0, -12, [(0, '#3a3d45'), (.38, '#1f2127'), (.50, '#17181c'), (.515, '#6b3a2a'), (1, '#3b1e17')]), edge=INK, ew=.35)
         with p.clip(out):
@@ -417,11 +422,12 @@ def _canvas(p):
         p.poly([a, b, d], p.shade(50, 0, 95, 0, [(0, s), (1, '#fff8ea')]), edge='#7d7258', ew=.2)
 
 
-def _screw(p):
+def _screw(p, rudder=True):
     """Rudder, sternpost and propeller."""
-    p.poly([(-66.4, 2.4), (-62.4, 2.4), (-61.8, -10.8), (-66.8, -10.4)], '#4a2c20', edge=INK, ew=.25)
-    for y in (-8, -4, 0):
-        p.box(-66.5, y, -61.5, y + .5, '#777d88')
+    if rudder:
+        p.poly([(-66.4, 2.4), (-62.4, 2.4), (-61.8, -10.8), (-66.8, -10.4)], '#4a2c20', edge=INK, ew=.25)
+        for y in (-8, -4, 0):
+            p.box(-66.5, y, -61.5, y + .5, '#777d88')
     p.disc(-60.9, -6.2, .9, '#c9a24a', edge=INK, ew=.15)
     for s in (-1, 1):
         p.disc(-60.9, -6.2 + s * 2.1, 1.25, '#d8ae52', edge=INK, ew=.15, squash=1.35)
@@ -552,7 +558,7 @@ def beams(p):
             p.box(x, y - 1.15, x + 1.0, y - .15, '#c98f4c', edge=INK, ew=.09)
 
 
-def inside(men=True):
+def inside(men=True, rudder=True):
     """The ship cut open along her middle."""
     def paint(p):
         _ropes(p)
@@ -576,7 +582,7 @@ def inside(men=True):
         if men:
             sailor(p, -2.6, y + .3, 5.5, 'cook', face=-1, arm=(60, 20), arm2=(20, 30), hat='none')
         _davits(p)
-        _screw(p)
+        _screw(p, rudder)
         out = hull()
         p.poly(out, '#5b3b22', edge=INK, ew=.35)
         with p.clip(out):
@@ -598,7 +604,7 @@ def inside(men=True):
 
 @functools.lru_cache(None)
 def ship(kind='skin'):
-    return dict(skin=lambda: skin(False), sail=lambda: skin(True), inside=inside, empty=lambda: inside(False))[kind]()
+    return dict(skin=lambda: skin(False), sail=lambda: skin(True), inside=inside, empty=lambda: inside(False), torn=lambda: inside(True, False), hulk=lambda: skin(False, False))[kind]()
 
 
 def place(f, kind='skin', x=0., y=0., turn=0., **k):
