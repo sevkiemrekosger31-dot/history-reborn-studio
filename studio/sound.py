@@ -22,19 +22,33 @@ secs = lambda d: np.arange(int(d * R)) / R
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 
 
+class Cut(float):
+    """The start of a cut line, ('', None, 0). Effects placed on it stay silent, also with an offset."""
+    def __add__(self, other):
+        return Cut(float(self) + other)
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return Cut(float(self) - other)
+
+
 def lp(a, f, o=2):
-    return sosfilt(butter(o, f, fs=R, output='sos'), a)
+    return a if not len(a) else sosfilt(butter(o, f, fs=R, output='sos'), a)
 
 
 def bp(a, lo, hi, o=2):
-    return sosfilt(butter(o, [lo, hi], fs=R, btype='band', output='sos'), a)
+    return a if not len(a) else sosfilt(butter(o, [lo, hi], fs=R, btype='band', output='sos'), a)
 
 
 def hp(a, f, o=2):
-    return sosfilt(butter(o, f, fs=R, btype='high', output='sos'), a)
+    return a if not len(a) else sosfilt(butter(o, f, fs=R, btype='high', output='sos'), a)
 
 
 def ramp(a, fade_in, fade_out):
+    if len(a) < 2:
+        return a
+    k = min(1., len(a) / max(1, (fade_in + fade_out) * R))
+    fade_in, fade_out = fade_in * k, fade_out * k
     e, i, o = np.ones(len(a)), int(fade_in * R), int(fade_out * R)
     if i:
         e[:i] = np.linspace(0, 1, i)
@@ -67,14 +81,17 @@ class Mix:
             i = 0
 
     def fx(self, a, t, gain=1., pan=0.):
+        if isinstance(t, Cut) or not len(a):
+            return
         self.put(self.effects, a, t, gain, pan)
 
     def at(self, line, delay=0.):
-        return self.q[line][0] + delay
+        a, b = self.q[line]
+        return (Cut(a) if b <= a else a) + delay
 
     # --- sounds, all returned as arrays: m.fx(m.boom(), m.at(3), .8) ---------
     def noise(self, d):
-        return self.rng.normal(size=int(d * R))
+        return self.rng.normal(size=max(0, int(d * R)))
 
     def kick(self):
         q = secs(.45)
@@ -163,6 +180,8 @@ class Mix:
     def score(self, mood='deep', a=0., b=None, energy=1., quiet=()):
         """Music from a to b seconds. energy 0 is only the pad, 1 is the full pulse. quiet: (from, to) stretches with none."""
         b = self.seconds if b is None else b
+        if b - a < .8:                                       # the lines in between were cut
+            return
         chords = MOODS[mood]
         bars = max(2, round((b - a) / 2))
         bar = (b - a) / bars
@@ -204,6 +223,8 @@ def finish(m, voices, folder, target, bed_level=.46, fx_level=.42):
     """Narration on top, everything else ducked under it, -14 LUFS."""
     voice = np.zeros(m.n, np.float32)
     for (a, _), x in zip(m.q, voices):
+        if not len(x):                                   # a cut line
+            continue
         x = resample_poly(x, 160, 147).astype(np.float32)
         k = int(a * R)
         x = x[:m.n - k]

@@ -22,17 +22,17 @@ SOURCES = [
 ]
 LINES = [
     ('Lose a *leg* on this pirate ship...|and you got *paid.*', None, .30),
-    ('Around *1720,* Bartholomew Roberts|captured more than *400 ships.*', 'Around seventeen twenty, Bartholomew Roberts captured more than four hundred ships.', .28),
-    ('And everybody in his crew|signed a *contract.*', None, .28),
+    ('', None, 0),
+    ("Everybody in Bartholomew Roberts's crew|signed a *contract.*", None, 0.28),
     ('Rule one:|*every man* gets a vote.', None, .26),
-    ('Rule three:|no *gambling* for money.', None, .26),
+    ('', None, 0),
     ("Rule four: candles out|at *eight o'clock.*", None, .28),
     ('Still thirsty? Drink up on *deck.*|In the dark.', None, .28),
     ('The band even gets|*Sundays* off.', None, .28),
-    ('And when they split the loot, the captain|gets just *two shares.*', None, .28),
+    ('', None, 0),
     ('But here is *rule nine.*|Lose a limb: *800 pieces of eight.*', 'But here is rule nine. Lose a limb: eight hundred pieces of eight.', .30),
     ('For an honest sailor,|that was at least *five years* of pay.', None, .30),
-    ('Smaller injury?|*Smaller* payment.', None, .28),
+    ('', None, 0),
     ('It all ended in *1722,*|when the *Royal Navy* caught him.', 'It all ended in seventeen twenty-two, when the Royal Navy caught him.', .30),
     ('But until that day...', None, .08),
 ]

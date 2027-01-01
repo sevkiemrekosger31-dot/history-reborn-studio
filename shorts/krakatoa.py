@@ -23,19 +23,19 @@ SOURCES = [
 ]
 LINES = [
     ('This explosion was *heard*|*3,000 miles* away.', 'This explosion was heard three thousand miles away.', .30),
-    ('1883, Indonesia. A volcano called *Krakatoa*|has been rumbling for *months.*', 'Eighteen eighty-three, Indonesia. A volcano called Krakatoa has been rumbling for months.', .28),
-    ('Deep inside,|the pressure keeps *building.*', None, .28),
-    ('Then, one August morning, at *10:02,*|it blows itself *apart.*', 'Then, one August morning, at ten oh two, it blows itself apart.', .30),
+    ('', None, 0),
+    ('', None, 0),
+    ('*1883.* A volcano called Krakatoa|blows itself *apart.*', 'Eighteen eighty-three. A volcano called Krakatoa blows itself apart.', 0.3),
     ('*Forty miles* away,|the blast breaks sailors\' *eardrums.*', "Forty miles away, the blast breaks sailors' eardrums.", .28),
     ('Four *hours* later, on a far-off island,|people hear *cannons.*', None, .28),
     ('But there are no cannons.|It is the *volcano.*', None, .28),
     ("That's like being in *Boston*|and hearing a bang in *Ireland.*", None, .28),
     ('And the air wave goes around the *planet.*|At least *three times.*', None, .28),
-    ('Two thirds of the island|sinks into the *sea.*', None, .26),
+    ('', None, 0),
     ('It pushes up waves *100 feet* high.|About *36,000 people* die.', 'It pushes up waves one hundred feet high. About thirty-six thousand people die.', .34),
-    ('Its dust turns sunsets so *red*|that New York calls out *fire engines.*', None, .30),
-    ('Today, in the same spot,|a *new* volcano is growing.', None, .28),
-    ('Its name means|*Child of Krakatoa.*', None, .30),
+    ('', None, 0),
+    ('Today, in the same spot,|its *child* is growing.', None, 0.28),
+    ('', None, 0),
     ('And the *parent?*', None, .08),
 ]
 HOME, FAR, BOSTON, DUBLIN = (105.4, -6.1), (63.4, -19.7), (-71.06, 42.36), (-6.26, 53.35)

@@ -26,7 +26,10 @@ Films: Apollo 13, the fall of Constantinople, D-Day in one day, Shackleton, Pear
 
 ## 3. Write it to be heard
 
-- Short: 20 to 50 seconds, 11 to 15 lines. Film: 5 to 10 minutes, as long as the subject deserves and no longer, 90 to 150 lines, 6 to 12 chapters.
+- **Short: 24 to 32 seconds, 75 to 95 words, 10 to 12 lines. The checks refuse more than 34 seconds.** Among the first 20 new Shorts of this channel and of DarkPsychology, those under 34 seconds got a median of 392 views, the longer ones 79 (1 January 2027). One idea per Short; leave every other good fact out.
+- **The second line raises the stakes.** In the King Tut Short a quarter of the viewers left at second 4 or 5, when line 2 only described box one, and 57 % swiped away. So line 2 never explains where, when, who or how big (*This is Mount Rushmore. Each head is about sixty feet tall.*). It makes the surprise bigger or stranger. Put the year and the place inside a line that already tells something, or into the counter on the screen.
+- To shorten a finished Short, replace a line by `('', None, 0)`: it is skipped, and the numbers of the other lines stay valid.
+- Film: 5 to 10 minutes, as long as the subject deserves and no longer, 90 to 150 lines, 6 to 12 chapters.
 - The first line starts within 0.12 s and states the surprise with its object: *This giant was gone in 34 seconds.* No greeting, no "in this video", no "did you know".
 - Every line is a new picture. Every line gives a reason to hear the next one. Plain words, short sentences, spoken American English.
 - A film opens with the whole question in 20 seconds, then answers it in steps, and raises a new question before each chapter ends. Give it one idea that surprises even people who know the story.

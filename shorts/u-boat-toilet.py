@@ -23,11 +23,11 @@ SOURCES = [
 ]
 LINES = [
     ('A broken *toilet*|brought down this *submarine.*', None, .30),
-    ('April 1945. A German U-boat|is hiding off *Scotland.*', 'April nineteen forty-five. A German U-boat is hiding off Scotland.', .28),
-    ("It's *200 feet* down,|with about *fifty* men inside.", "It's two hundred feet down, with about fifty men inside.", .28),
-    ('Here, the sea pushes with *90 pounds*|on every square inch.', 'Here, the sea pushes with ninety pounds on every square inch.', .28),
+    ('', None, 0),
+    ("It's a German U-boat, *200 feet* down,|with about *fifty men* inside.", None, 0.28),
+    ('', None, 0),
     ('So a flush has to|*beat the ocean.*', None, .28),
-    ('But at the front toilet,|something goes *wrong.*', None, .24),
+    ('', None, 0),
     ('The sea comes *in...*|and runs down through the floor.', None, .28),
     ('Guess what is under there?|The *batteries.*', None, .28),
     ('Salt water and battery acid|make *chlorine gas.*', None, .30),
@@ -35,8 +35,8 @@ LINES = [
     ('And right above them...|is an enemy *plane.*', None, .28),
     ("After the bombs, she can't dive.|The crew takes to the *rafts.*", None, .30),
     ('*Three men* drowned.|The others were captured.', None, .34),
-    ('The captain blamed a *repair.*|Others blamed the *captain.*', None, .30),
-    ('Either way...', None, .08),
+    ('', None, 0),
+    ('All *because...*', None, 0.08),
 ]
 UPS, LOWS = ([-110, -103, -80, 60, 96, 108, 110], [3.0, 6.0, 8.8, 9.4, 11, 12, 12]), ([-110, -100, -78, -50, 60, 82, 98, 106, 110], [2, -3, -7.8, -9.6, -9.8, -8.8, -4.6, 2, 12])
 top, low = (lambda x: float(np.interp(x, *UPS))), (lambda x: float(np.interp(x, *LOWS)))
@@ -440,7 +440,7 @@ def draw(f):
         f.bloom(.5, 185)
         f.hud('APRIL 14, 1945', 'U-1206', 'OFF PETERHEAD, SCOTLAND')
     elif i == 2:
-        f.view(0, mix(110, 55, f.k(2, 0, .9)), 4.7)
+        f.view(0, mix(74, 55, f.k(2, 0, .7)), 4.7)
         f.sky(DEEP[:-1] + [(199, '#2f8c94'), (200, '#e0a88a'), (240, '#8f8aa0'), (420, '#2c3a5c')])
         with f.world() as p:
             for k in range(7):

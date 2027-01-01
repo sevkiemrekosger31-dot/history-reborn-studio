@@ -22,19 +22,19 @@ SOURCES = [
 ]
 LINES = [
     ('Something flattened *this whole forest.*|And left *no crater.*', None, .30),
-    ('Siberia, *June 30, 1908.*|A fireball crosses the morning sky.', 'Siberia, June thirtieth, nineteen oh eight. A fireball crosses the morning sky.', .28),
-    ('Then, *miles* above the ground,|it *explodes.*', None, .30),
+    ('Siberia, *1908.* A fireball|crosses the sky and *explodes.*', 'Siberia, nineteen oh eight. A fireball crosses the sky and explodes.', 0.28),
+    ('', None, 0),
     ('With the power of about|*185* Hiroshima bombs.', 'With the power of about one hundred eighty-five Hiroshima bombs.', .28),
-    ('*Forty miles* away,|a man is thrown from his *chair.*', 'Forty miles away, a man is thrown from his chair.', .28),
+    ('', None, 0),
     ('As many as *80 million trees*|go down.', 'As many as eighty million trees go down.', .28),
-    ('That night, even in *Ireland,*|the sky is bright enough to *read* by.', None, .28),
+    ('', None, 0),
     ('It takes scientists *19 years*|to reach the place.', 'It takes scientists nineteen years to reach the place.', .28),
-    ('All the trees point *away*|from one center.', None, .28),
+    ('', None, 0),
     ('So they head for the middle,|looking for a giant *hole.*', None, .28),
     ('Instead they find *trees.*|Dead, bare... and still *standing.*', None, .32),
     ('That was the clue. Right here,|the blast came *straight down.*', None, .28),
-    ('So the rock probably|blew up *in the air,*|and never reached the ground.', None, .28),
-    ('No certain piece of it|has *ever* been found.', None, .30),
+    ('So it probably blew up in the *air,*|and never hit the ground.', None, 0.28),
+    ('', None, 0),
     ('All we know for sure...', None, .10),
 ]
 MORNING = [(0, '#f3d3a0'), (.14, '#e7b48e'), (.42, '#8fa8c0'), (1, '#2f5a86')]

@@ -23,19 +23,19 @@ SOURCES = [
 ]
 LINES = [
     ('The *Great Wall* of China|is held together with *rice.*', None, .30),
-    ('Cut it open. *Brick* on the outside,|*earth and rubble* in the middle.', None, .28),
-    ('But look at the *white stuff*|between the bricks.', None, .28),
+    ('', None, 0),
+    ('Look at the *white stuff*|between the bricks.', None, 0.28),
     ('About *600 years ago,* builders|boiled *sticky rice* into a soup...', 'About six hundred years ago, builders boiled sticky rice into a soup...', .22),
     ('and stirred it|into *lime.*', None, .28),
-    ('For centuries, nobody could say|why it held so *well.*', None, .28),
+    ('', None, 0),
     ('Then, in *2010,* chemists|put it under a *microscope.*', 'Then, in twenty ten, chemists put it under a microscope.', .28),
     ('Plain lime grows|*big,* loose crystals.', None, .26),
     ('But rice keeps them *tiny...*|and packed in *tight.*', None, .28),
     ('So *water*|can hardly get in.', None, .28),
     ('One tomb made this way|even beat a *bulldozer.*', None, .30),
     ('The *oldest* walls, though,|are just packed *earth.*', None, .28),
-    ('Add up every wall, and you get|more than *13,000 miles.*', 'Add up every wall, and you get more than thirteen thousand miles.', .28),
-    ('And to fix an 800-year-old *bridge,*|experts cooked rice *again.*', 'And to fix an eight hundred year old bridge, experts cooked rice again.', .30),
+    ('', None, 0),
+    ('', None, 0),
     ('So, believe it or not...', None, .08),
 ]
 BRICK = ('#8d8a86', '#7c7a78', '#98938c', '#86807a', '#a09a92')

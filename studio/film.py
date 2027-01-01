@@ -28,7 +28,7 @@ import numpy as np
 from .cut import CAPTION_Y, GOLD, H, ROOT, W, WHITE, WIDE, Frame, Scene, eo, guess, load, plain
 
 FPS = 30 if WIDE else 60
-TITLE_MAX, SHORT, LONG = 90, (18, 58), (240, 900)
+TITLE_MAX, SHORT, LONG = 90, (18, 34), (240, 900)       # Shorts over 34 s got a fifth of the views (1 January 2027)
 FOOT = 'Narration is AI-generated. Visuals are original computer drawings based on the sources above, not real footage.'
 
 
@@ -93,7 +93,7 @@ def caption(f):
 # --- looking at it --------------------------------------------------------------
 def sheet(module, times=None, columns=None, name='sheet.jpg'):
     s = scene_of(module)
-    times = times or [t for a, b in s.q for t in ((a + .15, b - .1) if not WIDE else (b - .15,))]
+    times = times or [t for a, b in s.q if b > a for t in ((a + .15, b - .1) if not WIDE else (b - .15,))]
     size, columns = ((480, 270), columns or 5) if WIDE else ((324, 576), columns or 8)
     cells = []
     for t in times:
@@ -126,7 +126,7 @@ def narrate(module):
     from . import voice
     folder = out_of(module) / 'voice'
     texts = [plain(s or c) for c, s, _ in module.LINES]
-    takes = [voice.line(t, folder, speed=1.04 if WIDE else voice.SPEED) for t in texts]
+    takes = [voice.line(t, folder, speed=1.04 if WIDE else voice.SPEED) if t else np.zeros(0, np.float32) for t in texts]
     lengths = [len(x) / voice.RATE for x in takes]
     (out_of(module) / 'lengths.json').write_text(json.dumps(dict(lines=texts, lengths=lengths)))
     return takes, lengths
@@ -269,7 +269,7 @@ def make(path):
     write('subtitles.srt', '\n'.join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{text.replace('*', '')}\n" for i, (a, b, text) in enumerate(scene.caps, 1)))
     write('youtube.json', dict(id=module.ID, title=module.TITLE, description=description(module, scene), tags=module.TAGS + ['History', 'History Reborn'],
                                seconds=round(seconds, 2)))
-    write('script.txt', '\n'.join(plain(s or c) for c, s, _ in module.LINES))
+    write('script.txt', '\n'.join(plain(s or c) for c, s, _ in module.LINES if c))
     return folder
 
 

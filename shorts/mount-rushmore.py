@@ -27,18 +27,18 @@ SOURCES = [
 ]
 LINES = [
     ("There's a *hidden room*|behind *Lincoln's* head.", None, .30),
-    ('This is Mount Rushmore.|Each head is about *sixty feet* tall.', None, .28),
+    ('', None, 0),
     ('But go around the *back...*|and there is a narrow canyon.', None, .28),
     ('And in the rock: a *doorway.*|*Eighteen feet* high.', None, .28),
     ('The sculptor planned a *great hall*|in there...', None, .16),
     ('for the *Constitution* and the|*Declaration of Independence.*', None, .28),
-    ('A bronze *eagle* over the door.|*38 feet* from wing to wing.', 'A bronze eagle over the door. Thirty-eight feet from wing to wing.', .28),
-    ('And a *stairway* up the mountain,|*800 feet* long.', 'And a stairway up the mountain, eight hundred feet long.', .28),
+    ('', None, 0),
+    ('', None, 0),
     ('In *1938* they start blasting.|They get *seventy feet* in...', 'In nineteen thirty-eight they start blasting. They get seventy feet in...', .20),
     ('and *Congress* tells them to stop.', None, .30),
     ('The sculptor *dies* in 1941.|The room stays *empty.*', 'The sculptor dies in nineteen forty-one. The room stays empty.', .30),
     ('Until *1998.* A *titanium* vault|goes into the floor.', 'Until nineteen ninety-eight. A titanium vault goes into the floor.', .28),
-    ('Inside: *sixteen panels*|with the story of the mountain.', None, .28),
+    ('', None, 0),
     ('And no visitor|is *allowed* to see it.', None, .30),
     ('So look closely...', None, .08),
 ]
