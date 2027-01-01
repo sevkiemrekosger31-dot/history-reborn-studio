@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "terracotta-army",
+  "title": "8,000 Clay Soldiers Guard a Tomb Nobody Will Open",
+  "run_id": "53183181462",
+  "attempt": "1",
+  "code": "060a2ea660e519e1cd8a2d44b221b6c55c680dcd",
+  "duration_s": 43.2,
+  "quality": {
+    "id": "terracotta-army",
+    "duration": 43.2,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2592,
+    "loudness": -14.2,
+    "peak": -1.1,
+    "moving": 0.939,
+    "darkest_contrast": 26.3,
+    "cover_bytes": 370948,
+    "voice_db": -19.0,
+    "bed_db": -27.4,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "X0X5cZZP30A",
+    "privacy": "private",
+    "uploaded_at": "2027-01-01T18:55:42.332198+00:00",
+    "description_confirmed": true,
+    "slot": "2027-01-02-17",
+    "publish_at": "2027-01-02T17:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
