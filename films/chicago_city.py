@@ -1309,3 +1309,21 @@ def quill(p, x, y, s=1.):
         p.disc(0, -10, 3.6, '#0a0e16')
         p.line([(0, -10), (14, 18)], '#e9e2d0', .9)
         p.poly([(5, 2), (8, 22), (18, 30), (17, 16), (9, 4)], '#f4efe2', edge=INK, ew=.4)
+
+
+@functools.lru_cache(None)
+def skyline():
+    """A city of today in the haze. Invented towers, no real ones."""
+    def paint(p):
+        r = np.random.default_rng(23)
+        for layer, tone in ((0, '#b9c8d2'), (1, '#9fb3c1')):
+            x = 0.
+            while x < 400:
+                w, h = r.uniform(13, 30), r.uniform(36, 128) * (.75 if layer else 1) * (.6 + .7 * math.exp(-((x - 190) / 120) ** 2))
+                p.box(x, 0, x + w, h, tone)
+                if r.random() < .3:
+                    p.box(x + w * .3, h, x + w * .7, h + r.uniform(4, 12), tone)
+                for y in np.arange(6, h - 3, 5.4):
+                    p.line([(x + 1.6, y), (x + w - 1.6, y)], tint(tone, 1.13), .9, .7)
+                x += w + r.uniform(0, 5)
+    return Art(0, 0, 434, 150, 4, paint)

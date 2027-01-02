@@ -340,7 +340,7 @@ def s_open(f, i0):
             p.lamp(24, 12, 42, (1, .5, .2), .16)
         f.bloom(.5, 175)
         K.embers(f, 90, 1.3, top=44, size=3.2)
-        big(f, 'open1', 'THIS HOUSE SURVIVED', WHITE, 150, share=-.05, y=185)
+        big(f, 'open1', 'THIS HOUSE SURVIVED', WHITE, 150, share=-.15, y=185)
         f.arrow((24, 34), (24, 20), GOLD, 20, part(f, 'open1', .55))
     elif i == N('open2'):
         cut = at(f, 'open2', .56)
@@ -2251,8 +2251,8 @@ def s_end(f, i0):
     L_ = f.q[i][1] - f.q[i][0]
     if i == c('end1'):
         v = eo(u / 2.0)
-        night_map(f, -6, 46, 4.35, 560, .40, mix(0, 1560, v))
-        f.hud('BURNING FOR', f'{int(round(30 * v))} HOURS', 'ABOUT', RED)
+        night_map(f, -6, 50, 3.5, 520, .40, mix(0, 1560, v))
+        f.hud('BURNING FOR ABOUT', f'{int(round(30 * v))} HOURS', colour=RED)
         K.spot(f, *K.PLACE['barn'], GOLD, 3.4)
         f.tag("O'LEARY'S BARN", -36, -55, GOLD, 1, 46, 'r')
         k = part(f, 'end1', .66, .3)
@@ -2353,7 +2353,9 @@ def s_end(f, i0):
                 p.line([(x, y), (x, y - .9)], '#bfeaff', .11, .8)
             K.hydrant(p, -15.5, 0, 1.3)
             K.tub(p, -11.8, 0, 1.15, 1, t)
-            for n, (x, top) in enumerate(((-6.6, 12), (4.6, 14), (17.5, 15), (34, 13))):
+            K.hydrant(p, 17.0, 0, 1.3)
+            K.tub(p, 20.7, 0, 1.15, 1, t)
+            for n, (x, top) in enumerate(((.6, 13), (9.6, 15), (26.4, 13), (36.4, 13))):
                 a = (t * .95 + n * .27) % 1
                 th = ss(a / .35) * (1 - ss((a - .55) / .4))
                 def pail(q):
@@ -2361,10 +2363,10 @@ def s_end(f, i0):
                 K.folk(p, x, 0, 5.8, ('shirt', 'work', 'blue', 'coat')[n], arm=(40 + 90 * th, 16), arm2=(30 + 80 * th, 20), lean=-8 * th, hair=n, skin=n % 2, hold=pail)
                 if .28 < a < .95:
                     w = (a - .28) / .67
-                    for b, c_, d, e in R[n * 12:n * 12 + 14]:
-                        y = 7.2 + (top + 3 - 7.2) * w * 1.9 - (top - 1) * w * w * .95 + 1.3 * (c_ - .5)
-                        p.disc(x + 2.0 + (1.5 + 3.5 * b) * w, y, .18 + .2 * d, '#d2f2ff', .95 * (1 - .4 * w))
-            K.tub(p, 11.2, 0, 1.15, 1, t)
+                    for b, c_, d, e in R[n * 40:n * 40 + 40]:
+                        v = cl(w * 1.25 - .25 * e)
+                        y = 7.4 + (top + 2.5) * v * 1.55 - (top + 2.5) * v * v * 1.05 + 1.5 * (c_ - .5) * (.4 + v)
+                        p.disc(x + 1.9 + (1.0 + 5.2 * b) * v, y, .20 + .30 * d, ('#d2f2ff', '#8fdcff')[int(e * 2)], .95 * (1 - .35 * v))
         f.bloom(.4, 178)
         K.embers(f, 70, 1.4, top=40, x0=40, x1=90)
         big(f, 'house4', 'KEEP IT WET', SKY, 160, share=.55)
@@ -2446,7 +2448,11 @@ def s_end(f, i0):
             p.box(-4.4, .7, -.6, 4.0, '#4c3422', edge=INK, ew=.08)
             p.disc(-.55, 4.2, .22, '#d9b04a', edge=INK, ew=.05)
             p.box(5, 3.4, 10.6, 9.8, '#ffcf7a', edge='#e6dcc4', ew=.45)       # curtains drawn, a figure behind them
-            K.folk(p, 7.9, 2.5, 5.6, 'shadeskirt', face=-1, hat='bun', arm=(20, 30))
+            p.c.save()
+            p.c.rectangle(5, 3.4, 5.6, 6.4)
+            p.c.clip()
+            K.folk(p, 7.9, 1.5, 6.6, 'shadeskirt', face=-1, hat='bun', arm=(20, 30))
+            p.c.restore()
             p.poly([(5.2, 9.7), (7.1, 9.7), (6.5, 3.5), (5.2, 3.5)], '#b9a684', .96, edge=INK, ew=.07)
             p.poly([(10.4, 9.7), (8.5, 9.7), (9.1, 3.5), (10.4, 3.5)], '#b9a684', .96, edge=INK, ew=.07)
             p.lamp(7.8, 6.6, 8, (1, .82, .45), .28)
@@ -2467,15 +2473,15 @@ def region():
     east = [(120, 300), (128, 260), (110, 220), (92, 190), (84, 150), (80, 110), (72, 60), (52, 10), (34, -14), (14, -26)]
 
     def paint(p):
-        p.box(-330, -120, 330, 330, '#4f6b46')
-        for a, b, c_, d in R[:330]:
-            x, y = -330 + 660 * a, -120 + 450 * b
+        p.box(-380, -140, 430, 340, '#4f6b46')
+        for a, b, c_, d in R[:380]:
+            x, y = -380 + 810 * a, -140 + 480 * b
             p.poly([(x - 4, y), (x, y + 9 + 4 * c_), (x + 4, y)], K.mixc('#3f5a3c', '#2f4a36', d))
         p.poly(west[2:] + east + [(14, -26), (2, -14)], '#6fa9c6', edge='#2f5a72', ew=2)
         for a, b, c_, d in R[:60]:
             x, y = 10 + 56 * a, 5 + 220 * b
             p.line([(x, y), (x + 6 + 5 * c_, y)], '#a3d2e6', .8)
-    return Art(-330, -120, 330, 330, 4, paint, grain=.05, seed=6)
+    return Art(-380, -140, 430, 340, 4, paint, grain=.05, seed=6)
 
 
 CHI, PESH = (-3, 0), (-16, 208)
@@ -2505,8 +2511,8 @@ def s_pesh(f, i0):
     if i in (c('pesh1'), c('pesh2')):
         two = i == c('pesh2')
         k = part(f, 'pesh1', .55, .8)
-        cy, z = f.track([(c('pesh1'), (40, 4.4)), ((c('pesh1'), .5 * (f.q[c('pesh1')][1] - f.q[c('pesh1')][0])), (104, 3.3)), (c('pesh2'), (108, 3.35))], 1.4)[:2]
-        f.view(30, cy, z, 560)
+        cy, z = f.track([(c('pesh1'), (40, 4.4)), ((c('pesh1'), .5 * (f.q[c('pesh1')][1] - f.q[c('pesh1')][0])), (110, 2.75)), (c('pesh2'), (112, 2.85))], 1.4)[:2]
+        f.view(30, cy, z, 545)
         f.art(region())
         f.veil('#060c20', .62)
         with f.world() as p:
@@ -2519,8 +2525,8 @@ def s_pesh(f, i0):
         f.bloom(.5, 165)
         f.tag('CHICAGO', CHI[0] - 14, CHI[1] + 2, WHITE, 1, 56, 'r')
         if not two:
-            f.label('?', PESH[0] - 52, PESH[1] + 4, 190, GOLD, k, dy=50)
-            big(f, 'pesh1', 'NOT THE WORST', RED, 150, share=.60)
+            f.label('?', PESH[0] - 58, PESH[1] - 12, 190, GOLD, k, dy=50)
+            big(f, 'pesh1', 'NOT THE WORST', RED, 120, share=.60, y=150)
         else:
             a = part(f, 'pesh2', .50, .6)
             f.arrow((30, 100), (30, 14), GOLD, 13, a)
@@ -2743,6 +2749,7 @@ def s_last(f, i0):
         gone = part(f, 'last5', .20, .9)
         stand(f, mix(30, 24, eo(u / 4)), mix(20, 17, eo(u / 4)), 885)
         f.sky(K.NOON, 0)
+        f.art(K.skyline(), -60, 0, scale=.5, a=max(.02, gone))
         K.ground(f, 'dry')
         f.art(K.place('day'), 0, 0, a=max(.0, 1 - gone), tone=(1, .97, .9))
         if gone > 0:                                                  # only the outline of the cottage stays
@@ -2755,6 +2762,7 @@ def s_last(f, i0):
     else:
         stand(f, mix(-12, -4, eo(u / 4)), mix(9.6, 8.7, eo(u / 4)), 885)
         f.sky(K.NOON, 0)
+        f.art(K.skyline(), -210, 0, scale=1.)
         K.ground(f, 'dry')
         with f.world() as p:
             K.academy(p)
@@ -2787,8 +2795,389 @@ def draw(f):
 
 
 def cover(f):
-    s_open(f, 0)
+    """One big cow, one burning city, one question."""
+    stand(f, 10, 11.5, 1000)
+    inferno(f, -250, 2, 1, 74, size=10)
+    K.flames(f, -90, 110, 30, 62, .9, 23, 10, 1.2)
+    K.smoke(f, -90, 110, 52, 40, .5, 5, 26, 16)
+    f.bloom(.45, 180)
+    f.view(0, 0, 1, 540)
+    with f.world() as p:
+        p.box(-960, -540, 960, 540, p.shade(0, 540, 0, 40, [(0, '#12060a', .78), (1, '#12060a', 0)]))
+        p.disc(300, -440, 620, '#1c0c08', .85, squash=.09)
+        K.cow(p, 270, -445, 131, t=2.1, nod=2, line=.17)
+        for q in ((432, 130), (700, 180)):                     # the placard of a police photograph
+            p.line([q, (q[0] - 12 if q[0] < 600 else q[0] + 4, 10)], '#1d1712', 12)
+        p.box(352, -205, 780, 18, '#14171f', edge='#f2ecdc', ew=11, r=8)
+        K.lantern(p, -690, -452, 180, 1)
+    f.s.text('CHICAGO', 1526, 636, 84, WHITE, outline=0, shadow=False, fit=370)
+    f.s.text('1871', 1526, 728, 94, GOLD, outline=0, shadow=False, fit=370)
+    f.s.text('GUILTY?', 50, 326, 330, GOLD, outline=.08, align='l', fit=1000)
+
+
+def moo(m, d=1.5, f0=150., f1=104.):
+    """A cow, built from a buzzing tone and two slow filters."""
+    q = np.arange(int(d * 48000)) / 48000
+    u = q / d
+    f = f0 + (f1 - f0) * u + 26 * np.sin(np.pi * u) + 1.6 * np.sin(2 * np.pi * 5.5 * q)
+    ph = 2 * np.pi * np.cumsum(f) / 48000
+    x = sum(np.sin(ph * k + k * k) / k ** .75 for k in range(1, 15))
+    from studio.sound import bp, lp
+    return (lp(x, 420) * 1.0 + bp(x, 500, 1000) * (.25 + .75 * np.sin(np.pi * u) ** 2)) * np.sin(np.pi * u) ** .45 * .22
 
 
 def sound(m):
-    pass
+    at = lambda key, d=0.: m.at(N(key), d)
+
+    def share(key, u):
+        a, b = m.q[N(key)]
+        return m.at(N(key), u * (b - a))
+
+    def end(key):
+        return m.q[N(key)][1]
+
+    hit = lambda t, g=1., f=36: m.fx(m.boom(2.2, f), t, g)
+    ping = lambda t, n=76, g=.3: m.fx(m.ping(n, 1.3), t, g)
+
+    def steps(a, b, gap=.3, g=.25, f=120):
+        for n in range(max(0, int((b - a) / gap))):
+            m.fx(m.knock(f + 14 * (n % 3)), a + n * gap, g, .3 * (-1) ** n)
+
+    def blaze(a, b, g=.30):
+        if b - a > .6:
+            x = m.flames(b - a)                                          # the sparks must not jump out of the mix
+            m.fx(np.tanh(x * 1.4) / 1.4, a, g)
+
+    def wind(a, b, g=.12, lo=160, hi=900):
+        if b - a > .6:
+            m.fx(m.rush(b - a, lo, hi), a, g)
+
+    def hammer(a, b, g=.3):
+        for n in range(max(0, int((b - a) / .21))):
+            m.fx(m.knock(420 + 90 * (n * 7 % 5)), a + n * .21 + .05 * (n % 2), g * (.6 + .4 * (n % 3 == 0)), (n * 5 % 7 - 3) / 4)
+
+    def ticks(a, b, n=20, g=.22, f=1500):
+        for k in range(n):
+            m.fx(m.tick(f + 14 * k), a + (b - a) * k / n, g)
+
+    def clapper(t, g=.5, f=147.):
+        x = m.bell(2.6, f)
+        x[:400] *= np.linspace(0, 1, 400)                                # a soft edge, so the encoder does not overshoot
+        m.fx(x, t, g)
+
+    parts = [('open1', 'fire', 1.), ('cow1', 'time', .55), ('cow7', 'night', .4), ('cow8', 'time', .6), ('cow13', 'space', .1), ('cow14', 'machine', .5), ('wood1', 'earth', .7), ('wood4', 'time', .5), ('wood6', 'fire', .9), ('wood7', 'earth', .6),
+             ('wood8', 'desert', .4), ('wood9', 'deep', .7), ('alarm1', 'machine', .7), ('alarm4', 'night', .3), ('alarm6', 'machine', .8), ('alarm8', 'night', 0.), ('alarm9', 'machine', .7), ('alarm11', 'fire', .9), ('alarm12', 'night', .1), ('alarm13', 'time', .4),
+             ('alarm14', 'deep', .9), ('wind1', 'machine', .8), ('wind3', 'fire', .9), ('wind7', 'space', 0.), ('wind8', 'fire', 1.), ('wind11', 'deep', .5), ('court1', 'deep', .9), ('court9', 'time', .3), ('run1', 'fire', 1.), ('run3', 'machine', .8), ('hud1', 'earth', .8),
+             ('lake1', 'night', .3), ('north1', 'fire', .9), ('water1', 'earth', .6), ('water6', 'time', .3), ('water8', 'deep', .9), ('water10', 'night', 0.), ('help1', 'machine', .9), ('help2', 'night', 0.), ('water11', 'deep', .5), ('water12', 'time', .45),
+             ('end1', 'deep', .6), ('end3', 'space', 0.), ('house1', 'space', .2), ('house3', 'earth', .7), ('house7', 'night', .3), ('pesh1', 'deep', .6), ('pesh3b', 'fire', 1.), ('pesh4', 'space', 0.), ('pesh6', 'night', .3), ('new1', 'earth', .8), ('new2', 'machine', .7),
+             ('last1', 'time', .6), ('last4', 'fire', .9), ('last4b', 'earth', .7), ('last5', 'space', .2), ('last6', 'earth', .85)]
+    for (key, mood, energy), nxt in zip(parts, parts[1:] + [None]):
+        m.score(mood, max(0, at(key) - .2), at(nxt[0]) - .2 if nxt else m.seconds, energy, [(at('court8'), end('court8') + .6)] if key == 'court1' else ())
+    for key, _ in SHOTS[1:]:
+        m.fx(m.whoosh(.8, 250, 4200), max(0, at(key) - .42), .28)
+
+    # the house, the cow, the line-up
+    hit(0, 1., 32)
+    blaze(0, share('open2', .55), .62)
+    m.fx(m.groan(2.4, 62, 48), .2, .6)
+    ticks(at('open2'), share('open2', .48), 22, .22)
+    m.fx(m.whoosh(1., 300, 6000, False), share('open2', .52), .5)
+    ping(share('open2', .72), 79, .4)
+    m.fx(moo(m), at('open3', .25), .8)
+    for key in ('open3', 'cow7'):
+        m.fx(m.clank(620), share(key, .74), .8)
+        m.fx(m.whoosh(.9, 300, 3800), share(key, .74) + .35, .5)
+        blaze(share(key, .74) + .4, end(key) + .6, .5)
+    m.fx(m.clank(190), share('open4', .76) + .1, 1.0)
+    hit(share('open4', .76) + .1, .8)
+    for n in range(5):
+        m.fx(m.clank(260 + 20 * n), share('open5', .50 + .09 * n) + .05, .55, n / 2.5 - .8)
+    for key, k in (('cow1', 0), ('wood1', 1), ('alarm1', 2), ('wind1', 3), ('water6', 4)):
+        m.fx(m.clank(230 + 18 * k), at(key, .05), .7)
+        hit(at(key, .08), .7, 40)
+    m.fx(moo(m, 1.1, 165, 120), at('cow1', .55), .6, -.2)
+    wind(at('cow2'), end('cow2'), .14)
+    jig = [74, 76, 78, 81, 78, 76, 74, 71, 74, 76, 78, 76, 74, 69, 71, 74, 78, 81, 83, 81, 78, 76, 74, 74]     # our own little tune
+    for n, note in enumerate(jig):
+        q = np.arange(int(.19 * 48000)) / 48000
+        v = sum(np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * k * q) / k ** 1.3 for k in range(1, 8))
+        t = at('cow3', .1) + n * .165
+        m.fx(v * np.sin(np.pi * q / .19) ** .6 * .15, t, .8 if t < at('cow4') else .28)
+    steps(at('cow3'), at('cow4'), .33, .3, 90)
+    wind(at('cow4'), end('cow4'), .06, 90, 400)
+    for n in range(5):
+        ping(share('cow5', .70 + .05 * n), 69 + 2 * n, .22)
+    m.fx(moo(m, .9, 140, 100), share('cow5', .30), .5, .3)
+    m.fx(m.whoosh(1.1, 900, 7000), at('cow6', .05), .3)
+    m.fx(m.whoosh(.5, 900, 6000), at('cow8', .05), .4)
+    for key, u in (('cow8', .62), ('cow10', .42), ('court2', .55), ('water12', .62), ('water14', .16), ('last2', .36), ('last2', .82), ('last2', .95), ('last3', .28), ('last3', .80), ('house8', .18), ('house8', .34), ('house8', .50)):
+        m.fx(m.knock(80), share(key, u) + .12, 1.2)
+        hit(share(key, u) + .12, .55, 46)
+    steps(share('cow9', .40), share('cow9', .40) + 1.3, .11, .22, 140)
+    m.fx(m.crowd(max(.7, end('cow9') - at('cow9'))), at('cow9'), .35)
+    for n in range(12):
+        m.fx(m.tick(900), at('cow11', .2 + n * .17), .25)
+    ping(share('cow11', .58), 81, .35)
+    ping(share('cow12', .52), 76, .45)
+    ping(share('cow12', .52) + .14, 83, .4)
+    m.fx(moo(m, 1., 170, 130), share('cow12', .80), .5, .2)
+    hit(share('cow13', .35), .5, 30)
+    for n in range(20):
+        m.fx(m.whoosh(.25, 700, 4200), share('cow14', .30 + .034 * n), .24, (n % 5 - 2) / 3)
+    blaze(at('cow15'), end('cow15') + .3, .3)
+    hit(share('cow15', .55), .9)
+
+    # a city of wood
+    ticks(share('wood1b', .46), share('wood1b', .46) + 1.7, 24, .25, 1000)
+    hammer(at('wood1b', 1.5), end('wood1c'), .32)
+    for n in range(6):
+        m.fx(m.knock(300 + 40 * n), share('wood2', .22) + n * .09, .4, n / 3 - .9)
+    steps(at('wood3'), end('wood3'), .24, .34, 260)
+    m.fx(m.whoosh(1.2, 250, 5200), share('wood4', .10), .5)
+    for n in range(6):
+        m.fx(m.ping(60 + 3 * n, .8), share('wood5', .15 + .06 * n), .24, n / 3 - .9)
+    m.fx(m.whoosh(1.7, 180, 6500), at('wood6'), 1.)
+    blaze(at('wood6', .2), end('wood6') + .5, .7)
+    hit(share('wood6', .62), .9)
+    steps(at('wood7'), share('wood7', .5), .4, .15, 200)
+    ping(share('wood7', .52), 67, .35)
+    ping(share('wood7', .74), 62, .35)
+    wind(at('wood8'), end('wood8'), .14, 200, 700)
+    for n in range(4):
+        m.fx(m.knock(150), share('wood8', .40 + .09 * n), .6)
+    wind(at('wood9'), end('wood9'), .42, 200, 1600)
+    m.fx(m.whoosh(1.2, 200, 4200), share('wood9', .35), .7)
+    blaze(at('wood10'), end('wood10') + .5, .35)
+    hit(share('wood10', .55), 1.)
+
+    # the wrong number
+    for n in range(5):
+        m.fx(m.clank(700), at('alarm2', .3 + .42 * n), .22)
+    ticks(at('alarm3', .05), at('alarm3', 1.35), 26, .24, 1300)
+    m.fx(m.whoosh(1.3, 400, 7000), share('alarm3', .46), .4)
+    wind(at('alarm4'), end('alarm5'), .18)
+    hit(share('alarm4', .55), .7, 32)
+    m.fx(m.whoosh(.8, 300, 2600, False), share('alarm5', .30), .5)
+    for n in range(9):                                                 # three, four, two on the big bell
+        clapper(share('alarm5', .55) + n * .19 + .3 * (n > 2) + .3 * (n > 6), .22, 392)
+    m.fx(m.boom(2.4, 30), at('alarm6', .05), 1.2)
+    ping(share('alarm6', .45), 64, .35)
+    wind(at('alarm7'), end('alarm7'), .18)
+    m.fx(m.whoosh(.3, 900, 5200), share('alarm7', .36), .5)
+    for n in range(10):
+        m.fx(m.tick(1100), at('alarm8', .1 + .13 * n), .35)
+    hit(share('alarm8', .68), 1.5, 28)
+    steps(at('alarm9'), end('alarm9'), .17, .30, 210)
+    for n in range(7):
+        m.fx(m.clank(640), at('alarm10', .1 + .36 * n), .2)
+    m.fx(m.crack(), share('alarm10', .68), .5)
+    hit(share('alarm10', .70), .7)
+    steps(at('alarm11'), end('alarm11') + .3, .105, .45, 170)
+    m.fx(m.horn(1.2, 330), at('alarm11', .15), .35)
+    for n in range(8):
+        m.fx(m.bell(.5, 880), at('alarm11', .1 + .36 * n), .22)
+    blaze(at('alarm12'), end('alarm12'), .18)
+    m.fx(m.groan(1.4, 60, 46), at('alarm12', .2), .5)
+    ticks(share('alarm13', .36), share('alarm13', .36) + 1.5, 26, .2, 1600)
+    blaze(at('alarm14', -.1), end('alarm14') + .5, 1.)
+    m.fx(m.rush(max(.7, end('alarm14') - at('alarm14')), 700, 5200), at('alarm14'), .28)
+    hit(share('alarm14', .58), 1.1, 30)
+    blaze(at('alarm15'), end('alarm15') + .5, .35)
+    wind(at('alarm15'), end('alarm15') + .5, .15, 120, 600)
+
+    # fire that flies
+    m.fx(m.whoosh(2., 120, 2600), at('wind1', .2), .9)
+    m.fx(m.rush(max(.7, end('wind2') - at('wind2')), 200, 1200), at('wind2'), .2)
+    for n in range(7):
+        m.fx(m.whoosh(1.4, 220, 3600), share('wind3', .60) + .16 * n, .34, -.8 + .22 * n)
+    blaze(at('wind3'), end('wind4') + .4, .55)
+    m.fx(m.whoosh(1.1, 200, 5200), share('wind4', .08), .6)
+    m.fx(m.whoosh(1.1, 200, 3200, False), share('wind4', .52), .6, -.6)
+    m.fx(m.whoosh(1.1, 200, 3200, False), share('wind4', .52) + .1, .6, .6)
+    m.fx(m.rumble(max(1., end('wind6') - at('wind5')), 110), at('wind5'), .9)
+    for n in range(7):
+        m.fx(m.whoosh(.9, 160 + 40 * n, 2400 + 300 * n), at('wind5', .45 * n), .5, .7 * (-1) ** n)
+    for n in range(8):
+        m.fx(m.whoosh(.7, 300, 3600), at('wind6', .1 + .36 * n), .3, -.9 + .25 * n)
+    wind(at('wind7'), end('wind7') + .3, .16, 300, 2200)
+    for n in range(10):
+        m.fx(m.ping(83 + [0, 3, 7, 10, 12][n % 5], 1.2), at('wind7', .2 + .34 * n), .10, .8 * (-1) ** n)
+    for u in (.20, .36, .46, .58, .66, .72):
+        m.fx(m.boom(1.2, 60), share('wind8', u), .6)
+        m.fx(m.whoosh(.5, 300, 4200), share('wind8', u), .4)
+    blaze(share('wind8', .2), at('wind10') - .05, .6)
+    m.fx(m.groan(1.8, 52, 78), share('wind9', .55), .9)
+    m.fx(m.explosion(4.), at('wind10', -.05), 1.7)
+    m.fx(m.crack(), at('wind10', -.05), .9)
+    for n in range(7):
+        m.fx(m.clank(900 - 70 * n), share('wind10', .36) + .2 + n * .18, .28, n / 3.5 - .9)
+    hit(share('wind10', .66), .8, 30)
+    blaze(at('wind11'), end('wind11') + .5, .5)
+    wind(at('wind11'), end('wind11') + .5, .2, 100, 500)
+
+    # the courthouse
+    blaze(at('court1', -.1), at('court9') - .3, .5)
+    t, n = at('court1', .3), 0
+    while t < share('court7', .6):
+        clapper(t, .62 if at('court3') <= t < at('court4') else .36)
+        t, n = t + .92, n + 1
+    m.fx(m.clank(150), at('court4', .1), .8)
+    m.fx(m.clank(190), share('court4', .6), .5)
+    m.fx(m.whoosh(1.6, 200, 4200), at('court5', .1), .8)
+    m.fx(m.rush(2.2, 200, 1200), share('court5', .5), .35)
+    m.fx(m.clank(210), share('court6', .60), 1.)
+    m.fx(m.groan(.8, 150, 230), share('court6', .60), .7)
+    steps(at('court7'), share('court7', .6), .12, .4, 130)
+    m.fx(m.groan(1.6, 90, 60), share('court7', .58), 1.3)
+    for n in range(6):
+        m.fx(m.crack(), at('court8', -.25) + [.78, 1.05, 1.22, 1.36, 1.48, 1.58][n], .7)
+        m.fx(m.clank(120), at('court8', -.25) + [.78, 1.05, 1.22, 1.36, 1.48, 1.58][n], .6)
+    m.fx(m.explosion(3.4), at('court8', -.25) + 1.66, 1.3)
+    m.fx(m.bell(4., 98), at('court8', -.25) + 1.66, 1.5)
+    for n in range(4):
+        m.fx(m.bell(1.4, 1180 + 150 * n), at('court9', .1 + .14 * n), .4, n / 2 - .7)
+    for n in range(4):
+        m.fx(m.bell(1.2, 1180 + 150 * (3 - n)), share('court9', .62) + .12 * n, .3, .7 - n / 2)
+
+    # the way out
+    m.fx(m.crowd(max(1., at('run3') - at('run1'))), at('run1'), 1.0)
+    steps(at('run1'), at('run3'), .13, .36, 110)
+    blaze(at('run1'), at('run3'), .5)
+    hit(share('run1', .55), 1., 30)
+    m.fx(m.groan(2.2, 84, 60), share('run2', .5), 1.)
+    m.fx(m.rush(max(1., end('run3') - at('run3')), 120, 800), at('run3'), .3)
+    m.fx(m.crowd(max(1., end('run4') - at('run3'))), at('run3'), .55)
+    steps(at('run4'), end('run4'), .21, .5, 84)
+    steps(at('hud1'), share('hud2', .9), .16, .5, 150)
+    blaze(at('hud1'), at('hud4') - .2, .6)
+    hit(at('hud2', .1), .6)
+    for n in range(4):
+        m.fx(m.knock(180), at('hud3', .5 + .4 * n), .5)
+    m.fx(m.crack(), share('hud3', .7), .5)
+    for n, q in enumerate((67, 71, 74, 79, 83)):
+        ping(share('hud4', .50) + .10 * n, q, .26)
+    m.fx(m.crowd(max(.8, end('lake1') - at('lake1'))), at('lake1'), .7)
+    steps(at('lake1'), end('lake1'), .15, .3, 90)
+    m.fx(m.rush(max(1., end('lake2') - at('lake1') + .4), 250, 1500), at('lake1'), .24)
+    blaze(at('lake2'), end('lake2') + .4, .35)
+
+    # the wooden roof
+    for n in range(6):
+        m.fx(m.whoosh(.9, 260, 3800), at('north1', .25 + .24 * n), .34, -.8 + .3 * n)
+    m.fx(m.explosion(3.8), share('north1', .88), 1.6)
+    blaze(share('north1', .88), end('north2') + .3, .6)
+    hit(share('north2', .30), .8)
+    m.fx(m.horn(2., 147), at('water1', .1), .35)
+    m.fx(m.whoosh(1.2, 250, 5200), share('water2', .06), .5)
+
+    def engines(a, b, g=.5):
+        for n in range(max(0, int((b - a) / .44))):
+            m.fx(m.knock(64 + 8 * (n % 2)), a + n * .44, g)
+            m.fx(m.rush(.34, 700, 3600), a + n * .44 + .2, g * .22, .4 * (-1) ** n)
+    engines(share('water2', .4), end('water2'), .4)
+    m.fx(m.rush(max(1., end('water3') - at('water3')), 200, 1600), at('water3'), .42)
+    for n in range(7):
+        m.fx(m.ping(64 + [0, 3, 7, 10][n % 4], .7), at('water3', .2 + .42 * n), .14, .8 - .25 * n)
+    engines(at('water4'), share('water4', .55), .8)
+    m.fx(m.rush(1.9, 500, 5200), share('water4', .5), .5)
+    ping(share('water5', .55), 72, .35)
+    m.fx(m.whoosh(.6, 300, 7000), share('water6', .70), .8)
+    hit(share('water6', .74), 1.1, 30)
+    engines(at('water7'), end('water7'), .5)
+    hit(share('water7', .45), 1.1, 28)
+    wind(at('water8'), end('water8'), .2)
+    m.fx(m.whoosh(1.5, 200, 4200), share('water8', .78) - 1.4, .8)
+    m.fx(m.crack(), share('water8', .78), 1.)
+    blaze(share('water8', .78), at('water10') - .1, .8)
+    m.fx(m.groan(1.2, 110, 60), at('water9', .05), 1.4)
+    m.fx(m.explosion(3.6), share('water9', .34) + .74, 1.6)
+    m.fx(m.groan(2.4, 72, 34), share('water9', .34) + .9, 1.2)
+    a, b = at('water10'), share('water10', .45)
+    m.fx(m.rush(max(.8, b - a + .9), 700, 5200), a, .5)
+    blaze(at('water10'), end('water10') + .3, .3)
+    for n in range(4):
+        m.fx(m.ping(88, .5), share('water10', .72) + .32 * n, .2)
+    for f_ in (277., 330., 415.):
+        m.fx(m.horn(1.5, f_), at('help1', .1), .16)
+    for n in range(int((end('help1') - at('help1')) / .15)):
+        m.fx(m.rush(.13, 500, 2600), at('help1', .15 * n), .5 if n % 4 == 0 else .28)
+    m.fx(m.groan(.8, 210, 170), share('help2', .35), .7)
+    for n in range(3):
+        m.fx(m.ping(90, .5), at('help2', .6 + .9 * n), .26)
+    hit(share('help2', .72), .9, 30)
+    d = end('water11') - at('water11')
+    for n in range(int(d / .25)):
+        m.fx(m.tick(1500 if n % 2 else 1900), at('water11', n * .25), .3)
+    blaze(at('water11'), end('melt1') + .2, .4)
+    m.fx(m.clank(1500), share('melt1', .14), .3, -.4)
+    for n in range(7):
+        m.fx(m.ping(86 + n, .5), share('melt1', .58) + .11 * n, .2, .4)
+    for n in range(3):
+        m.fx(m.knock(220), share('water13', (.22, .46, .70)[n]) + .1, .7)
+        ping(share('water13', (.22, .46, .70)[n]) + .1, 69 + 4 * n, .28)
+    for n in range(7):
+        m.fx(m.bell(.7, 1900 + 90 * n), share('water14', .60) + .07 * n, .22, .5)
+
+    # two washtubs
+    ticks(at('end1'), at('end1', 2.), 30, .22, 1100)
+    blaze(at('end1'), end('end2') + .2, .4)
+    m.fx(m.rush(max(1.5, at('end4') - at('end3') + .8), 900, 8000), at('end3', .05), .5)
+    m.fx(m.boom(3.2, 30), share('end3', .2), .6)
+    hit(share('end4', .52), .9, 28)
+    wind(at('house1'), end('house2'), .12)
+    ping(share('house2', .58), 79, .4)
+    for u in (.44, .62):
+        m.fx(m.knock(110), share('house3', u) + .2, 1.)
+        m.fx(m.rush(.7, 500, 4200), share('house3', u) + .22, .5)
+    blaze(at('house4'), end('house5') + .2, .4)
+    for n in range(5):
+        m.fx(m.rush(.6, 600, 5200), at('house4', .3 + .62 * n), .5, .6 * (-1) ** n)
+    m.fx(m.whoosh(1.8, 180, 3200), share('house5', .25), .9)
+    blaze(at('house6'), share('house6', .5), .4)
+    ping(share('house6', .54), 74, .35)
+    ping(share('house6', .54) + .13, 81, .35)
+    m.fx(m.crowd(max(1., end('house8') - at('house7'))), at('house7'), .7)
+    for n in range(3):
+        m.fx(m.knock(140), at('house9', .3 + .2 * n), .9)
+        m.fx(m.knock(140), share('house9', .6) + .2 * n, .7)
+
+    # the worse fire, and what grew afterwards
+    m.fx(m.whoosh(1.6, 120, 3200), share('pesh1', .50), .8)
+    hit(share('pesh1', .60), 1.1, 28)
+    ping(share('pesh2', .50), 67, .3)
+    for n in range(6):
+        m.fx(m.groan(.34, 300, 380), at('pesh3', .2 + .42 * n), .25)
+    steps(at('pesh3'), end('pesh3'), .5, .25, 200)
+    m.fx(m.explosion(3.2), at('pesh3b', -.05), 1.2)
+    blaze(at('pesh3b', -.1), end('pesh3b') + .35, 1.1)
+    m.fx(m.rumble(max(1.5, end('pesh3b') - at('pesh3b') + .4), 120), at('pesh3b', -.1), 1.2)
+    wind(at('pesh4'), end('pesh4') + .3, .22, 120, 600)
+    hit(share('pesh4', .45), .6, 28)
+    ticks(at('pesh5'), at('pesh5', 1.8), 24, .2, 800)
+    for n in range(4):
+        m.fx(m.whoosh(.35, 700, 5200), at('pesh6', .16 * n), .4, n / 2 - .7)
+    hammer(at('new1'), end('new1'), .4)
+    m.fx(m.whoosh(2.2, 200, 4200), at('new1b'), .4)
+    ticks(at('new1b', .1), at('new1b', 2.4), 26, .2, 1200)
+    for n in range(int((end('new3') - at('new2')) / .36)):
+        m.fx(m.clank(330 + 60 * (n * 3 % 5)), at('new2', .36 * n), .30, (n % 5 - 2) / 3)
+    m.fx(m.whoosh(1.5, 300, 6000), at('new4', .0), .5)
+    for n, q in enumerate((60, 64, 67, 72, 76)):
+        ping(share('new4', .60) + .07 * n, q, .24)
+
+    # the verdict
+    for n in range(5):
+        m.fx(m.clank(240 + 20 * n), at('last1', .05 + .05 * n), .4, n / 2.5 - .8)
+    m.fx(m.whoosh(.5, 700, 4200), share('last3', .46), .4)
+    m.fx(moo(m, 1., 150, 112), at('last4', .15), .7, .1)
+    m.fx(m.explosion(3.2), share('last4', .44), 1.1)
+    blaze(share('last4', .44), end('last4') + .4, .9)
+    m.fx(m.crowd(max(1., end('last4b') - at('last4b'))), at('last4b'), .35)
+    m.fx(m.horn(.7, 392), at('last4b', .3), .3)
+    m.fx(m.whoosh(1.4, 300, 5200), share('last5', .18), .45)
+    ping(share('last5', .62), 74, .35)
+    m.fx(m.rush(max(1., end('last6') - at('last6')), 700, 5200), at('last6'), .2)
+    for n, q in enumerate((60, 64, 67, 72, 76, 79)):
+        ping(share('last6', .45) + .10 * n, q, .28)
+    hit(end('last6') + .25, .9, 32)
+    np.multiply(np.tanh(m.effects / 1.9), 1.9, out=m.effects)              # soft ceiling for explosions that fall together
