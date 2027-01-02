@@ -756,57 +756,59 @@ def _dome(p, cut=False):
     p.line([(0, 142), (0, 156)], '#d9d2c4', .5)
 
 
+def courthouse(p, kind='skin', tower=True):
+    """kind: skin or inside."""
+    a, b = HALL
+    if kind == 'inside':
+        p.box(a, 0, b, 60, '#8f8272', edge=INK, ew=.5)
+        p.box(a + 2.4, 1, b - 2.4, 58, '#241a15')
+        r = np.random.default_rng(12)
+        # basement: the jail
+        p.c.save()
+        p.c.rectangle(a + 2.4, 1, b - a - 4.8, 57)
+        p.c.clip()
+        p.box(a + 2.4, 1, b - 2.4, 12.4, '#4b4744')
+        for x in np.arange(a + 4, b - 6, 14):
+            if -18 < x + 7 < 18:
+                continue
+            p.box(x, 1, x + 12.6, 11.6, '#35322f', edge='#6a655f', ew=.4)
+            p.box(x + .8, 1.4, x + 7, 2.6, '#7a6a52')
+            p.lamp(x + 6, 9, 9, (1, .8, .5), .28)
+        for q, h in ((12.4, 14.6), (28, 14.6), (43.6, 14)):
+            m = 7
+            for k in range(m):
+                x0, x1 = a + 2.4 + (b - a - 4.8) * k / m, a + 2.4 + (b - a - 4.8) * (k + 1) / m
+                furniture(p, x0 + .6, x1 - .6, q + .6, r, h - .8, False)
+            p.box(a + 1, q - .6, b - 1, q + .6, '#a67c4e', edge=INK, ew=.14)
+        p.c.restore()
+        p.box(-17, 1, 17, 60, '#30241d', edge='#8a765e', ew=.6)         # the stair hall under the tower
+        for q in range(5):
+            y0, y1 = 1 + q * 11.8, 1 + (q + 1) * 11.8
+            s = 1 if q % 2 else -1
+            p.line([(-13 * s, y0), (13 * s, y1)], '#c9a06a', 1.3)
+        p.box(a - 1, 58, b + 1, 62, '#b5a58a', edge=INK, ew=.3)
+    else:
+        tones = [(0, '#8f8068'), (.2, '#d2c3a6'), (1, '#a5967c')]
+        p.box(a, 0, b, 60, p.shade(a, 0, b, 0, tones), edge=INK, ew=.5)
+        for x0, x1 in ((a - 2, a + 34), (b - 34, b + 2), (-26, 26)):
+            p.box(x0, 0, x1, 62, p.shade(x0, 0, x1, 0, tones), edge=INK, ew=.45)
+        for q, h in ((3, 7), (16, 9), (31, 9), (46, 8)):
+            for x in np.arange(a + 5, b, 11.2):
+                p.box(x - 2.2, q, x + 2.2, q + h, GLOW if (x * 7 + q) % 5 < 2.2 else '#2b3040', edge='#efe4cc', ew=.55)
+        p.box(a - 4, 11.6, b + 4, 13, '#b5a58a', edge=INK, ew=.2)
+        p.box(a - 4, 59, b + 4, 63, '#b9a98d', edge=INK, ew=.3)
+        p.poly([(-28, 63), (0, 74), (28, 63)], '#c9b99c', edge=INK, ew=.3)
+        for x in (-20, -12, -4, 4, 12, 20):
+            p.box(x - 1.3, 13, x + 1.3, 59, '#e0d3b8', edge=INK, ew=.2)
+        for q in range(6):
+            p.box(-16 - q, 11.5 - 2 * q - 2, 16 + q, 11.5 - 2 * q, '#c9bda5', edge=INK, ew=.14)
+    if tower:
+        _dome(p, kind == 'inside')
+
+
 @functools.lru_cache(None)
-def court(kind='skin', tower=True):
-    """skin, inside, blaze."""
-    def paint(p):
-        a, b = HALL
-        if kind == 'inside':
-            p.box(a, 0, b, 60, '#8f8272', edge=INK, ew=.5)
-            p.box(a + 2.4, 1, b - 2.4, 58, '#241a15')
-            r = np.random.default_rng(12)
-            # basement: the jail
-            p.c.save()
-            p.c.rectangle(a + 2.4, 1, b - a - 4.8, 57)
-            p.c.clip()
-            p.box(a + 2.4, 1, b - 2.4, 12.4, '#4b4744')
-            for x in np.arange(a + 4, b - 6, 14):
-                if -18 < x + 7 < 18:
-                    continue
-                p.box(x, 1, x + 12.6, 11.6, '#35322f', edge='#6a655f', ew=.4)
-                p.box(x + .8, 1.4, x + 7, 2.6, '#7a6a52')
-                p.lamp(x + 6, 9, 9, (1, .8, .5), .28)
-            for q, h in ((12.4, 14.6), (28, 14.6), (43.6, 14)):
-                m = 7
-                for k in range(m):
-                    x0, x1 = a + 2.4 + (b - a - 4.8) * k / m, a + 2.4 + (b - a - 4.8) * (k + 1) / m
-                    furniture(p, x0 + .6, x1 - .6, q + .6, r, h - .8, False)
-                p.box(a + 1, q - .6, b - 1, q + .6, '#a67c4e', edge=INK, ew=.14)
-            p.c.restore()
-            p.box(-17, 1, 17, 60, '#30241d', edge='#8a765e', ew=.6)         # the stair hall under the tower
-            for q in range(5):
-                y0, y1 = 1 + q * 11.8, 1 + (q + 1) * 11.8
-                s = 1 if q % 2 else -1
-                p.line([(-13 * s, y0), (13 * s, y1)], '#c9a06a', 1.3)
-            p.box(a - 1, 58, b + 1, 62, '#b5a58a', edge=INK, ew=.3)
-        else:
-            tones = [(0, '#8f8068'), (.2, '#d2c3a6'), (1, '#a5967c')]
-            p.box(a, 0, b, 60, p.shade(a, 0, b, 0, tones), edge=INK, ew=.5)
-            for x0, x1 in ((a - 2, a + 34), (b - 34, b + 2), (-26, 26)):
-                p.box(x0, 0, x1, 62, p.shade(x0, 0, x1, 0, tones), edge=INK, ew=.45)
-            for q, h in ((3, 7), (16, 9), (31, 9), (46, 8)):
-                for x in np.arange(a + 5, b, 11.2):
-                    p.box(x - 2.2, q, x + 2.2, q + h, GLOW if (x * 7 + q) % 5 < 2.2 else '#2b3040', edge='#efe4cc', ew=.55)
-            p.box(a - 4, 11.6, b + 4, 13, '#b5a58a', edge=INK, ew=.2)
-            p.box(a - 4, 59, b + 4, 63, '#b9a98d', edge=INK, ew=.3)
-            p.poly([(-28, 63), (0, 74), (28, 63)], '#c9b99c', edge=INK, ew=.3)
-            for x in (-20, -12, -4, 4, 12, 20):
-                p.box(x - 1.3, 13, x + 1.3, 59, '#e0d3b8', edge=INK, ew=.2)
-            for q in range(6):
-                p.box(-16 - q, 11.5 - 2 * q - 2, 16 + q, 11.5 - 2 * q, '#c9bda5', edge=INK, ew=.14)
-        if tower:
-            _dome(p, kind == 'inside')
-    return Art(-108, 0, 108, 158, 9, paint)
+def court(kind='skin'):
+    return Art(-108, 0, 108, 158, 11, lambda p: courthouse(p, kind))
 
 
 def bell(p, x, y, s=1., turn=0., hot=0.):
