@@ -1,0 +1,39 @@
+{
+  "kind": "shorts",
+  "episode": "u-boat-toilet",
+  "title": "A Broken Toilet Brought Down This Submarine",
+  "run_id": "53331189322",
+  "attempt": "1",
+  "code": "65c18a40c7dba8359808bf71cd84f4235a04e884",
+  "duration_s": 27.27,
+  "quality": {
+    "id": "u-boat-toilet",
+    "duration": 27.27,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1636,
+    "loudness": -14.2,
+    "peak": -1.4,
+    "moving": 1.0,
+    "darkest_contrast": 27.8,
+    "cover_bytes": 281771,
+    "voice_db": -19.1,
+    "bed_db": -27.1,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "lUFZ7WfJvTk",
+    "privacy": "private",
+    "uploaded_at": "2027-01-02T17:25:30.490349+00:00",
+    "description_confirmed": true,
+    "slot": "2027-01-03-17",
+    "publish_at": "2027-01-03T17:00:00Z",
+    "confirmed": true,
+    "captions": "missing_scope",
+    "cover": "accepted"
+  }
+}
