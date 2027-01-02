@@ -711,7 +711,7 @@ def s_wood(f, i0):
         big(f, 'wood1', 'SUSPECT 2', GOLD, 160, 'THE CITY')
     elif i == c('wood1b'):
         g = part(f, 'wood1b', .46, 1.9)
-        stand(f, 30, mix(13, 6.2, g), 880)
+        stand(f, 30, mix(11.6 + .55 * min(u, 3), 6.2, g), 880)
         f.sky(K.NOON, 0)
         K.ground(f, 'dry')
         with f.world() as p:                                    # 1833: a few cabins on the prairie
@@ -1876,7 +1876,7 @@ def s_water(f, i0):
                     p.box(q + 2, 6, q + 36, 15.5, p.shade(0, 6, 0, 15.5, [(0, '#2c3a44'), (.6, '#7f97a5'), (1, '#4a5f6c')]), edge=INK, ew=.3, r=3)
                     p.box(q + 16, 15.5, q + 22, 18.5, '#5f7886', edge=INK, ew=.25)
             for n in range(6):
-                w = cl((u - .25 - .24 * n) / 1.25)
+                w = cl((t - boom + 1.25 + .27 * (5 - n)) / 1.25)       # the last one lands when the car blows up
                 if 0 < w < 1:
                     K.plank(p, -70 + (168 + 9 * n) * w, 40 + 120 * w * (1 - w) - 24 * w, 8, 500 * w + 40 * n)
         f.bloom(.4, 175)
@@ -3070,7 +3070,7 @@ def sound(m):
 
     # the wooden roof
     for n in range(6):
-        m.fx(m.whoosh(.9, 260, 3800), at('north1', .25 + .24 * n), .34, -.8 + .3 * n)
+        m.fx(m.whoosh(.9, 260, 3800), share('north1', .88) - 1.1 - .27 * (5 - n), .34, -.8 + .3 * n)
     m.fx(m.explosion(3.8), share('north1', .88), 1.6)
     blaze(share('north1', .88), end('north2') + .3, .6)
     hit(share('north2', .30), .8)
