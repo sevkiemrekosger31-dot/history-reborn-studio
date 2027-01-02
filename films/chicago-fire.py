@@ -5,12 +5,12 @@ import math
 import numpy as np
 
 from films import chicago_city as K
-from studio.cut import GOLD, GREEN, H, INK, ORANGE, RED, SKY, W, WHITE, Art, Script, cl, eo, mix, sg, shot_of, ss
+from studio.cut import GOLD, GREEN, H, INK, ORANGE, RED, SKY, W, WHITE, Art, Script, cl, eo, mix, shot_of, ss
 
 ID = 'chicago-fire'
 TOPIC = 'Great Chicago Fire'
 TITLE = 'Did a Cow REALLY Burn Down Chicago? Inside the Great Fire'
-ABOUT = ('In October 1871 a fire started behind a small cottage and burned a third of Chicago. Everybody blamed a cow. But the cottage survived, the cow was never proven guilty, and the real story is a chain of small failures: '
+ABOUT = ('In October 1871 a fire started behind a small cottage and burned nearly a third of Chicago. Everybody blamed a cow. But the cottage survived, the cow was never proven guilty, and the real story is a chain of small failures: '
          'a city of wood, a wrong alarm number, burning boards flying over a river, and a waterworks with a wooden roof. This film cuts the city open and questions the suspects one by one. '
          'Room layouts, street scenes and maps are simplified, and accounts of the night differ in some times and numbers.')
 TAGS = ['Great Chicago Fire', 'Chicago History', 'American History', 'Mrs O\'Leary', 'How It Happened', 'Cutaway', '1871', 'Peshtigo', 'Documentary']
@@ -33,6 +33,7 @@ SOURCES = [
     ('LaSalle Street tunnel, opened July 4, 1871, an escape route', 'https://www.greatchicagofire.org/landmarks/lasalle-street-tunnel/'),
     ('Red snow: the memory of Bessie Bradwell, thirteen years old', 'https://public.websites.umich.edu/~eng217/student_projects/chicago%20fire/First%20Person%20Accounts%20During.htm'),
     ('Joseph and Anna Hudlin, the Board of Trade records, five families, melted teacups and fused marbles', 'https://www.wttw.com/node/10784'),
+    ('Tens of thousands of people on the run', 'https://hiddentruths.northwestern.edu/factors/fire.html'),
     ('People in the lake', 'https://www.chicagomag.com/chicago-magazine/october-2021/inside-the-great-chicago-fire/'),
     ('Only one pumping station, almost twenty hours without water, street lights out', 'https://press.uchicago.edu/Misc/Chicago/735486.html'),
     ('Water Tower 154 feet, engine room 142 by 60 feet, smokestack 131 feet, the wooden roof', 'https://www.chicago.gov/content/dam/city/depts/zlup/Historic_Preservation/Publications/old_chicago_water_tower_district.pdf'),
@@ -48,7 +49,7 @@ SOURCES = [
     ('The fire academy on the spot, where firefighters train', 'https://chicagoliteraryhof.org/literary_chicago_map/landmark/robert-j-quinn-chicago-fire-academy'),
 ]
 N = Script([
-    ('open1', 'This fire burned a third of Chicago.|But not the house *it started behind.*', None, .30),
+    ('open1', 'This fire burned nearly a third of Chicago.|But not the house *it started behind.*', None, .30),
     ('open2', 'More than *seventeen thousand* buildings, gone.|This little cottage? *Still standing.*', None, .35),
     ('open3', 'And everyone knows who did it.|A *cow* kicked over a lantern.', None, .35),
     ('open4', "There's just one problem.|She was probably *framed.*", None, .40),
@@ -169,7 +170,7 @@ N = Script([
     ('pesh1', "And here's what almost nobody knows.|Chicago wasn't the *worst* fire that night.", None, .35),
     ('pesh2', 'Same Sunday. Same dry summer.|About two hundred miles *north.*', None, .30),
     ('pesh3', 'A logging town in Wisconsin,|called *Peshtigo.*', None, .30),
-    ('pesh3b', 'The town is gone|in about *an hour.*', None, .35),
+    ('pesh3b', 'The town is gone|within *an hour.*', None, .35),
     ('pesh4', 'That fire killed|at least *twelve hundred* people.', None, .40),
     ('pesh5', "It's still the *deadliest wildfire*|in American history.", None, .30),
     ('pesh6', 'But the whole country|was looking at *Chicago.*', None, .60),
@@ -291,9 +292,12 @@ def suspect(f, k, t, hidden=False):
         f.label('?', x, y + 74, 190, GOLD)
 
 
-def lineup(f, zoom=None, lit=(1, 1, 1, 1, 1), hidden=True, k=1., names=True):
+def lineup(f, zoom=None, lit=(1, 1, 1, 1, 1), hidden=True, k=1., look=None):
     """A police line-up. zoom is the number of the suspect the camera goes to. A suspect is either in the dark or under its lamp."""
-    if zoom is None:
+    names = zoom is None
+    if look:
+        stand(f, look[0], look[1], 790, -235)
+    elif zoom is None:
         f.view(0, -35, 1.0, 560)
     else:
         z = mix(1.2, 1.72, k)
@@ -316,11 +320,11 @@ def lineup(f, zoom=None, lit=(1, 1, 1, 1, 1), hidden=True, k=1., names=True):
     for n in range(5):
         if lit[n] > .5:
             suspect(f, n, f.t, hidden and n == 4)
-    if names and zoom is None:
+    if names:
         for n in range(5):
-            if lit[n] > .5:
-                f.label(f'{n + 1}', SPOT[n], -235, 62, GOLD, dy=74)
-                f.label('?' if hidden and n == 4 else NAMES[n], SPOT[n], -235, 46, WHITE, dy=128)
+            if lit[n] > .5 and 110 < f.px(SPOT[n], 0)[0] < W - 110:
+                f.label(f'{n + 1}', SPOT[n], -235, 62, GOLD, dy=74 if not look else 68)
+                f.label('?' if hidden and n == 4 else NAMES[n], SPOT[n], -235, 46, WHITE, dy=128 if not look else 116)
 
 
 # --- chapter 1: the house and the cow ----------------------------------------------------
@@ -763,7 +767,7 @@ def s_wood(f, i0):
                 x += w + 4
         big(f, 'wood2', 'MORE THAN 2/3 WOOD', GOLD, 150, share=.30)
     elif i == c('wood3'):
-        stand(f, mix(-6, 4, eo(u / 4.5)), 46, 660)
+        stand(f, mix(-6, 4, eo(u / 4.5)), 46, 636)
         f.sky(K.DUSK, .1)
         K.ground(f, 'dry', -1.3)
         f.art(K.row('skin', 2), -60, 0, scale=1.)
@@ -1493,11 +1497,14 @@ def s_court(f, i0):
         f.bloom(.3, 190)
         big(f, 'court4', 'THE JAIL', WHITE, 170, share=.58)
     elif i == c('court5'):
-        x, z, g, yy = f.track([(i, (0, 8.6, 46, 900)), ((i, .50 * (f.q[i][1] - f.q[i][0])), (-52, 27, 1, 900))], .8)
+        x, z, g, yy = f.track([(i, (0, 8.6, 46, 900)), ((i, .50 * (f.q[i][1] - f.q[i][0])), (-66, 44, 1, 900))], .8)
         stand(f, x, z, yy, g)
         sky_of_fire(f)
-        f.art(K.court('inside'), 0, 0, tone=(1, .86, .76))
+        if z < 24:
+            f.art(K.court('inside'), 0, 0, tone=(1, .86, .76))
         with f.world() as p:
+            if z >= 24:
+                K.courthouse(p, 'inside', False)
             K.bell(p, 0, 101, 1.3, swing)
             inmates(p, t, 1)
         K.flames(f, -12, 12, 104, 40, 1, 6, 8, 2.6)
@@ -2376,16 +2383,16 @@ def s_end(f, i0):
         K.ground(f, 'hot')
         K.street(f, 'skin', -250, 1, 2, 0, 1.0, tone=(.42, .30, .32))
         f.art(K.place('burned'), 0, 0, tone=(1, .88, .80))
+        K.smoke(f, 84, 104, 22, 30, .34, 4, 26, 9, drift=50)
         for n in range(5):                                           # the flames lean away from the house
             f.fire(74 + 7 * n, 1 + 4.5 * n, 46, 20, 13, 5.5, 1, n + 1, 1.5)
-        K.smoke(f, 84, 104, 22, 30, .34, 4, 26, 9, drift=50)
         f.bloom(.45, 172)
         K.embers(f, 70, 2, top=46, x0=62, x1=130)
         k = part(f, 'house5', .30, .5)
         for n, y in enumerate((23, 31)):
             w = 3 * math.sin(t * 4 + n)
-            f.arrow((4 + w + 6 * n, y), (44 + w + 6 * n, y), SKY, 26, k)
-        f.label('WIND', -2, 27, 110, SKY, k, 'r', dy=38)
+            f.arrow((7 + w + 4 * n, y), (47 + w + 4 * n, y), SKY, 26, k)
+        f.label('WIND', -11, 27, 110, SKY, k, 'l', dy=38)
     elif i == c('house6'):
         second = t > at(f, 'house6', .52)
         f.view(0, 0, 1, 560)
@@ -2525,7 +2532,7 @@ def s_pesh(f, i0):
         f.bloom(.5, 165)
         f.tag('CHICAGO', CHI[0] - 14, CHI[1] + 2, WHITE, 1, 56, 'r')
         if not two:
-            f.label('?', PESH[0] - 58, PESH[1] - 12, 190, GOLD, k, dy=50)
+            f.label('?', PESH[0] - 58, PESH[1] - 12, 190, GOLD, k, dy=66)
             big(f, 'pesh1', 'NOT THE WORST', RED, 120, share=.60, y=150)
         else:
             a = part(f, 'pesh2', .50, .6)
@@ -2553,7 +2560,7 @@ def s_pesh(f, i0):
         K.smoke(f, -100, 120, 90, 60, .4, 4, 24, 26)
         f.bloom(.5, 165)
         K.embers(f, 130, 2.4, top=120)
-        f.hud('THE TOWN IS GONE IN', '1 HOUR', 'ABOUT', RED)
+        f.hud('THE TOWN IS GONE WITHIN', '1 HOUR', colour=RED)
     elif i == c('pesh4'):
         stand(f, mix(0, 6, eo(u / 4)), 10.5, 880)
         f.sky([(-60, '#121216'), (0, '#6a6a70'), (24, '#43444c'), (90, '#26272e')], 0)
@@ -2681,7 +2688,7 @@ def s_new(f, i0):
 # --- chapter 11: the verdict ------------------------------------------------------------------------------------------
 def verdict(f, n, text, k, colour=RED):
     if k > 0:
-        sx, sy = f.px(SPOT[n], 24)
+        sx, sy = f.px(SPOT[n], 24 if n < 4 else -90)
         stamp(f, text, sx, sy, 62 * f.z, colour, (-10, 8, -8, 9, -7)[n], k)
 
 
@@ -2689,7 +2696,8 @@ def s_last(f, i0):
     i, c, t = f.i, N, f.t
     u = f.since(i)
     if i <= c('last3'):
-        lineup(f, None, (1, 1, 1, 1, 1), hidden=False)
+        look = f.track([(c('last1'), (0, 1.0)), (c('last2'), (-190, 1.72)), (c('last3'), (640, 1.72))], .9)
+        lineup(f, None, [float(part(f, 'last1', .05 + .07 * n, .1)) for n in range(5)] if i == c('last1') else (1, 1, 1, 1, 1), hidden=False, look=look if i > c('last1') else None)
         verdict(f, 1, 'GUILTY', part(f, 'last2', .36, .2))
         verdict(f, 2, 'GUILTY', part(f, 'last2', .82, .2))
         verdict(f, 3, 'HELPED', part(f, 'last2', .95, .2), ORANGE)
@@ -2697,11 +2705,11 @@ def s_last(f, i0):
         k = eo((t - at(f, 'last3', .46)) / .4) if t > at(f, 'last3', .46) else 0
         if k > 0:                                                    # the unpaid warning falls in front of them
             with f.world() as p:
-                with p.at(0, mix(760, 300, k), 4, 1):
-                    K.sheetpaper(p, 0, 0, 300, 250, 0, 7, head=.42)
-            sx, sy = f.px(0, mix(760, 352, k))
-            f.s.text('WARNING', sx, sy, 62, (.12, .09, .06), outline=0, shadow=False)
-            stamp(f, 'NOT PAID', 960, f.px(0, 268)[1], 54, RED, -7, part(f, 'last3', .80, .2))
+                with p.at(742, mix(560, 122, k), 4, 1):
+                    K.sheetpaper(p, 0, 0, 250, 166, 0, 4, head=.46)
+            sx, sy = f.px(742, mix(590, 156, k))
+            f.s.text('WARNING', sx, sy, 84, (.12, .09, .06), outline=0, shadow=False)
+            stamp(f, 'NOT PAID', sx, f.px(0, 90)[1], 72, RED, -7, part(f, 'last3', .80, .2))
         big(f, 'last1', 'THE VERDICT', WHITE, 160)
     elif i == c('last4'):
         cut = at(f, 'last4', .44)
@@ -2782,7 +2790,6 @@ def s_last(f, i0):
         big(f, 'last6', 'THE FIRE ACADEMY', GOLD, 160, share=.45, y=190)
 
 
-# SCENES-END
 SHOTS = [('open1', s_open), ('cow1', s_cow), ('wood1', s_wood), ('alarm1', s_alarm), ('wind1', s_wind), ('court1', s_court), ('run1', s_run), ('north1', s_water), ('end1', s_end), ('pesh1', s_pesh), ('new1', s_new), ('last1', s_last)]
 
 

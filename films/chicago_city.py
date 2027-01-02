@@ -9,7 +9,7 @@ import math
 import cv2
 import numpy as np
 
-from studio.cut import H, INK, W, Art, cl, col, eo, mix, ss, tint
+from studio.cut import H, INK, W, Art, cl, col, mix, ss, tint
 from studio.draw import C
 
 R = np.random.default_rng(1871).random((400, 4))
