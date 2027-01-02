@@ -1350,7 +1350,7 @@ def s_wind(f, i0):
                     f.fire(x, 12, 46, 30 * ss(v / 1.2) + 4, 12 + 16 * ss(v / 1.6), 6.4, 1, 20 + n)
         f.bloom(.5, 165)
         K.embers(f, 90, 1.5, top=90, low=8)
-        f.hud('IT CROSSES THE RIVER', '11:30 PM', 'AROUND', RED)
+        f.hud('AROUND', '11:30 PM', 'IT CROSSES THE RIVER', RED)
     elif i == c('wind9'):
         x = f.track([(i, (-62,)), ((i, .52 * (f.q[i][1] - f.q[i][0])), (48,))], 1.0)[0]
         stand(f, x, 9.6, 890)
@@ -1455,7 +1455,7 @@ def s_court(f, i0):
             K.crowd(p, -170, 180, 0, 26, t, 1, 1, 5, flat=True, speed=16)
         f.bloom(.45, 175)
         K.embers(f, 110, 1.5, top=170)
-        f.hud('MONDAY', '1:30 AM', 'AROUND')
+        f.hud('AROUND', '1:30 AM', 'MONDAY')
     elif i == c('court2'):
         stand(f, mix(-4, 4, u / 2.4), mix(9.2, 10.4, eo(u / 2.4)), 900)
         sky_of_fire(f)
@@ -1770,7 +1770,7 @@ def s_run(f, i0):
         f.bloom(.4, 178)
         big(f, 'hud4', '5 FAMILIES', GREEN, 160, share=.50)
     elif i == c('lake1'):
-        stand(f, mix(-36, -16, eo(u / 3)), 20, 820)
+        stand(f, mix(-36, -5, eo(u / 3)), 20, 820)
         f.sky([(-60, '#14101c'), (0, '#7a2f1a'), (24, '#3a1a20'), (80, '#150f1e'), (300, '#080912')], .5)
         K.street(f, 'blaze', -270, 1, 2, 2, .9)
         K.flames(f, -240, -48, 5, 60, 1, 3, 10, 1.2)
@@ -1886,7 +1886,7 @@ def s_water(f, i0):
     elif i == c('north2'):
         night_map(f, mix(-8, -4, eo(u / 2.4)), mix(18, 34, eo(u / 2.4)), mix(6, 7, eo(u / 2.4)), 560, minutes=mix(338, 372, u / 2.4))
         f.tag('NORTH SIDE', -18, 62, RED, part(f, 'north2', .30), 66, 'r')
-        f.hud('MONDAY', '2:30 AM', 'AROUND', RED)
+        f.hud('AROUND', '2:30 AM', 'MONDAY', RED)
     elif i == c('water1'):
         stand(f, mix(0, 24, eo(u / 3)), mix(4.6, 5.3, eo(u / 3)), 880)
         waterworks(f, 'skin', hot=.35)
@@ -1924,10 +1924,10 @@ def s_water(f, i0):
             p.box(566, 130, 714, 146, '#a27a4c', edge=INK, ew=4)
             p.poly([(600, 146), (680, 146), (680, 196), (640, 224), (600, 196)], '#c9b79a', edge=INK, ew=4)
             p.box(630, 150, 650, 184, '#ffd27a', edge=INK, ew=3)
-            with p.at(-770, 96, 0, 1.5):
+            with p.at(-786, 96, 0, 1.95):
                 p.c.translate(70, 0)
                 K.standpipe(p, True)
-            with p.at(-690, 96, 0, 1.28):
+            with p.at(-690, 96, 0, 1.62):
                 K.pumphouse(p, True, 1.)
         f.label('THE CRIB', 640, 244, 54, WHITE, dy=0)
         k = part(f, 'water3', .52, .6)
@@ -2014,7 +2014,7 @@ def s_water(f, i0):
                 K.flames(f, 74 - 6 - 22 * ss(v / 2), 74 + 6 + 22 * ss(v / 2), 49, 12 + 16 * ss(v / 1.5), 1, 5, 5, 2)
                 f.shake(5 * max(0, 1 - v / .4))
             K.embers(f, 90, 1.5, top=90)
-            f.hud('IT REACHES THE ROOF', '3 AM', 'SOME TIME AFTER', RED)
+            f.hud('SOME TIME AFTER', '3 AM', 'MONDAY', RED)
     elif i == c('water9'):
         t0 = at(f, 'water9', .34)
         v = max(0, t - t0)
@@ -2042,7 +2042,7 @@ def s_water(f, i0):
         big(f, 'water9', 'THE ENGINES STOP', RED, 150, share=.62)
     elif i == c('water10'):
         dry = part(f, 'water10', .45, 1.1)
-        stand(f, mix(3, 0, eo(u / 3)), 33, 890)
+        stand(f, mix(0, -2.5, eo(u / 3)), 45, 890)
         f.sky(K.HOT, .2)
         K.ground(f, 'hot')
         K.street(f, 'blaze', 8, 1, 1, 0, 1.)
@@ -2222,8 +2222,560 @@ def train(p, x, y, t):
     p.disc(x + 26.4, y + 11.2, .9, '#fff6d0', edge=INK, ew=.12)
 
 
+# --- chapter 8: two washtubs ------------------------------------------------------------------------------
+def mourning(f, t, lights=46):
+    """Dusk on the prairie: small lights, one for many."""
+    f.sky([(-60, '#0c0f1a'), (0, '#3a3450'), (7, '#232744'), (26, '#0f1430'), (60, '#080b1c')], .9)
+    with f.world() as p:
+        p.box(-80, -60, 80, 0, '#12131c')
+
+
+def refugees(p, t, x0, x1, n=9, y=0.):
+    """Families resting in the open with what they carried."""
+    for k in range(n):
+        x = x0 + (x1 - x0) * (k + .5) / n
+        a, b, c_, d = R[k + 11]
+        if k % 3 == 1:                                              # a sheet over two poles
+            p.poly([(x - 5, y), (x, y + 6.4), (x + 5, y)], ('#b9ac90', '#9aa0a8', '#a98f72')[k % 2], edge=INK, ew=.14)
+            p.poly([(x - 1.5, y), (x, y + 4.2), (x + 1.5, y)], '#2a2430', edge=INK, ew=.1)
+        else:
+            p.box(x - 3.4, y, x - .9, y + 1.9, '#7a5638', edge=INK, ew=.1)
+            p.disc(x + 2.9, y + .9, 1.0, '#a08a62', edge=INK, ew=.1, squash=.8)
+            K.folk(p, x - 2.1, y + .2, 5.5, ('shirt', 'dress', 'plum', 'coat', 'green')[k % 5], leg=(82, -84), leg2=(74, -78), arm=(30, 60), arm2=(26, 50), nod=16 + 3 * math.sin(t * 1.3 + k), skin=k % 4, hair=k % 5)
+            K.folk(p, x + .9, y, 3.5, ('green', 'blue')[k % 2], face=-1, arm=(40, 40), skin=k % 4, hair=(k + 2) % 5, nod=8)
+
+
+def s_end(f, i0):
+    i, c, t = f.i, N, f.t
+    u = f.since(i)
+    L_ = f.q[i][1] - f.q[i][0]
+    if i == c('end1'):
+        v = eo(u / 2.0)
+        night_map(f, -6, 46, 4.35, 560, .40, mix(0, 1560, v))
+        f.hud('BURNING FOR', f'{int(round(30 * v))} HOURS', 'ABOUT', RED)
+        K.spot(f, *K.PLACE['barn'], GOLD, 3.4)
+        f.tag("O'LEARY'S BARN", -36, -55, GOLD, 1, 46, 'r')
+        k = part(f, 'end1', .66, .3)
+        f.tag('CITY LIMITS', -24, 152, WHITE, k, 46, 'r')
+    elif i == c('end2'):
+        stand(f, mix(-16, 22, eo(u / 4)), 12.5, 880)
+        f.sky(K.HOT, .5)
+        K.ground(f, 'hot')
+        f.art(K.row('ruin', 5), -268, 0, scale=1.2, tone=(.6, .45, .42))
+        with f.world() as p:
+            K.house(p, -8, 22, 1, 'blaze', 9)
+            for n, (a, b, c_, d) in enumerate(R[:110]):               # the prairie begins
+                x = 24 + 130 * a
+                for w in (-.6, .1, .7):
+                    p.line([(x, 0), (x + w + .8 + .6 * math.sin(t * 2.4 + d * 9), 1.4 + 1.8 * b)], '#6a5a34', .2)
+            for n, x in enumerate((46, 68, 82)):
+                p.line([(x, 0), (x, 8 + 2 * n % 3)], '#2a1c16', 1.0)
+                for a, b, c_, d in R[n * 9:n * 9 + 9]:
+                    p.disc(x + 9 * (a - .5), 10 + 5 * b, 2.4, K.mixc('#3a4430', '#5a5a34', c_), edge=INK, ew=.14)
+        low = mix(1, .35, cl(u / L_))
+        K.flames(f, -12, 18, 3, 34 * low, 1, 3, 6.5 * mix(.8, 1, low), 2)
+        K.smoke(f, -60, 16, 14, 46, .34, 4, 26, 11, '#3a2a28', 20)
+        f.bloom(.45, 172)
+        K.embers(f, 50, 1, top=44)
+        big(f, 'end2', 'NOTHING LEFT TO BURN', GOLD, 140, share=.55)
+    elif i == c('end3'):
+        stand(f, 0, mix(21, 24, eo(u / 2.6)), 890)
+        f.sky([(-60, '#15161c'), (0, '#59606c'), (20, '#3a414e'), (60, '#232834')], 0)
+        K.ground(f, 'ash')
+        K.street(f, 'ruin', -250, 2, 4, 0, 1.0, tone=(.66, .68, .74))
+        K.smoke(f, -50, 50, 2, 24, .30, 5, 30, 7, '#8a8f98', 5)
+        with f.world() as p:
+            for n, x in enumerate((-22, -13.5, -7.5, 6, 11.5, 22)):
+                K.folk(p, x, 0, 5.8 if n != 2 else 3.8, ('shirt', 'dress', 'green', 'fire', 'work', 'plum')[n], nod=-24, arm=(118, 30) if n in (0, 3, 5) else (30, 30), arm2=(104, 40) if n in (0, 3) else (10, 20), face=1 if n % 2 else -1, skin=n % 4, hair=n % 5)
+            for n, (a, b, c_, d) in enumerate(R):
+                y = 41 - ((b + t * (1.3 + .5 * c_)) % 1) * 42
+                x = -42 + 84 * a + .5
+                p.line([(x, y), (x - .25, y + 1.7)], '#cfe0ee', .07, .75)
+        big(f, 'end3', 'RAIN', SKY, 210, share=.58, y=240)
+    elif i == c('end4'):
+        half = at(f, 'end4', .52)
+        stand(f, mix(-4, 4, eo(u / 5)), 25, 870)
+        mourning(f, t)
+        with f.world() as p:
+            for a, b, c_, d in R[:26]:                                # the glow of the city behind them
+                p.lamp(-44 + 88 * a, .4, 3 + 4 * b, (1, .5, .2), .22)
+            refugees(p, t, -40, 40, 9)
+            for n in range(5):
+                x = -32 + 16 * n
+                K.lantern(p, x, 0, 1.1, 1)
+        if t > half:
+            f.veil('#04050a', .70 * ss((t - half) / .7))
+        f.bloom(.4, 172)
+        big(f, 'end4', '100,000 HOMELESS', GOLD, 140, share=.03) if t < half else f.big(i, 'ABOUT 300 DEAD', 470, 130, WHITE, None, half - f.q[i][0] + .15)
+    elif i in (c('house1'), c('house2')):
+        two = i == c('house2')
+        x = f.track([(c('house1'), (92,)), (c('house2'), (29,))], 1.5)[0]
+        stand(f, x, mix(23, 21, ss((92 - x) / 60)), 880)
+        ash(f)
+        with f.world() as p:
+            a, b = K.BARN
+            p.lamp(a + 10, 2, 11, (1, .45, .15), .35 + .1 * math.sin(t * 3))
+        f.bloom(.3, 185)
+        if two:
+            big(f, 'house2', 'STILL THERE', GREEN, 170, share=.58)
+        else:
+            f.tag('THE BARN', 77, 10, WHITE, part(f, 'house1', .45), 50, 'c')
+    elif i == c('house3'):
+        stand(f, 0, mix(112, 124, eo(u / 2)), 880)
+        f.sky(K.ASH, 0)
+        K.ground(f, 'ash')
+        f.art(K.place('day'), -12, 0, scale=1.)
+        with f.world() as p:
+            p.box(-20, -.05, 20, 14, '#1a1412', .34)
+            k = [part(f, 'house3', .44, .25), part(f, 'house3', .62, .25)]
+            for n, x in enumerate((-3.0, 3.0)):
+                if k[n] > 0:
+                    K.tub(p, x, 4 * (1 - eo(k[n])), 1.35, 1, t)
+            for a, b, c_, d in R[:30]:
+                v = (a + t * .5) % 1
+                if k[1] >= 1:
+                    p.disc((-3.0 if b < .5 else 3.0) + 2 * (c_ - .5), 2.2 + 1.2 * math.sin(math.pi * v) * d, .05, '#d2f2ff', .9 * (1 - v))
+        big(f, 'house3', '2 WASHTUBS', SKY, 180, share=.52)
+    elif i == c('house4'):
+        stand(f, mix(20, 26, eo(u / 4)), mix(19.5, 21, eo(u / 4)), 890)
+        f.sky(K.HOT, .2)
+        K.ground(f, 'hot')
+        K.street(f, 'blaze', 84, 1, 2, 0, 1.3)
+        K.flames(f, 52, 120, 5, 46, 1, 3, 8, 1.5)
+        f.art(K.place('burned'), 0, 0, tone=(1, .88, .80))
+        K.flames(f, 64, 90, 0, 24, 1, 9, 5, 1.8)
+        with f.world() as p:
+            p.box(0, 1.5, 24, 12.2, '#4aa8d8', .14)
+            p.box(24, 1.5, 46, 10.6, '#4aa8d8', .14)
+            for n, (a, b, c_, d) in enumerate(R[:70]):
+                x = .6 + 45 * a
+                y = (16 if x < 24 else 14) - ((b + t * .35) % 1) * 13
+                p.line([(x, y), (x, y - .9)], '#bfeaff', .11, .8)
+            K.hydrant(p, -15.5, 0, 1.3)
+            K.tub(p, -11.8, 0, 1.15, 1, t)
+            for n, (x, top) in enumerate(((-6.6, 12), (4.6, 14), (17.5, 15), (34, 13))):
+                a = (t * .95 + n * .27) % 1
+                th = ss(a / .35) * (1 - ss((a - .55) / .4))
+                def pail(q):
+                    q.poly([(-.05, -.14), (.05, -.14), (.07, 0), (-.07, 0)], '#8a949e', edge=INK, ew=.012)
+                K.folk(p, x, 0, 5.8, ('shirt', 'work', 'blue', 'coat')[n], arm=(40 + 90 * th, 16), arm2=(30 + 80 * th, 20), lean=-8 * th, hair=n, skin=n % 2, hold=pail)
+                if .28 < a < .95:
+                    w = (a - .28) / .67
+                    for b, c_, d, e in R[n * 12:n * 12 + 14]:
+                        y = 7.2 + (top + 3 - 7.2) * w * 1.9 - (top - 1) * w * w * .95 + 1.3 * (c_ - .5)
+                        p.disc(x + 2.0 + (1.5 + 3.5 * b) * w, y, .18 + .2 * d, '#d2f2ff', .95 * (1 - .4 * w))
+            K.tub(p, 11.2, 0, 1.15, 1, t)
+        f.bloom(.4, 178)
+        K.embers(f, 70, 1.4, top=40, x0=40, x1=90)
+        big(f, 'house4', 'KEEP IT WET', SKY, 160, share=.55)
+    elif i == c('house5'):
+        stand(f, mix(38, 44, eo(u / 3)), 16.5, 890)
+        f.sky(K.HOT, .2)
+        K.ground(f, 'hot')
+        K.street(f, 'skin', -250, 1, 2, 0, 1.0, tone=(.42, .30, .32))
+        f.art(K.place('burned'), 0, 0, tone=(1, .88, .80))
+        for n in range(5):                                           # the flames lean away from the house
+            f.fire(74 + 7 * n, 1 + 4.5 * n, 46, 20, 13, 5.5, 1, n + 1, 1.5)
+        K.smoke(f, 84, 104, 22, 30, .34, 4, 26, 9, drift=50)
+        f.bloom(.45, 172)
+        K.embers(f, 70, 2, top=46, x0=62, x1=130)
+        k = part(f, 'house5', .30, .5)
+        for n, y in enumerate((23, 31)):
+            w = 3 * math.sin(t * 4 + n)
+            f.arrow((4 + w + 6 * n, y), (44 + w + 6 * n, y), SKY, 26, k)
+        f.label('WIND', -2, 27, 110, SKY, k, 'r', dy=38)
+    elif i == c('house6'):
+        second = t > at(f, 'house6', .52)
+        f.view(0, 0, 1, 560)
+        f.sky([(-600, '#10131c'), (600, '#1c2233')])
+        with f.world() as p:
+            p.box(-960, -560, -6, 560, '#3a1a14')
+            p.box(6, -560, 960, 560, '#173246' if second else '#0e141d')
+            for n in range(17):                                      # seventeen engines
+                r_, q = divmod(n, 6)
+                K.steamer(p, -835 + 140 * q, 130 - 118 * r_, 8.4, 1, t, .2 * n, 1)
+        with f.world() as p:
+            p.lamp(-480, -240, 420, (1, .42, .12), .5)
+        f.fire(-480, -300, 70, 210, 880, 50, 1, 4, 1.2)
+        k = part(f, 'house6', .54, .3)
+        if k > 0:
+            with f.world() as p:
+                with p.at(480 - 23 * 13.5, -215, 0, 13.5):
+                    K.cottage(p, 0, .6, t, False)
+                for n in range(2):
+                    K.tub(p, 330 + 300 * n, -290, 62 * eo(k), 1, t)
+        with f.world() as p:
+            p.box(-6, -560, 6, 560, '#05070c')
+        f.label('17 ENGINES', -480, 300, 92, RED, dy=0)
+        f.label('CITY LOST', -480, 300, 64, WHITE, dy=76)
+        f.label('2 WASHTUBS', 480, 300, 92, SKY, k)
+        f.label('HOUSE SAVED', 480, 300, 64, GREEN, k, dy=76)
+    elif i == c('house7'):
+        stand(f, mix(4, 10, eo(u / 3)), 24, 885)
+        ash(f)
+        with f.world() as p:
+            p.box(-60, 0, 120, 60, '#241a18', .22)
+            for n in range(9):
+                x = -33 + 3.5 * n
+                K.folk(p, x, -.5 - .25 * (n % 3), 5.8 - .3 * (n % 2), ('gent', 'dress', 'shirt', 'plum', 'work', 'coat', 'green', 'blue', 'gent')[n], arm=(92 + 5 * math.sin(t * 5 + n), 0) if n % 2 == 0 else (30, 40), arm2=(10, 20), lean=5, hair=n % 5, skin=n % 4, nod=3 * math.sin(t * 4 + n))
+        big(f, 'house7', 'GUILTY?', RED, 190, share=.55)
+    elif i == c('house8'):
+        stand(f, 0, mix(74, 80, eo(u / 3)), 895)
+        f.sky([(-60, '#14141c'), (0, '#3a3a48'), (14, '#1e1f2c')], 0)
+        K.ground(f, 'ash')
+        with f.world() as p:
+            p.poly([(-1.4, 16), (1.4, 16), (5.4, 0), (-5.4, 0)], '#fff2c4', .15)
+            K.folk(p, 0, 0, 5.9, 'kate', arm=(30, 88), arm2=(24, 96), nod=22, hair=0)
+            for n in range(8):                                       # everyone points at her
+                left = n < 4
+                x = (-11.6 + 2.3 * n) if left else (4.8 + 2.3 * (n - 4))
+                K.folk(p, x, -.3, 6.3 + .3 * (n % 2), 'shade' if n % 2 else 'shadeskirt', face=1 if left else -1, arm=(94 + 4 * math.sin(t * 5 + n * 2), 0), arm2=(20, 20), lean=6, hat=('top', 'bonnet', 'bowler', 'bonnet')[n % 4])
+        for n, w in enumerate(('POOR', 'IRISH', 'IMMIGRANT')):
+            k = part(f, 'house8', .18 + .16 * n, .2)
+            stamp(f, w, (420, 960, 1500)[n], 250, 92, RED if n % 2 else ORANGE, (-7, 4, 8)[n], k)
+    elif i == c('house9'):
+        stand(f, 1.5, 62, 895)
+        f.sky(K.CALM, .7)
+        K.ground(f)
+        with f.world() as p:
+            p.box(-7, 0, 20, 30, '#7c5c40', edge=INK, ew=.16)
+            for y in np.arange(.6, 20, .75):
+                p.line([(-7, y), (20, y)], '#5f442e', .07)
+            p.box(-5, 0, 0, 8.4, '#3a2618', edge='#e6dcc4', ew=.4)
+            p.box(-4.4, 4.6, -.6, 7.8, '#4c3422', edge=INK, ew=.08)
+            p.box(-4.4, .7, -.6, 4.0, '#4c3422', edge=INK, ew=.08)
+            p.disc(-.55, 4.2, .22, '#d9b04a', edge=INK, ew=.05)
+            p.box(5, 3.4, 10.6, 9.8, '#ffcf7a', edge='#e6dcc4', ew=.45)       # curtains drawn, a figure behind them
+            K.folk(p, 7.9, 2.5, 5.6, 'shadeskirt', face=-1, hat='bun', arm=(20, 30))
+            p.poly([(5.2, 9.7), (7.1, 9.7), (6.5, 3.5), (5.2, 3.5)], '#b9a684', .96, edge=INK, ew=.07)
+            p.poly([(10.4, 9.7), (8.5, 9.7), (9.1, 3.5), (10.4, 3.5)], '#b9a684', .96, edge=INK, ew=.07)
+            p.lamp(7.8, 6.6, 8, (1, .82, .45), .28)
+            kn = .5 + .5 * math.sin(t * 9)
+            K.folk(p, -7.6, 0, 6.0, 'coat', arm=(92 + 12 * kn, 24), arm2=(30, 70), hair=1)
+            K.folk(p, -10.9, 0, 6.1, 'gent', hat='bowler', arm=(50, 60), arm2=(40, 70), hair=3)
+            for x, y in ((-5.5, 4.0), (-8.9, 4.0)):
+                p.box(x - .5, y - .1, x + .6, y + 1.2, '#f4ecd8', edge=INK, ew=.05)
+        f.bloom(.35, 180)
+        big(f, 'house9', 'NO COMMENT', WHITE, 150, share=.30)
+
+
+# --- chapter 9: the worse fire --------------------------------------------------------------------------------
+@functools.lru_cache(None)
+def region():
+    """Lake Michigan and its shores, in miles from Chicago, north is up. Simplified."""
+    west = [(6, -60), (2, -20), (0, 0), (-8, 40), (-9, 85), (-8, 120), (-2, 150), (10, 182), (24, 208), (36, 228), (40, 240), (30, 236), (18, 214), (4, 190), (-9, 176), (-20, 182), (-12, 205), (0, 226), (14, 252), (30, 280), (60, 300)]
+    east = [(120, 300), (128, 260), (110, 220), (92, 190), (84, 150), (80, 110), (72, 60), (52, 10), (34, -14), (14, -26)]
+
+    def paint(p):
+        p.box(-330, -120, 330, 330, '#4f6b46')
+        for a, b, c_, d in R[:330]:
+            x, y = -330 + 660 * a, -120 + 450 * b
+            p.poly([(x - 4, y), (x, y + 9 + 4 * c_), (x + 4, y)], K.mixc('#3f5a3c', '#2f4a36', d))
+        p.poly(west[2:] + east + [(14, -26), (2, -14)], '#6fa9c6', edge='#2f5a72', ew=2)
+        for a, b, c_, d in R[:60]:
+            x, y = 10 + 56 * a, 5 + 220 * b
+            p.line([(x, y), (x + 6 + 5 * c_, y)], '#a3d2e6', .8)
+    return Art(-330, -120, 330, 330, 4, paint, grain=.05, seed=6)
+
+
+CHI, PESH = (-3, 0), (-16, 208)
+
+
+def sawtown(f, t, lit=True, burning=0.):
+    with f.world() as p:
+        if not burning:
+            K.house(p, -52, 30, 2, 'skin', 77, tone='#8a6a48')
+            K.house(p, -16, 18, 1, 'skin', 78, tone='#7c6a50')
+            K.house(p, 8, 20, 1, 'skin', 79, tone='#94806a')
+            p.box(-40, 30, -37, 46, '#6a4a3a', edge=INK, ew=.2)
+            for n in range(15):                                       # logs, sawn and waiting
+                r_ = 0 if n < 6 else 1 if n < 11 else 2
+                q = n if n < 6 else n - 6 if n < 11 else n - 11
+                x, y = 38 + 3.9 * q + 1.95 * r_, 1.9 + 3.3 * r_
+                p.disc(x, y, 1.9, '#b98a54', edge=INK, ew=.2)
+                p.disc(x, y, 1.1, None, edge='#8a5f34', ew=.16)
+                p.disc(x, y, .5, None, edge='#8a5f34', ew=.14)
+            for n in range(5):
+                K.folk(p, -22 + 13 * n, 0, 5.7, ('work', 'dress', 'shirt', 'green', 'work')[n], face=1 if n % 2 else -1, **K.stride(t, .5, 5, n))
+
+
+def s_pesh(f, i0):
+    i, c, t = f.i, N, f.t
+    u = f.since(i)
+    if i in (c('pesh1'), c('pesh2')):
+        two = i == c('pesh2')
+        k = part(f, 'pesh1', .55, .8)
+        cy, z = f.track([(c('pesh1'), (40, 4.4)), ((c('pesh1'), .5 * (f.q[c('pesh1')][1] - f.q[c('pesh1')][0])), (104, 3.3)), (c('pesh2'), (108, 3.35))], 1.4)[:2]
+        f.view(30, cy, z, 560)
+        f.art(region())
+        f.veil('#060c20', .62)
+        with f.world() as p:
+            p.lamp(*CHI, 30, (1, .5, .14), .95)
+            if k > 0:
+                p.lamp(*PESH, 62 * k, (1, .36, .08), .95)
+        f.fire(CHI[0], CHI[1] - 4, 26, 18, 9, 5.5, 1, 3)
+        if k > 0:
+            f.fire(PESH[0], PESH[1] - 10, 60, 40 * k, 34, 11, k, 7)
+        f.bloom(.5, 165)
+        f.tag('CHICAGO', CHI[0] - 14, CHI[1] + 2, WHITE, 1, 56, 'r')
+        if not two:
+            f.label('?', PESH[0] - 52, PESH[1] + 4, 190, GOLD, k, dy=50)
+            big(f, 'pesh1', 'NOT THE WORST', RED, 150, share=.60)
+        else:
+            a = part(f, 'pesh2', .50, .6)
+            f.arrow((30, 100), (30, 14), GOLD, 13, a)
+            f.arrow((30, 100), (30, 196), GOLD, 13, a)
+            f.label('ABOUT 200 MILES', 44, 104, 84, GOLD, a, 'l', dy=28)
+            f.hud('THE SAME NIGHT', 'OCTOBER 8', '1871')
+    elif i == c('pesh3'):
+        stand(f, mix(-2, 6, eo(u / 3)), mix(13.4, 14.6, eo(u / 3)), 885)
+        f.sky([(-60, '#2a1c1c'), (0, '#b9653a'), (20, '#7a4450'), (70, '#2c2a52'), (200, '#12163a')], .6)
+        K.ground(f, 'dry')
+        f.art(K.woods(), -170, 0, scale=1., tone=(.72, .62, .66))
+        sawtown(f, t)
+        K.smoke(f, -39, -38, 46, 22, .3, 4, 14, 4, '#8a7f84', 20)
+        big(f, 'pesh3', 'PESHTIGO', WHITE, 170, 'WISCONSIN', share=.50, y=190)
+    elif i == c('pesh3b'):
+        stand(f, mix(0, 12, eo(u / 2.5)), 8.6, 890)
+        f.sky([(a * 1.1, b) for a, b in K.HOT], .1)
+        K.ground(f, 'hot')
+        f.art(K.woods(True), -170, 0, scale=1.15)
+        f.art(K.row('blaze', 2), -120, 0, scale=.9)
+        K.flames(f, -130, 150, 6, 130, 1, 3, 17, 1.4)
+        K.devil(f, -46, 0, 112, t, 1, .22)
+        K.devil(f, 62, 0, 96, t + 2, .9, .20, lean=.22)
+        K.smoke(f, -100, 120, 90, 60, .4, 4, 24, 26)
+        f.bloom(.5, 165)
+        K.embers(f, 130, 2.4, top=120)
+        f.hud('THE TOWN IS GONE IN', '1 HOUR', 'ABOUT', RED)
+    elif i == c('pesh4'):
+        stand(f, mix(0, 6, eo(u / 4)), 10.5, 880)
+        f.sky([(-60, '#121216'), (0, '#6a6a70'), (24, '#43444c'), (90, '#26272e')], 0)
+        K.ground(f, 'ash')
+        f.art(K.woods(True), -190, 0, scale=1.1, tone=(1.5, 1.6, 1.7))
+        f.art(K.woods(True), -60, 0, scale=.8, tone=(2.2, 2.3, 2.4))
+        K.smoke(f, -90, 90, 2, 40, .28, 5, 30, 16, '#8a8c94', 14)
+        big(f, 'pesh4', 'AT LEAST 1,200 DEAD', WHITE, 130, share=.45, y=240)
+    elif i == c('pesh5'):
+        f.view(0, 0, 1, 560)
+        f.sky([(-600, '#120c10'), (600, '#241820')])
+        x_ = f.s
+        for n, (name, count, tone, x0) in enumerate((('CHICAGO', 30, (1, .80, .22), 300), ('PESHTIGO', 120, (1, .36, .28), 900))):
+            shown = int(count * eo((u - .3 * n) / 1.5)) if u > .3 * n else 0
+            for q in range(shown):                                     # one light for ten people
+                r_, k = divmod(q, 5 if n == 0 else 12)
+                sx, sy = x0 + 62 * k, 720 - 50 * r_
+                x_.dot(sx, sy, 24, tone, .18)
+                x_.dot(sx, sy, 13, tone, .95)
+        f.label('CHICAGO', -536, -222, 62, GOLD, dy=18)
+        f.label('PESHTIGO', 280, -222, 62, RED, dy=18)
+        f.label('ONE LIGHT = 10 LIVES', 0, -316, 42, WHITE, .9, dy=6)
+        big(f, 'pesh5', 'THE DEADLIEST', RED, 150, share=.35, y=190)
+    else:
+        f.view(0, 0, 10, 560)
+        desk(f)
+        with f.world() as p:
+            for n, (x, y, a) in enumerate(((-62, 2, 7), (-22, -3, -4), (20, 3, 5), (62, -2, -6))):
+                k = eo((u - .16 * n) / .35)
+                if k > 0:
+                    with p.at(x, mix(70, y, k), a):
+                        K.sheetpaper(p, 0, 0, 38, 62, 0, 12, head=.50)
+                        p.box(-15, -1, 15, 14, '#4a2a1c', edge=INK, ew=.4)
+                        for q in range(6):
+                            h = 4 + 6 * R[n * 6 + q][1]
+                            p.box(-14 + 4.8 * q, -.6, -10.4 + 4.8 * q, h * .8, '#150c0a')
+                        p.lamp(0, 4, 13, (1, .55, .15), .7)
+        for n, (x, y, a) in enumerate(((-62, 2, 7), (-22, -3, -4), (20, 3, 5), (62, -2, -6))):
+            k = eo((u - .16 * n) / .35)
+            if k > .5:
+                c__, (sx, sy) = f.s.c, f.px(x, y + 20.6)
+                c__.save()
+                c__.translate(sx, sy)
+                c__.rotate(math.radians(-a))
+                f.s.text('CHICAGO', 0, 18, 78, (.12, .09, .06), outline=0, shadow=False)
+                c__.restore()
+
+
+# --- chapter 10: what grew from the ashes --------------------------------------------------------------------------
+def s_new(f, i0):
+    i, c, t = f.i, N, f.t
+    u = f.since(i)
+    if i == c('new1'):
+        stand(f, mix(0, 10, eo(u / 4)), 11.4, 885)
+        f.sky(K.NOON, 0)
+        K.ground(f, 'ash')
+        f.art(K.downtown('ruin', 2), -230, 0, tone=(.95, .93, .92))
+        n_ = 0
+        with f.world() as p:
+            for n in range(12):                                      # sheds of new pine
+                k = eo((u - .25 - .17 * n) / .35)
+                if k > 0:
+                    x = -84 + 15.4 * n
+                    w, h = 11.5, 8.2 * k
+                    K.boards(p, [(x, 0), (x + w, 0), (x + w, h), (x, h + 2.4 * k)], '#e0b878', 1.0)
+                    p.line([(x - .8, h + 2.7 * k), (x + w + .8, h + .2)], INK, .9)
+                    p.line([(x - .8, h + 2.7 * k), (x + w + .8, h + .2)], '#b58a50', .55)
+                    p.box(x + 4, 0, x + 7, 6.4 * k, '#5a3a26', edge=INK, ew=.12)
+                    n_ += 1
+            for n in range(9):
+                a = math.sin(t * 13 + n * 2)
+                K.folk(p, -76 + 20.6 * n, 0, 5.8, ('work', 'shirt', 'blue')[n % 3], face=1 if n % 2 else -1, arm=(95 + 30 * a, 30), arm2=(60, 30), hair=n % 5, skin=n % 4,
+                       hold=lambda q: (q.line([(0, 0), (.02, .17)], '#8a6642', .03), q.box(-.06, .15, .09, .21, '#5a626c', edge=INK, ew=.012)))
+        f.hud('NEW SHEDS', f'{int(5000 * eo(u / 2.6)):,}', 'IN ONE WEEK', GREEN)
+    elif i == c('new1b'):
+        g = eo(u / 2.6)
+        stand(f, mix(0, 40, g), mix(6.4, 4.6, g), 880)
+        f.sky(K.DUSK, .2)
+        K.ground(f, 'dry')
+        for n in range(4):
+            f.art(K.downtown('skin', 1 + n, lit=.5), -420 + 300 * n, 0, scale=1.15, tone=(.70, .62, .68), keep=(None, 420 * cl(g * 1.5 - .12 * n)))
+        for n in range(4):
+            f.art(K.downtown('skin', 3 + n, lit=.6), -360 + 240 * n, 0, scale=.72, keep=(None, 420 * cl(g * 1.7 - .14 * n)))
+        with f.world() as p:
+            K.crowd(p, -220, 260, -.5, int(70 * g), t, .5, 1, 4, speed=5, load=.05)
+        f.hud('PEOPLE IN CHICAGO', f'{int(round(mix(300000, 1000000, g), -4)):,}', '1890')
+    elif i in (c('new2'), c('new3'), c('new4')):
+        t2, t3, t4 = f.q[c('new2')][0], f.q[c('new3')][0], f.q[c('new4')][0]
+        rise = cl((t - t2) / (t3 - t2 + .6)) * .34 + .66 * ss((t - t3) / max(.5, (t4 - t3) * .72)) if i != c('new4') else 1.
+        x, z = f.track([(c('new2'), (0, 8.6)), (c('new3'), (-14, 5.1)), (c('new4'), (0, 4.9))], 1.0)[:2]
+        stand(f, x, z, 885)
+        f.sky(K.NOON, 0)
+        K.ground(f, 'dry')
+        for n, x0 in enumerate((-470, 84)):
+            f.art(K.downtown('skin', 2 + n, lit=.1), x0, 0, scale=.9, tone=(.80, .80, .82))
+        with f.world() as p:
+            K.skeleton(p, 138, 138, 10, rise)
+            if i != c('new4'):
+                top = 138 * rise
+                for n in range(6):
+                    fl = max(0, int(top / 13.8) - (n % 3))
+                    K.folk(p, -58 + 23 * n, fl * 13.8 + .8, 6.4, ('work', 'shirt', 'blue')[n % 3], face=1 if n % 2 else -1, arm=(60 + 30 * math.sin(t * 6 + n), 30), hair=n % 5)
+                cx = 76                                              # a derrick lifts the next beam
+                p.line([(cx, 0), (cx, top + 34)], INK, 2.2)
+                p.line([(cx, 0), (cx, top + 34)], '#8a6642', 1.5)
+                jx = 76 - 60 * (.6 + .3 * math.sin(t * .8))
+                p.line([(cx, top + 6), (jx, top + 32)], INK, 2)
+                p.line([(cx, top + 6), (jx, top + 32)], '#8a6642', 1.3)
+                p.line([(cx, top + 34), (jx, top + 32), (jx, top + 16)], '#2a2420', .4)
+                p.box(jx - 11, top + 13, jx + 11, top + 16, '#d98560', edge=INK, ew=.4)
+            for n in range(7):
+                K.folk(p, -100 + 32 * n, 0, 5.9, ('gent', 'dress', 'work', 'coat', 'plum', 'shirt', 'gent')[n], face=1 if n % 2 else -1, nod=-14, **K.stride(t, .3, 4, n))
+        if i == c('new4'):
+            k = eo((t - t4 + .1) / 1.5)
+            f.art(K.tower_block(), 0, 0, keep=(None, mix(-78, 78, k)))
+            f.bloom(.25, 190)
+            f.hud('HEIGHT', '138 FEET', '10 STORIES')
+            big(f, 'new4', 'SKYSCRAPER', GOLD, 150, share=.60)
+        elif i == c('new3'):
+            big(f, 'new3', 'METAL SKELETON', GOLD, 150, share=.45)
+        else:
+            f.hud('CHICAGO', '1885')
+
+
+# --- chapter 11: the verdict ------------------------------------------------------------------------------------------
+def verdict(f, n, text, k, colour=RED):
+    if k > 0:
+        sx, sy = f.px(SPOT[n], 24)
+        stamp(f, text, sx, sy, 62 * f.z, colour, (-10, 8, -8, 9, -7)[n], k)
+
+
+def s_last(f, i0):
+    i, c, t = f.i, N, f.t
+    u = f.since(i)
+    if i <= c('last3'):
+        lineup(f, None, (1, 1, 1, 1, 1), hidden=False)
+        verdict(f, 1, 'GUILTY', part(f, 'last2', .36, .2))
+        verdict(f, 2, 'GUILTY', part(f, 'last2', .82, .2))
+        verdict(f, 3, 'HELPED', part(f, 'last2', .95, .2), ORANGE)
+        verdict(f, 4, 'GUILTY', part(f, 'last3', .28, .2))
+        k = eo((t - at(f, 'last3', .46)) / .4) if t > at(f, 'last3', .46) else 0
+        if k > 0:                                                    # the unpaid warning falls in front of them
+            with f.world() as p:
+                with p.at(0, mix(760, 300, k), 4, 1):
+                    K.sheetpaper(p, 0, 0, 300, 250, 0, 7, head=.42)
+            sx, sy = f.px(0, mix(760, 352, k))
+            f.s.text('WARNING', sx, sy, 62, (.12, .09, .06), outline=0, shadow=False)
+            stamp(f, 'NOT PAID', 960, f.px(0, 268)[1], 54, RED, -7, part(f, 'last3', .80, .2))
+        big(f, 'last1', 'THE VERDICT', WHITE, 160)
+    elif i == c('last4'):
+        cut = at(f, 'last4', .44)
+        if t < cut:
+            stand(f, 0, mix(66, 72, u / 1.6), 890)
+            K.stall(f)
+            f.veil('#05060c', .52)
+            with f.world() as p:
+                p.lamp(3.4, 3.0, 11, (1, .72, .34), .75)
+                K.cow(p, -1.6, 0, 1.15, t=t, nod=-4 + 4 * math.sin(t * 2))
+                p.line([(4.4, 4.3), (4.9, 5.0)], '#e0b878', .16)
+                p.poly([(4.72, 5.0), (4.9, 5.7 + .1 * math.sin(t * 20)), (5.1, 5.0), (4.9, 4.8)], '#ffd24a', edge='#ff8a24', ew=.06)
+                p.lamp(4.9, 5.2, 2.2, (1, .8, .4), .95)
+            f.bloom(.6, 160)
+            big(f, 'last4', 'MAYBE', WHITE, 170, share=.06)
+        else:
+            v = t - cut
+            stand(f, mix(0, 50, v / 3), 4.6, 880)
+            inferno(f, -380, 4, 1, 110, size=15)
+            K.devil(f, 96, 0, 128, t, 1, .22)
+            for n, x0 in enumerate((-330, 120)):
+                f.art(K.downtown('blaze', 1 + n), x0, 0, tone=(.8, .6, .5))
+            K.flames(f, -330, 420, 20, 120, 1, 23, 15, 1.2)
+            f.bloom(.5, 168)
+            K.embers(f, 120, 1.5, top=170)
+            f.big(i, 'IT TOOK A CITY', 205, 160, RED, None, cut - f.q[i][0] + .1)
+    elif i == c('last4b'):
+        stand(f, 0, mix(40, 42, eo(u / 4)), 890)
+        f.sky(K.NOON, 0)
+        K.ground(f, 'dry')
+        with f.world() as p:
+            p.box(-30, 0, 30, 15.5, '#b9705a', edge=INK, ew=.2)
+            for y in np.arange(.8, 15.5, .8):
+                p.line([(-30, y), (30, y)], '#9a5a48', .05)
+            for n in range(6):
+                p.box(-23.4 + 8.6 * n, 5.6, -18.2 + 8.6 * n, 11.6, '#bfe3f5', edge='#f3efe4', ew=.4)
+            p.box(-30, 14.6, 30, 15.8, '#e9e2d0', edge=INK, ew=.14)
+            K.truck(p, 10.6, 0, .80, -1, t)
+            K.folk(p, -4.2, 0, 6.1, 'modern', face=-1, arm=(118 + 10 * math.sin(t * 5), 20), arm2=(20, 20))
+            for n in range(6):
+                hop = .25 * abs(math.sin(t * 5 + n * 1.3))
+                K.folk(p, -20.4 + 2.35 * n, hop, 3.9 + .3 * (n % 3), ('blue', 'green', 'dress', 'shirt', 'plum', 'work')[n], skin=n % 4 if n != 4 else 2, hair=n % 5, hat='', arm=(130 + 20 * math.sin(t * 6 + n), 10), arm2=(20, 20))
+        big(f, 'last4b', 'FIRE PREVENTION WEEK', GOLD, 130, share=.55, y=190)
+    elif i == c('last5'):
+        gone = part(f, 'last5', .20, .9)
+        stand(f, mix(30, 24, eo(u / 4)), mix(20, 17, eo(u / 4)), 885)
+        f.sky(K.NOON, 0)
+        K.ground(f, 'dry')
+        f.art(K.place('day'), 0, 0, a=max(.0, 1 - gone), tone=(1, .97, .9))
+        if gone > 0:                                                  # only the outline of the cottage stays
+            with f.world() as p:
+                for a, b, top in ((0, 24, 12.2), (24, 46, 10.6)):
+                    p.line([(a, 0), (a, top), (a - 1.2, top - .5), (a + 2.4, top + 5.4), (b - 2.4, top + 5.4), (b + 1.2, top - .5), (b, top), (b, 0)], '#ffffff', .32, .8 * gone, dash=[1.1, .8])
+        k = part(f, 'last5', .62, .4)
+        f.arrow((24, 34), (24, 20), GOLD, 20, k)
+        f.hud('558 W DEKOVEN ST', 'TODAY')
+    else:
+        stand(f, mix(-12, -4, eo(u / 4)), mix(9.6, 8.7, eo(u / 4)), 885)
+        f.sky(K.NOON, 0)
+        K.ground(f, 'dry')
+        with f.world() as p:
+            K.academy(p)
+            K.truck(p, -48, 0, 1, 1, t)
+            p.line([(70, 0), (58.5, 56)], INK, 1.5)                    # recruits on the ladder
+            p.line([(70, 0), (58.5, 56)], '#d9dde3', .9)
+            for n in range(4):
+                v = (.12 + .21 * n + t * .035) % .96
+                x, y = mix(70, 58.5, v), 56 * v
+                K.folk(p, x + 1.8, y - .6, 6.4, 'modern', face=-1, arm=(128 + 16 * math.sin(t * 5 + n), 20), arm2=(112 - 16 * math.sin(t * 5 + n), 20), leg=(40 + 16 * math.sin(t * 5 + n), -44), leg2=(28 - 16 * math.sin(t * 5 + n), -36))
+            for n in range(5):
+                K.folk(p, -22 + 6.4 * n, 0, 6.3, 'modern', arm=(74, 6) if n == 4 else (30 + 6 * math.sin(t * 4 + n), 40), hair=n, skin=n % 4)
+            for a, b, c_, d in R[:90]:
+                v = (a + t * 1.2) % 1
+                p.disc(5.6 + 32 * v, 4.4 + 50 * v - 27 * v * v + 2 * (b - .5) * v, .28 + .35 * d, '#a9e2ff', .9)
+        K.flames(f, 44, 54, 31.8, 8, .9, 4, 3, 1.8)
+        big(f, 'last6', 'THE FIRE ACADEMY', GOLD, 160, share=.45, y=190)
+
+
 # SCENES-END
-SHOTS = [('open1', s_open), ('cow1', s_cow), ('wood1', s_wood), ('alarm1', s_alarm), ('wind1', s_wind), ('court1', s_court), ('run1', s_run), ('north1', s_water)]
+SHOTS = [('open1', s_open), ('cow1', s_cow), ('wood1', s_wood), ('alarm1', s_alarm), ('wind1', s_wind), ('court1', s_court), ('run1', s_run), ('north1', s_water), ('end1', s_end), ('pesh1', s_pesh), ('new1', s_new), ('last1', s_last)]
 
 
 def draw(f):

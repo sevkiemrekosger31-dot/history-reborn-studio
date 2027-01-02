@@ -859,7 +859,7 @@ def pumphouse(p, cut=True, roof=1., fallen=0.):
     lime = p.shade(a, 0, b, 0, [(0, '#b09e72'), (.2, '#e6d6a6'), (1, '#b8a67a')])
     p.box(a + 118, 30, a + 130, 131, p.shade(a + 118, 0, a + 130, 0, [(0, '#8a7a56'), (.35, '#e0d0a0'), (1, '#948460')]), edge=INK, ew=.3)
     p.box(a + 116, 126, a + 132, 131, '#e3d3a4', edge=INK, ew=.25)
-    p.box(a, -14, b, 38, lime, edge=INK, ew=.4)
+    p.box(a, -14 if cut else 0, b, 38, lime, edge=INK, ew=.4)
     if cut:
         p.box(a + 3, -12, b - 3, 37, p.shade(0, -12, 0, 37, [(0, '#3b3029'), (1, '#6a5742')]))
         for x in np.arange(a + 12, b - 8, 22):
@@ -875,7 +875,7 @@ def pumphouse(p, cut=True, roof=1., fallen=0.):
         for k in np.arange(a, b - 2, 6):
             p.box(k, 38, k + 3.4, 41.5, '#e3d3a4', edge=INK, ew=.16)
     for q in (a, b):
-        p.box(q - 4, -2, q + 4, 46, '#d9c998', edge=INK, ew=.3)
+        p.box(q - 4, 0, q + 4, 46, '#d9c998', edge=INK, ew=.3)
         p.box(q - 5, 44, q + 5, 48, '#e9dbb0', edge=INK, ew=.2)
     if roof > 0:
         timber_roof(p, cut, roof)
